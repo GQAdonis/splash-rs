@@ -1,0 +1,4 @@
+[submodule "vendor/splash"]
+	path = vendor/splash
+	url = https://github.com/GQAdonis/splash.git
+	branch = m1-1.8.2

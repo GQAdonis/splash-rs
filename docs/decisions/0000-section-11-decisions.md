@@ -27,3 +27,25 @@ Numbers match Section 11 of `docs/splash-rs-architecture-spec-plan.md`. Number 0
 ## Follow-on decision, 2026-12-18: Phase 2 split
 
 Travis chose to split Phase 2 into **2a, Chat Completions parity** (tools, constraints, reasoning, images, usage, errors, ingress limits) and **2b, remaining API surfaces** (Responses, Anthropic Messages, legacy completions, count-tokens, tokenize, apply-template, upstream chat page). The total scope is unchanged; the order puts UAR on RustySplash sooner. Recommendation drafted by Claude (AI-assisted) from UAR's source; decision by Travis James.
+
+## Follow-on decision, 2026-12-18: engine source is the M1/M2 fork of Splash
+
+Travis chose to vendor the Apple7/8 (M1/M2) variant of Splash instead of upstream `main`. This amends decision 1; the location (`GQAdonis/splash`, submodule at `vendor/splash`) is unchanged.
+
+| | |
+|---|---|
+| **Why** | The target Mac is an Apple M1 Max (32 GPU cores, 64 GB, macOS 26.7.4). Upstream Splash refuses GPU families below 9 at startup (`runtime/metal/DeviceCapabilities.cpp`, `apple_gpu_family_9_required`), and its kernels are written for M3 and later. |
+| **Source** | `paperniuk/splash`, branch `apple7-m1-1.8.2` (Apache-2.0), described in upstream issue incoai/splash#131. It adds Apple7/8 kernels and leaves the Apple9+ kernel policy alone. |
+| **Pin** | Pushed to `GQAdonis/splash` as branch `m1-1.8.2`; `vendor/splash` is pinned to commit `4e1b206cf26bef6f6b897a04bb91c05f39651b55` (16 commits past the `1.8.2-m1` release tag, 365 commits ahead of upstream 1.8.2). |
+| **Protocol** | The engine protocol files (`runtime/engine/Protocol.hpp`, `Protocol.cpp`, `server/protocol.py`, `dev/tests/engine/protocol_golden.txt`) are identical between upstream 1.8.2 and the pinned commit. Both are `PROTOCOL_VERSION = 20`, `STATUS_SCHEMA_VERSION = 8`. |
+| **Working checkout** | `/Volumes/T7/Projects/references/splash` holds the same fork with remotes `origin` (GQAdonis) and `m1` (paperniuk), for building and for bringing in later M1 releases. |
+
+Still owed:
+
+- The M1 path is not in upstream. Each engine upgrade now means taking a new `apple7-m1-*` branch from the M1 fork, not an upstream tag. If that fork stops, the choice is to stay on the last M1 release or move to an M3-or-newer Mac.
+- Nothing has been built or run on the target Mac. Speed and stability figures for the M1 Max are the fork author's and other users' reports in issue #131, not measurements from this project.
+- Users in issue #131 reported macOS aborting long GPU commands on a Mac in desktop use (`kIOGPUCommandBufferCallbackErrorImpactingInteractivity`). Check this in the Phase 0 baseline at 32K and 128K prompts.
+- `docs/discovery/engine-protocol.md` and `docs/discovery/python-inventory.md` were written from an older source copy (protocol version 18). Redo them against the pinned commit.
+- The Metal Toolchain is not installed on the target Mac (`xcodebuild -downloadComponent MetalToolchain`).
+
+Options and evidence gathered by Claude (AI-assisted) from the Splash source and upstream issue #131; decision by Travis James.

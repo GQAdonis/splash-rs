@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1",
+  "generatedBy": "kbd-runtime",
+  "projectionContractVersion": 2,
+  "sourceRevision": 4,
+  "derivedRevision": 4,
+  "frontier": {
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 4
+  },
+  "conflictCount": 0,
+  "updatedAt": "2026-12-18T18:55:59.185023Z",
+  "cursor": [
+    "phase-0-discovery",
+    "assess"
+  ],
+  "root": {
+    "type": "phase",
+    "id": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+    "status": "ready",
+    "progress": {
+      "done": 0,
+      "total": 0
+    },
+    "children": [
+      {
+        "type": "phase",
+        "id": "phase-0-discovery",
+        "canonicalId": "phase-0-discovery",
+        "status": "PENDING",
+        "progress": {
+          "done": 0,
+          "total": 0
+        },
+        "children": [],
+        "annotations": []
+      }
+    ],
+    "annotations": []
+  }
+}

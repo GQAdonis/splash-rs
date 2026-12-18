@@ -1,8 +1,39 @@
 {
-  "phase": "spec",
+  "schemaVersion": "5",
+  "generatedBy": "kbd-runtime",
+  "projectionContractVersion": 2,
+  "sourceRevision": 4,
+  "derivedRevision": 4,
+  "frontier": {
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 4
+  },
+  "conflictCount": 0,
+  "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+  "runId": "phase-0-discovery-20261218T185557Z",
+  "path": [
+    "phase-0-discovery"
+  ],
+  "phaseIds": [
+    "phase-0-discovery"
+  ],
+  "activePhaseId": "phase-0-discovery",
+  "activePhase": "phase-0-discovery",
+  "phase": "phase-0-discovery",
+  "parentPhase": null,
+  "childPointer": null,
+  "change": null,
+  "currentTask": null,
   "status": "ready",
-  "task": null,
-  "waypoint": "bootstrap",
-  "updated": "2026-12-18",
-  "note": "Authoritative for position. tier-guard.sh reads .status; final artifact commands require a completed or release boundary."
+  "lifecycle": "ready",
+  "stageId": "assess",
+  "stageStatus": "COMPLETE",
+  "completionMetric": "implementation",
+  "implementationCompleted": 0,
+  "implementationTotal": 0,
+  "planRevision": 1,
+  "revision": 4,
+  "exactNextCommand": "/kbd-assess phase-0-discovery",
+  "nextChange": null,
+  "nextTask": null,
+  "updatedAt": "2026-12-18T18:55:59.185023Z"
 }
