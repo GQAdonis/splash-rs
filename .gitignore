@@ -1,1 +1,17 @@
 /target
+
+# prometheus-context-bootstrap
+.prometheus/.writer.lock
+.prometheus/.review-pending
+.claude/settings.json.bak.*
+
+# UI skills installed by prometheus-context-bootstrap; already installed per machine
+.agents/skills/
+.claude/skills/
+
+# Agent-team runtime state and installer recovery copies
+.agent-team/rustysplash-core/state.json
+.agent-team/recovery/
+
+# Transient lock files
+.prometheus/knowledge/wiki/.index.lock

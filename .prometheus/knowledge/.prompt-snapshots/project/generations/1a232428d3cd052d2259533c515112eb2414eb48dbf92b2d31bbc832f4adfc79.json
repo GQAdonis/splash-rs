@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "scope": "project",
+  "generation": "1a232428d3cd052d2259533c515112eb2414eb48dbf92b2d31bbc832f4adfc79",
+  "candidateCount": 7,
+  "byteCount": 16710,
+  "entries": [
+    {
+      "id": "karpathy-session-14220062bbf6a278",
+      "title": "Karpathy session 14220062bbf6",
+      "content": "## Delta\n\nPR #2 is merged into `main` as `ba2a23a`. Your local `main` now matches it, the OpenSpec files are in place, and nothing is left uncommitted. I deleted the local `chore/openspec-init` branch.\n\nThe branch still exists on GitHub. Should I delete the remote `chore/openspec-init` branch from GQAdonis/splash-rs?\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:56:56.229083Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T17:56:57.350032Z",
+      "updated_at": "2026-12-18T17:56:57.350032Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-26eb863a968008e1",
+      "title": "Karpathy session 26eb863a9680",
+      "content": "## Delta\n\nThe validator passed: \"configuration valid; execution prerequisites ready\". I didn't use the default constraint template: this is a Rust project, and its rules come from your architecture plan.\n\n**What it found**\n- **Project:** splash-rs (RustySplash), a Rust project with Cargo. There's no `AGENTS.md`, `CLAUDE.md` or README, so I took the identity from `docs/splash-rs-architecture-spec-plan.md`.\n- **Spec engine:** OpenSpec, already set up. Spec paths are `openspec/specs/` plus the plan, `docs/decisions/` and `docs/discovery/`.\n- **Commands:** build `cargo check --workspace --all-targets`, test `cargo test --workspace`, lint `cargo clippy --workspace --all-targets -- -D warnings`. There's no dev command yet. Nothing in the project requires `CARGO_TARGET_DIR` or another command wrapper. Under VLBV these commands run only at the end-of-phase checkpoint.\n- **Verification method:** VLBV. There's no active phase and no `.code-workspace` file, so this is single-project mode.\n\n**`.kbd-orchestrator/constraints.md`**\nWith no `AGENTS.md`, I took the rules from Section 12 of the plan (the instructions for the build agent) and its security design.\n- **Blocking (11):**\n  - `vendor/splash` stays untouched.\n  - New code is Rust only, with no Python.\n  - Prompt and completion text is never logged.\n  - The engine is never reachable over the network.\n  - The server always sets the tenant cache salt.\n  - A client can't raise its own priority.\n  - Server code uses only the public `splash-core` API.\n  - Work stays inside the current phase.\n  - Phase 8 needs its gate met and your approval.\n  - No hardcoded secrets.\n  - The build passes.\n- **Warning (8):**\n  - Verification uses behaviour scenarios, not unit-test suites.\n  - Tests don't assert exact output text under concurrency.\n  - Where the Splash source and the plan disagree, the source wins.\n  - Open design choices go to you rather than being decided silently.\n  - Status uses only the six fixed words.\n  - Toolchain versions are recorded in `0001-toolchain.md`.\n  - No clippy warnings.\n  - No TODO or FIXME comments.\n\nI left out the TypeScript rules from the generic template (`console.log`, `any`) because nothing here uses TypeScript until the Phase 6 React client.\n\n**Things to know**\n- **OpenSpec refresh:** the refresh found nothing to update. It reports the pack's pinned version (2.3.0) and doesn't confirm it's the newest. The `openspec` command you ran earlier is 2.4.1, and the pinned 2.3.0 says its generated files already match.\n- **Agent settings:** with no `AGENTS.md`, the skill falls back to `antigravity` as the planning agent and an empty execution-agent list. That doesn't match your tools: OpenSpec is set up for Claude Code, Codex, OpenCode, Kimi, MiniMax, Zed and Goose. I can set these to your real agents if you tell me which.\n- **Nothing committed:** `.kbd-orchestrator/` is new and uncommitted. `.prometheus/` also shows as untracked; I didn't create it, the Prometheus learning tooling did.\n\nNext step: `/kbd-new-phase <name>`. Your plan says Phase 0, \"Discovery and baseline\", comes first.\n\nCompleted kbd-init — splash-rs\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:00:31.623331Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:00:32.636667Z",
+      "updated_at": "2026-12-18T18:00:32.636667Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-648e65402af5e4aa",
+      "title": "Karpathy session 648e65402af5",
+      "content": "## Delta\n\nPR #2 is merged into `main` as `ba2a23a`. Your local `main` now matches it, the OpenSpec files are in place, and nothing is left uncommitted. I deleted the local `chore/openspec-init` branch.\n\nThe branch still exists on GitHub. Should I delete the remote `chore/openspec-init` branch from GQAdonis/splash-rs?\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:55:37.225395Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T17:56:57.786786Z",
+      "updated_at": "2026-12-18T17:56:57.786786Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-83f524a6e2f474d1",
+      "title": "Karpathy session 83f524a6e2f4",
+      "content": "## Delta\n\nThe validator passed: \"configuration valid; execution prerequisites ready\". I didn't use the default constraint template: this is a Rust project, and its rules come from your architecture plan.\n\n**What it found**\n- **Project:** splash-rs (RustySplash), a Rust project with Cargo. There's no `AGENTS.md`, `CLAUDE.md` or README, so I took the identity from `docs/splash-rs-architecture-spec-plan.md`.\n- **Spec engine:** OpenSpec, already set up. Spec paths are `openspec/specs/` plus the plan, `docs/decisions/` and `docs/discovery/`.\n- **Commands:** build `cargo check --workspace --all-targets`, test `cargo test --workspace`, lint `cargo clippy --workspace --all-targets -- -D warnings`. There's no dev command yet. Nothing in the project requires `CARGO_TARGET_DIR` or another command wrapper. Under VLBV these commands run only at the end-of-phase checkpoint.\n- **Verification method:** VLBV. There's no active phase and no `.code-workspace` file, so this is single-project mode.\n\n**`.kbd-orchestrator/constraints.md`**\nWith no `AGENTS.md`, I took the rules from Section 12 of the plan (the instructions for the build agent) and its security design.\n- **Blocking (11):**\n  - `vendor/splash` stays untouched.\n  - New code is Rust only, with no Python.\n  - Prompt and completion text is never logged.\n  - The engine is never reachable over the network.\n  - The server always sets the tenant cache salt.\n  - A client can't raise its own priority.\n  - Server code uses only the public `splash-core` API.\n  - Work stays inside the current phase.\n  - Phase 8 needs its gate met and your approval.\n  - No hardcoded secrets.\n  - The build passes.\n- **Warning (8):**\n  - Verification uses behaviour scenarios, not unit-test suites.\n  - Tests don't assert exact output text under concurrency.\n  - Where the Splash source and the plan disagree, the source wins.\n  - Open design choices go to you rather than being decided silently.\n  - Status uses only the six fixed words.\n  - Toolchain versions are recorded in `0001-toolchain.md`.\n  - No clippy warnings.\n  - No TODO or FIXME comments.\n\nI left out the TypeScript rules from the generic template (`console.log`, `any`) because nothing here uses TypeScript until the Phase 6 React client.\n\n**Things to know**\n- **OpenSpec refresh:** the refresh found nothing to update. It reports the pack's pinned version (2.3.0) and doesn't confirm it's the newest. The `openspec` command you ran earlier is 2.4.1, and the pinned 2.3.0 says its generated files already match.\n- **Agent settings:** with no `AGENTS.md`, the skill falls back to `antigravity` as the planning agent and an empty execution-agent list. That doesn't match your tools: OpenSpec is set up for Claude Code, Codex, OpenCode, Kimi, MiniMax, Zed and Goose. I can set these to your real agents if you tell me which.\n- **Nothing committed:** `.kbd-orchestrator/` is new and uncommitted. `.prometheus/` also shows as untracked; I didn't create it, the Prometheus learning tooling did.\n\nNext step: `/kbd-new-phase <name>`. Your plan says Phase 0, \"Discovery and baseline\", comes first.\n\nCompleted kbd-init — splash-rs\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:57:16.950626Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:00:33.265128Z",
+      "updated_at": "2026-12-18T18:00:33.265128Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-b9e4d833401fea3e",
+      "title": "Karpathy session b9e4d833401f",
+      "content": "## Delta\n\nPR #2 is merged into `main` as `ba2a23a`. Your local `main` now matches it, the OpenSpec files are in place, and nothing is left uncommitted. I deleted the local `chore/openspec-init` branch.\n\nThe branch still exists on GitHub. Should I delete the remote `chore/openspec-init` branch from GQAdonis/splash-rs?\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:56:03.988683Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T17:56:58.211635Z",
+      "updated_at": "2026-12-18T17:56:58.211635Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-eb4e6b367014c803",
+      "title": "Karpathy session eb4e6b367014",
+      "content": "## Delta\n\nPR #2 is merged into `main` as `ba2a23a`. Your local `main` now matches it, the OpenSpec files are in place, and nothing is left uncommitted. I deleted the local `chore/openspec-init` branch.\n\nThe branch still exists on GitHub. Should I delete the remote `chore/openspec-init` branch from GQAdonis/splash-rs?\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:55:01.699936Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T17:56:59.535951Z",
+      "updated_at": "2026-12-18T17:56:59.535951Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-feea5fb9b2b3c654",
+      "title": "Karpathy session feea5fb9b2b3",
+      "content": "## Delta\n\nThe validator passed: \"configuration valid; execution prerequisites ready\". I didn't use the default constraint template: this is a Rust project, and its rules come from your architecture plan.\n\n**What it found**\n- **Project:** splash-rs (RustySplash), a Rust project with Cargo. There's no `AGENTS.md`, `CLAUDE.md` or README, so I took the identity from `docs/splash-rs-architecture-spec-plan.md`.\n- **Spec engine:** OpenSpec, already set up. Spec paths are `openspec/specs/` plus the plan, `docs/decisions/` and `docs/discovery/`.\n- **Commands:** build `cargo check --workspace --all-targets`, test `cargo test --workspace`, lint `cargo clippy --workspace --all-targets -- -D warnings`. There's no dev command yet. Nothing in the project requires `CARGO_TARGET_DIR` or another command wrapper. Under VLBV these commands run only at the end-of-phase checkpoint.\n- **Verification method:** VLBV. There's no active phase and no `.code-workspace` file, so this is single-project mode.\n\n**`.kbd-orchestrator/constraints.md`**\nWith no `AGENTS.md`, I took the rules from Section 12 of the plan (the instructions for the build agent) and its security design.\n- **Blocking (11):**\n  - `vendor/splash` stays untouched.\n  - New code is Rust only, with no Python.\n  - Prompt and completion text is never logged.\n  - The engine is never reachable over the network.\n  - The server always sets the tenant cache salt.\n  - A client can't raise its own priority.\n  - Server code uses only the public `splash-core` API.\n  - Work stays inside the current phase.\n  - Phase 8 needs its gate met and your approval.\n  - No hardcoded secrets.\n  - The build passes.\n- **Warning (8):**\n  - Verification uses behaviour scenarios, not unit-test suites.\n  - Tests don't assert exact output text under concurrency.\n  - Where the Splash source and the plan disagree, the source wins.\n  - Open design choices go to you rather than being decided silently.\n  - Status uses only the six fixed words.\n  - Toolchain versions are recorded in `0001-toolchain.md`.\n  - No clippy warnings.\n  - No TODO or FIXME comments.\n\nI left out the TypeScript rules from the generic template (`console.log`, `any`) because nothing here uses TypeScript until the Phase 6 React client.\n\n**Things to know**\n- **OpenSpec refresh:** the refresh found nothing to update. It reports the pack's pinned version (2.3.0) and doesn't confirm it's the newest. The `openspec` command you ran earlier is 2.4.1, and the pinned 2.3.0 says its generated files already match.\n- **Agent settings:** with no `AGENTS.md`, the skill falls back to `antigravity` as the planning agent and an empty execution-agent list. That doesn't match your tools: OpenSpec is set up for Claude Code, Codex, OpenCode, Kimi, MiniMax, Zed and Goose. I can set these to your real agents if you tell me which.\n- **Nothing committed:** `.kbd-orchestrator/` is new and uncommitted. `.prometheus/` also shows as untracked; I didn't create it, the Prometheus learning tooling did.\n\nNext step: `/kbd-new-phase <name>`. Your plan says Phase 0, \"Discovery and baseline\", comes first.\n\nCompleted kbd-init — splash-rs\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:57:40.395251Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:00:33.759446Z",
+      "updated_at": "2026-12-18T18:00:33.759446Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": null,
+      "extra": {}
+    }
+  ]
+}
