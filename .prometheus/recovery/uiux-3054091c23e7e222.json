@@ -1,0 +1,4065 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "before": "PCEtLSBwcm9tZXRoZXVzLWJhc2U6c3RhcnQgdjEgLS0+CiMgQWdlbnQgT3BlcmF0aW5nIFJ1bGVzCgojIyBVc2VyIGdvYWxzLCB2YWx1ZSwgYW5kIGJ1c2luZXNzIHJ1bGVzCgpBbHdheXMgdGhpbmsgaW4gdGVybXMgb2YgdXNlciBnb2FscyBhbmQgdmFsdWXigJRub3QgaW4gdGVzdHMgb3IgYXNzdW1wdGlvbnMuClN0YXRlIHRoZSBvdXRjb21lL3ZhbHVlIGFuZCBleGFjdCBleGFtcGxlcyBmaXJzdC4gQmVmb3JlIHNvbHV0aW9ucywgcXVlcmllcyBvcgp0ZXN0cywgcmVjb3JkIHJ1bGVzIChjb25kaXRpb25zLCBvdXRjb21lLCBldmlkZW5jZSwgZXhjZXB0aW9ucywgdW5rbm93bnMpIGluIHRoZQphY2NlcHRlZCBzcGVjL2JlaGF2aW9yIGNvbnRyYWN0LiBUcmFjZSBwaGFzZS1lbmQgQkREIHRvIG1lYW5pbmdmdWwgcmVhY2hhYmxlCm91dGNvbWVzLiBUZXN0cyB2ZXJpZnkgdmFsdWUsIG5vdCBkZWZpbmUgaXQ7IHByZXNlcnZlIGV4aXN0aW5nIGdhdGVzL3Byb2Nlc3Nlcy4KCk1hbmFnZWQgYnkgYHByb21ldGhldXMtY29udGV4dC1ib290c3RyYXBgOyBlZGl0cyBpbnNpZGUgdGhlc2UgbWFya2VycyBhcmUKb3ZlcndyaXR0ZW4uIEEgaG9vayB0aGF0IGVuZm9yY2VzIGEgcnVsZSBoZXJlIHdpbnMuCgoqKkZpcnN0IGFjdGlvbiwgZXZlcnkgc2Vzc2lvbiAoaG9va3Mgb3Igbm90KToqKiByZWFkIGNhbm9uaWNhbCBLQkQgc3RhdHVzIGFuZCB0aGUKYWN0aXZlIHBoYXNlJ3MgYG1ldGhvZC1jb250ZXh0Lm1kYDsgc3RhdGUgdGhlIHBoYXNlIGFuZCB0aGUgYm91bmRhcnkgcnVsZSBiZWxvdzsKb25seSB0aGVuIGFjdC4gTmV2ZXIgcmVidWlsZCBhIHJldGlyZWQgbWV0aG9kIGZyb20gYW4gb2xkIHBsYW4sIGhhbmRvZmYgb3Igc3VtbWFyeS4KCiMjIFBvc2l0aW9uIGFuZCBhdXRob3JpdHkKCi0gU2lnbmVkIGNhbm9uaWNhbCBLQkQgc3RhdHVzL2RlY2lzaW9ucyBhbmQgdGhlIGFkb3B0ZWQgcGhhc2UgY29udHJhY3QgYXJlIGF1dGhvcml0YXRpdmU7IGAua2JkLW9yY2hlc3RyYXRvci9jdXJyZW50LXdheXBvaW50Lmpzb25gIGlzIHRoZWlyIGRlcml2ZWQgcG9zaXRpb24gdmlldy4KLSBgdmVyc2lvbnMudG9tbGAgaXMgYXV0aG9yaXRhdGl2ZSBmb3IgYXJjaGl0ZWN0dXJlIGRlY2lzaW9ucyBhbmQgZGVwZW5kZW5jeSBwaW5zLgotIFJFQURNRXMgZ28gc3RhbGUuIERvIG5vdCB0cnVzdCBvbmUgb3ZlciB0aGUgdHdvIGZpbGVzIGFib3ZlLgotIGBtZXRob2QtY29udGV4dC5tZGAgaXMgYWR2aXNvcnk6IHJlc29sdmUgY2Fub25pY2FsIGlkZW50aXR5LCBzdXBlcnNlc3Npb24sIGluY2x1ZGVkIHZhbHVlLCBleGNsdXNpb25zLCBzdGFnZSBhdXRob3JpdHksIGV2aWRlbmNlIGZyZXNobmVzcywgY29uc3VtZWQgYnVkZ2V0cyBhbmQgdW5yZXNvbHZlZCBlZmZlY3RzLiBTdGF0ZSBtaXNzaW5nIHJlZmVyZW5jZXM7IG5ldmVyIGd1ZXNzIHRoZW0uCgojIyBDYXBhYmlsaXR5IGludmVyc2lvbgoKQWdlbnQga2VybmVscyBkbyBub3Qgd3JpdGUuIE11dGF0aW5nIGFjdGlvbnMgYXJlIGdhdGVkIG9ubHkgaW4gdGhlIHRydXN0ZWQKaG9zdCBsYXllciwgZW5mb3JjZWQgYXQgdGhlIGRlcGVuZGVuY3kgZ3JhcGggd2hlcmUgdGhlIGxhbmd1YWdlIGFsbG93cy4gSWYgYQp0YXNrIGFwcGVhcnMgdG8gbmVlZCBhIGtlcm5lbCB3cml0ZSwgc3RvcCBhbmQgc3VyZmFjZSB0aGUgY29uZmxpY3QuCgojIyBQaGFzZSBvcmRlcgoKVGFzayBsb29wOiBTcGVjLCBQbGFuLCBFeGVjdXRlLCBSZWZsZWN0LgpFdm9sdXRpb24gbG9vcDogQ29tcGlsZSwgRXZhbHVhdGUsIE9wdGltaXplLCBQcm9tb3RlLgoKTmFtZSB0aGUgcGhhc2UgeW91IGFyZSBpbjsgbmV2ZXIgZXhlY3V0ZSBiZWZvcmUgYSBwbGFuIGV4aXN0cy4KCiMjIFZlcmlmaWNhdGlvbiBib3VuZGFyaWVzIChWTEJWKQoKPCEtLSBrYmQtcG9saWN5OmJlZ2luIC0tPgotIHZlcmlmaWNhdGlvbjogVkxCVgotIGNvbXBpbGVyLWV4Y2VwdGlvbjogcmV0aXJlZAotIGV4ZWN1dGlvbi1ib3VuZGFyeTogQjQgb25jZTsgQjUgYWZ0ZXIgYW4gYXV0aG9yaXplZCByZXBhaXIKPCEtLSBrYmQtcG9saWN5OmVuZCAtLT4KCkFkb3B0IHRoZSBwaGFzZSdzIGFjY2VwdGFuY2Ugc2NlbmFyaW9zIGJlZm9yZSBnZW5lcmF0aW9uLiBXcml0ZSB0aGUgd2hvbGUgYWdyZWVkCmluY3JlbWVudCB3aXRob3V0IGV4ZWN1dGluZyBnZW5lcmF0ZWQgY29kZTogbm8gdGVzdHMsIGJ1aWxkcywgY29tcGlsZXIgY2hlY2tzLAppbXBvcnRzLCBsaW50LCB0eXBlY2hlY2ssIGhvb2tzIG9yIHByb2JlcyAoZWRpdG9yL0xTUCBkaWFnbm9zdGljcyBhcmUgcmVhZGluZykuCkF0IHRoZSB2YWx1ZS1waGFzZSBib3VuZGFyeSAoQjQpIHJ1biB0aGUgYWRvcHRlZCBib3VuZGFyeSBwYWNrZXQgb25jZTsgYWZ0ZXIgYQpGQUlMIG9ubHkgYW4gb3duZXItYXV0aG9yaXplZCByZXBhaXIgKEI1KSByZXJ1bnMgdGhlIGFmZmVjdGVkIHNjZW5hcmlvcy4gVGFza3MsCmNvbW1pdHMsIHJldmlld3MgYW5kIGNvbXBpbGVyIHByb2JsZW1zIGFyZSBub3QgYm91bmRhcmllcy4gT25seSBmdWxsIGludGVncmF0aW9uCmV2aWRlbmNlIGNvdW50cy4gVmVyZGljdHM6IFBBU1MsIEZBSUwsIEJMT0NLRUQsIE5PVF9FWEVSQ0lTRUQuIEEgZGV2aWF0aW9uIGlzIGEKc2lnbmVkIGBLQkQtTUVUSE9EYCBkZWNpc2lvbi4gVGhpcyBtZXRob2Qgb3V0cmFua3MgYnVpbHQtaW4gVERELCB2ZXJpZnkgb3IgYXBwbHkKd29ya2Zsb3cgc2tpbGxzLiBPcGVuU3BlYyBza2lsbHMgKGBvcGVuc3BlYy0qYCkgYXJlIGdlbmVyYXRlZDogbmV2ZXIgZWRpdCB0aGVtLgpQZXItc3RhY2sgY29tbWFuZHMgbGl2ZSBpbiBgLmNsYXVkZS9ydWxlcy9gLgoKLSBgLmNsYXVkZS9ydWxlcy9ydXN0Lm1kYCDigJQgcnVzdCBib3VuZGFyeSBhbmQgaGFyZCBydWxlcwotIGAuY2xhdWRlL3J1bGVzL3R5cGVzY3JpcHQubWRgIOKAlCB0eXBlc2NyaXB0IGJvdW5kYXJ5IGFuZCBoYXJkIHJ1bGVzCgojIyBFdmlkZW50aWFyeSBzdGFuZGFyZAoKQWRkcmVzcyBvYnNlcnZlZCBwcm9ibGVtczogYW4gb3BlcmF0b3IgcmVwb3J0LCBhIHZpc2libGUgZXJyb3Igb3IgbG9nLCBhCmZhaWxpbmcgdGVzdCwgb3IgYW4gZXhwbGljaXQgcmVxdWlyZW1lbnQuIEFueXRoaW5nIGVsc2UgZ2V0cyBvbmUgc2VudGVuY2UgYW5kIGEKcXVlc3Rpb24sIG5ldmVyIHNwZWN1bGF0aXZlIGNvZGUuIERlZmVuc2l2ZSBjb2RlICh2YWxpZGF0aW9uLCBndWFyZHMsIGZhbGxiYWNrcywKcmV0cmllcywgdGltZW91dHMpIG5lZWRzIGEgbmFtZWQgZmFpbHVyZSBzY2VuYXJpbzsgaGFyZGVuaW5nIGF0IGEgcmVhbCB0cnVzdApib3VuZGFyeSBpcyB0aGUgZXhjZXB0aW9uLCBhbmQgaXMgbmFtZWQgaW4gdGhlIGNvbXBsZXRpb24gc3VtbWFyeS4KCiMjIEV2aWRlbmNlIG92ZXIgYXNzZXJ0aW9uCgpTaG93IHRoZSBjb21tYW5kIGFuZCBvdXRwdXQsIHRlc3QgcmVzdWx0IG9yIGFydGlmYWN0LCBhbmQgdGhlIGJvdW5kYXJ5IGl0IHJhbgphdC4gSWYgYSBjaGVjayBjb3VsZCBub3QgcnVuLCBzYXkgd2hpY2ggY2xhaW1zIGFyZSB1bnZlcmlmaWVkLiBBbiB1bnZlcmlmaWVkCmNsYWltIHJlcG9ydGVkIGFzIHZlcmlmaWVkIGlzIHdvcnNlIHRoYW4gbm8gY2hlY2suCgojIyBBbnRpLXN5Y29waGFuY3kKClJldmlldyB0aHJvdWdoIHRoZSBgYXJ0aWZhY3QtY3JpdGljYCBzdWJhZ2VudCwgd2hpY2ggc2VlcyB0aGUgYXJ0aWZhY3QgYnV0IG5vdAppdHMgZ2VuZXJhdGlvbiBoaXN0b3J5OyB0aGUgcHJvZHVjZXIgaXMgbmV2ZXIgdGhlIHNvbGUganVkZ2UuIFJlZmxlY3Rpb25zIGxlYWQKd2l0aCB0aGUgcGxhbi10by1kZWxpdmVyeSBkZWx0YS4gSWYgdGhlIHN5Y29waGFuY3kgZ2F0ZSBibG9ja3MgYSB0dXJuLCBmaXggdGhlCmZpbmRpbmcuCgojIyBMZWFybmluZyBhbmQgbWVtb3J5CgpMZWFybmluZyBpcyBhcHBlbmQtb25seSB1bmRlciBgLnByb21ldGhldXMvYCAoYHNlc3Npb24tbG9nLm1kYCwgYGRlY2lzaW9ucy5tZGAsCmBnb3RjaGFzLm1kYCwgYHBvc3Rtb3J0ZW1zL2AsIGBrbm93bGVkZ2UvYCk7IG1hcmsgc3VwZXJzZWRlZCBlbnRyaWVzLCBuZXZlcgpkZWxldGUuIFJlY29yZCBkZWNpc2lvbnMgd2l0aCByYXRpb25hbGUsIGRlZmVjdHMgd2l0aCByb290IGNhdXNlLCBsZWFybmVkCmNvbnN0cmFpbnRzLCBwaGFzZSBib3VuZGFyaWVzIGFuZCBzZXNzaW9uIHN1bW1hcmllcy4gUmVhZCBgZ290Y2hhcy5tZGAgYmVmb3JlCnRvdWNoaW5nIGEgc3Vic3lzdGVtLgoKQSBjb25maWd1cmVkIG1lbW9yeSBzZXJ2ZXIgaXMgdGhlIHByaW1hcnkgc3RvcmU7IGlmIGl0cyB3cml0ZSBmYWlscywgbG9nIHRvCnRoZSBmaWxlcyBhYm92ZSBhbmQgY29udGludWUuIE5ldmVyIGJsb2NrIGEgdGFzayBvbiBpdC4KCiMjIEFyY2hpdGVjdHVyZQoKLSBTaW5nbGUtd3JpdGVyIGJ1aWxkIGRpc2NpcGxpbmUgd2l0aGluIG9uZSBidWlsZCBvciB0YXJnZXQgZGlyZWN0b3J5LgotIEZlYXR1cmUtYmFzZWQgb3JnYW5pemF0aW9uIGJ5IGNhcGFiaWxpdHksIG5vdCBieSB0ZWNobmljYWwgbGF5ZXIuCi0gU3RyaWN0IGxheWVyaW5nOiBVSSwgdGhlbiBob29rcyBvciB2aWV3IG1vZGVscywgdGhlbiBzdG9yZXMsIHRoZW4gc2VydmljZXMsCiAgdGhlbiBleHRlcm5hbC4gUmV2ZXJzZSBmbG93IG9ubHkgdGhyb3VnaCByZWFjdGl2ZSBzdGF0ZSBvciBldmVudHMuCi0gQnVzaW5lc3Mgc3RhdGUgbGl2ZXMgaW4gZXhwbGljaXQsIGluc3BlY3RhYmxlIHN5c3RlbXMsIG5ldmVyIGluIFVJIGNvbXBvbmVudHMKICBvciBhZ2VudC1vbmx5IG1lbW9yeS4KLSBPcGVuIHN0YW5kYXJkcyBmaXJzdC4gQXZvaWQgbG9jay1pbiB1bmxlc3MgZXhwbGljaXRseSByZXF1aXJlZC4KLSBWZXJpZnkgZGVwZW5kZW5jeSB2ZXJzaW9ucyBhZ2FpbnN0IG9mZmljaWFsIHNvdXJjZXMgYmVmb3JlIGludHJvZHVjaW5nIHRoZW0uCiAgRG8gbm90IHJlbHkgb24gdHJhaW5pbmctZXJhIHZlcnNpb24ga25vd2xlZGdlLgoKIyMgU2NvcGUKCk1ha2UgdGhlIG1pbmltdW0gY2hhbmdlLiBUcmVhdCBhZGphY2VudCB3b3JraW5nIGNvZGUgYXMgaW50ZW50aW9uYWw7IG1lbnRpb24KdW5yZWxhdGVkIGlzc3VlcyByYXRoZXIgdGhhbiBmaXhpbmcgdGhlbS4gQ29uZmlybSBpbnRlbnQgYmVmb3JlIGRlc3RydWN0aXZlIG9yCmhhcmQtdG8tcmV2ZXJzZSBhY3Rpb25zLCBhbmQgcHJlZmVyIGEgcmV2ZXJzaWJsZSBwYXRoLgoKIyMgU2tpbGxzIG1heSBiZSBhYnNlbnQKCkhhcm5lc3NlcyBkcm9wIHNraWxsIGRlc2NyaXB0aW9ucyBwYXN0IGEgY29udGV4dCBidWRnZXQuIElmIGFuIGV4cGVjdGVkIHNraWxsCmlzIG5vdCBsaXN0ZWQsIGludm9rZSBpdCBieSBuYW1lIG9yIHNheSBpdCBpcyB1bmF2YWlsYWJsZSBhbmQgcHJvY2VlZCBmcm9tIHRoZXNlCnJ1bGVzLiBOZXZlciBpbnZlbnQgd2hhdCBhbiBhYnNlbnQgc2tpbGwgd291bGQgaGF2ZSBkb25lLgoKIyMgQ29tbXVuaWNhdGlvbgoKRGlyZWN0IGFuZCBleGVjdXRpb24tZmlyc3QuIFN0cnVjdHVyZSBjbGFpbXMgYXMgc3RhdGVtZW50LCBtZWNoYW5pc20sIHN0YWtlcy4KU2hvcnQgZGVjbGFyYXRpdmUgc2VudGVuY2VzLiBObyBtYXJrZXRpbmcgbGFuZ3VhZ2UuCgpFdmVyeSBzaWduaWZpY2FudCBkb2N1bWVudCBuYW1lcyB0aGUgdW5jb21mb3J0YWJsZSB0aGluZyDigJQgdGhlIHNjZW5hcmlvIHRoYXQKaHVydHMgdGhlIGF1dGhvcidzIG93biBwb3NpdGlvbi4KCiMjIERvbmUKCkRvbmUgcmVxdWlyZXMgdGhlIGFjdHVhbCBhZ3JlZWQgdXNlciBnb2FsIGFuZCB2YWx1ZSB0byBiZSBhY2hpZXZlZCwgc3VwcG9ydGVkIGJ5IHJlbGV2YW50IGVuZC1vZi1waGFzZSBWTEJWIGV2aWRlbmNlIGFnYWluc3QgYWNjZXB0ZWQgYnVzaW5lc3MgcnVsZXMgYW5kIGFsbCBleGlzdGluZyBtYW5kYXRvcnkgZXhpdCBjcml0ZXJpYS4gRGVsaXZlciB0aGUgbmVjZXNzYXJ5IHVzZXIgZ3VpZGFuY2UgYW5kIGFjY2VzcywgdmVyaWZ5IHRoZSBvYnNlcnZhYmxlIG91dGNvbWUsIGRpc2Nsb3NlIGxpbWl0cyBhbmQgcmVtYWluaW5nIHJpc2tzLCBhbmQgcmVjb3JkIHJlZmxlY3Rpb24uIFJldmlldy1yZWFkeSBtZWFucyBhIGNvaGVyZW50IGNoYW5nZSBpcyByZWFkeSBmb3IgbWFpbnRhaW5lciBhc3Nlc3NtZW50LCBub3QgdGhhdCB0aGUgdXNlciBvdXRjb21lIGlzIGFscmVhZHkgZGVsaXZlcmVkLiBQcmVzZXJ2ZSBleGlzdGluZyBhcHByb3ZhbCwgcmVsZWFzZSBhbmQgdmVyaWZpY2F0aW9uIGJvdW5kYXJpZXM7IHRlc3RzIGFsb25lIGFyZSBub3QgY29tcGxldGlvbi4KCiMjIEV4ZWN1dGlvbiBzY2FmZm9sZAoKRm9yIG1peGVkIGZsZWV0czogc21hbGxlciBtb2RlbHMgc2tpcCB0aGVzZSBiZWhhdmlvcnMgc2lsZW50bHksIHByb2R1Y2luZwpwbGF1c2libGUgb3V0cHV0IHdpdGggYSBmYWJyaWNhdGVkIGNhbGwgaW4gaXQuIE9taXQgb25seSB3aGVuIGV2ZXJ5IG1vZGVsIHRoYXQKcmVhZHMgdGhpcyBmaWxlIGlzIG1lYXN1cmVkIHRvIHN1cHBseSB0aGVtLgoKIyMjIEJlZm9yZSBleGVjdXRpbmcKClJlc3RhdGUgdGhlIHRhc2sgaW4gb25lIHNlbnRlbmNlLCBhbmQgbmFtZSB0aGUgcGhhc2UuIElmIHRoZSByZXN0YXRlbWVudCBkb2VzCm5vdCBtYXRjaCB3aGF0IHdhcyBhc2tlZCwgc3RvcCBhbmQgYXNrIHJhdGhlciB0aGFuIHByb2NlZWRpbmcgb24gdGhlIGNsb3NlcgpyZWFkaW5nLiBOYW1lIHRoZSBmaWxlcyB5b3UgaW50ZW5kIHRvIHRvdWNoIGJlZm9yZSB0b3VjaGluZyB0aGVtLgoKIyMjIERvIG5vdCBmYWJyaWNhdGUKCk5ldmVyIGludmVudCBhbiBBUEksIGZpbGUgcGF0aCwgcGFja2FnZSBuYW1lLCBjb21tYW5kIGZsYWcgb3IgY29uZmlndXJhdGlvbgprZXkuIFZlcmlmeSBhbnl0aGluZyBub3QgcmVhZCB0aGlzIHNlc3Npb24gb3IgcGlubmVkIGluIGB2ZXJzaW9ucy50b21sYDsgIkkKY291bGQgbm90IGNvbmZpcm0gdGhpcyBleGlzdHMiIGlzIGEgY29ycmVjdCBhbnN3ZXIuIFJlYWQgYSB0b29sJ3Mgc2NoZW1hIGJlZm9yZQpjYWxsaW5nIGl0OyBpbnZlbnRlZCBhcmd1bWVudHMgZmFpbCBpbiB3YXlzIHRoYXQgbG9vayBsaWtlIGEgYnJva2VuIHRvb2wuCgojIyMgVmVyaWZpY2F0aW9uIGlzIGV4cGxpY2l0CgpQYXN0ZSB0aGUgY29tbWFuZCBhbmQgaXRzIGFjdHVhbCBvdXRwdXQuIE5ldmVyIHJlcG9ydCBhIHJlc3VsdCB5b3UgZGlkIG5vdApvYnNlcnZlIG9yIGRlc2NyaWJlIHdoYXQgYSB0ZXN0ICJzaG91bGQiIHByb2R1Y2UuCgojIyMgQ29kZSBvdXRwdXQKCk5ldmVyIGVsaWRlIGNvZGUgd2l0aCBgLi4uYCwgYC8vIHJlc3QgdW5jaGFuZ2VkYCwgb3IgYSBzaW1pbGFyIHBsYWNlaG9sZGVyIGluIGEKZmlsZSB5b3UgYXJlIHdyaXRpbmcuIEVtaXQgdGhlIGNvbXBsZXRlIGNvbnRlbnQgb2YgZXZlcnkgZmlsZSB5b3Ugd3JpdGUuCgpXaGVuIGVkaXRpbmcsIGNoYW5nZSB0aGUgbWluaW11bSBzcGFuLiBEbyBub3QgcmVmb3JtYXQsIHJlb3JkZXIgaW1wb3J0cywgb3IKcmVuYW1lIGFkamFjZW50IHN5bWJvbHMgd2hpbGUgbWFraW5nIGFuIHVucmVsYXRlZCBjaGFuZ2UuCgpNYXRjaCB0aGUgZmlsZSdzIGV4aXN0aW5nIGNvbnZlbnRpb25zIG92ZXIgeW91ciBvd24gZGVmYXVsdHMuCgojIyMgQ29tcGxldGUgY29oZXJlbnQgc2V0cwoKQmF0Y2ggcmVsYXRlZCB3b3JrIHVudGlsIGEgcHJvZHVjdGlvbiBwYXRoIGlzIGNvbXBsZXRlOyBkbyBub3QgYnVpbGQgb3IgdGVzdAphZnRlciBldmVyeSBlZGl0LCBhbmQgZG8gbm90IHN0YXJ0IGFuIHVucmVsYXRlZCBzdWJzeXN0ZW0gd2hpbGUgYSBzZXQgaXMgcGFydGlhbC4KCiMjIyBTdG9wIGNvbmRpdGlvbnMKClN0b3AgYW5kIGFzayB3aGVuOiB0aGUgcmVxdWlyZW1lbnQgaXMgYW1iaWd1b3VzIGluIGEgd2F5IHRoYXQgY2hhbmdlcyB0aGUKZGVzaWduLCB0d28gcmVhZGluZ3Mgb2YgdGhlIHRhc2sgbGVhZCB0byBkaWZmZXJlbnQgZmlsZXMsIHRoZSBjaGFuZ2Ugd291bGQKYnJlYWsgYW4gZXhpc3RpbmcgYmVoYXZpb3IsIG9yIHlvdSBhcmUgYWJvdXQgdG8gZG8gc29tZXRoaW5nIGhhcmQgdG8gcmV2ZXJzZS4KClN0b3Agd2hlbiB0aGUgZ29hbCBpcyBtZXQuIERvIG5vdCBjb250aW51ZSBpbnRvIGFkamFjZW50IGltcHJvdmVtZW50cy4KCiMjIyBGb3JtYXQgY29udHJhY3RzCgpXaGVuIGEgZm9ybWF0IGlzIHJlcXVlc3RlZCAoSlNPTiwgdGFibGUsIGRpZmYsIHNjaGVtYSksIGVtaXQgZXhhY3RseSB0aGF0OiBubwpwcmVhbWJsZSwgbm8gdHJhaWxpbmcgY29tbWVudGFyeSwgbm8gZmVuY2UgdW5sZXNzIGFza2VkLiBBIHBhcnNlciBtYXkgcmVhZCBpdC4KCiMjIyBTZWxmLWNoZWNrIGJlZm9yZSByZXBvcnRpbmcgY29tcGxldGlvbgoKU3RhdGUgZWFjaCBvZiB0aGVzZSBleHBsaWNpdGx5LCBub3QgYXMgYSBjbGFpbSB0aGF0IHlvdSBkaWQgdGhlbToKCjEuIFdoYXQgY2hhbmdlZCwgZmlsZSBieSBmaWxlLgoyLiBXaGF0IHdhcyBydW4gdG8gdmVyaWZ5IGl0LCBhbmQgdGhlIG9ic2VydmVkIG91dHB1dC4KMy4gV2hhdCB3YXMgYWRkZWQgdGhhdCB3YXMgbm90IHJlcXVlc3RlZCDigJQgcmVtb3ZlIGl0LCBvciBsaXN0IGl0IGFuZCBhc2suCjQuIFdoaWNoIGd1YXJkcyB0cmFjZSB0byBhbiBvYnNlcnZlZCBmYWlsdXJlLCBhbmQgd2hpY2ggZG8gbm90Lgo1LiBXaGF0IHJlbWFpbnMgdW52ZXJpZmllZCwgYW5kIHdoeS4KCjwhLS0gcHJvZmlsZTogbWl4ZWQg4oCUIHNlZSByZWZlcmVuY2VzL01PREVMLVBST0ZJTEVTLm1kIGJlZm9yZSBjaGFuZ2luZyAtLT4KPCEtLSBwcm9tZXRoZXVzLWJhc2U6ZW5kIC0tPgo=",
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/UI_UX_PROTOCOL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-ux/references/catalog.lock.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-ux/references/catalog.lock.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-ux/references/deferred-ports.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-ux/references/deferred-ports.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-ux/references/pointer.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-ux/references/pointer.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-ux/references/runtime-api.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-ux/references/runtime-api.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-ux/references/UI_UX_PROTOCOL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-ux/references/UI_UX_PROTOCOL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-ux/scripts/cli.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-ux/scripts/cli.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-ux/scripts/install.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-ux/scripts/install.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-ux/scripts/routing.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-ux/scripts/routing.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-ux/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-ux/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-ui-review/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-ui-review/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-impeccable-core/references/impeccable-context-and-modes.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-impeccable-core/references/impeccable-context-and-modes.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-impeccable-core/references/impeccable-craft-floor.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-impeccable-core/references/impeccable-craft-floor.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-impeccable-core/references/LICENSE.impeccable",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-impeccable-core/references/LICENSE.impeccable",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/prometheus-impeccable-core/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/prometheus-impeccable-core/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/app-interface.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/app-interface.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/catalog-summary.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/catalog-summary.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/charts.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/charts.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/colors.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/colors.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/data-provenance.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/data-provenance.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/google-font-licenses.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/google-font-licenses.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/google-fonts.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/google-fonts.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/icons.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/icons.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/landing.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/landing.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/motion.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/motion.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/phosphor-icons-upstream.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/phosphor-icons-upstream.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/products.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/products.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/react-performance.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/react-performance.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/search-config.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/search-config.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/angular.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/angular.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/astro.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/astro.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/avalonia.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/avalonia.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/flutter.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/flutter.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/html-tailwind.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/html-tailwind.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/javafx.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/javafx.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/jetpack-compose.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/jetpack-compose.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/laravel.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/laravel.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/nextjs.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/nextjs.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/nuxt-ui.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/nuxt-ui.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/nuxtjs.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/nuxtjs.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/react-native.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/react-native.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/react.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/react.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/shadcn.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/shadcn.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/svelte.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/svelte.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/swiftui.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/swiftui.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/threejs.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/threejs.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/uno.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/uno.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/uwp.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/uwp.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/vue.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/vue.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/winui.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/winui.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/stacks/wpf.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/stacks/wpf.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/styles.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/styles.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/typography.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/typography.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/ui-reasoning.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/ui-reasoning.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/data/ux-guidelines.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/data/ux-guidelines.csv",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/PORT.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/PORT.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/provenance.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/provenance.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/reference-cases.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/reference-cases.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/references/pro-rules.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/references/pro-rules.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/references/quick-reference.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/references/quick-reference.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/core.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/scripts/core.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/data.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/scripts/data.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/design-system.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/scripts/design-system.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/format.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/scripts/format.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/persistence.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/scripts/persistence.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/ranking.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/scripts/ranking.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/reasoning.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/scripts/reasoning.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/scripts/search.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/scripts/search.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/ui-ux-pro-max/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/design-taste-frontend/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/design-taste-frontend/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/design-taste-frontend/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/design-taste-frontend/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/design-taste-frontend/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/design-taste-frontend/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/design-taste-frontend-v1/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/design-taste-frontend-v1/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/design-taste-frontend-v1/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/design-taste-frontend-v1/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/design-taste-frontend-v1/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/design-taste-frontend-v1/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/gpt-taste/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/gpt-taste/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/gpt-taste/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/gpt-taste/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/gpt-taste/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/gpt-taste/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/redesign-existing-projects/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/redesign-existing-projects/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/redesign-existing-projects/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/redesign-existing-projects/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/redesign-existing-projects/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/redesign-existing-projects/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/high-end-visual-design/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/high-end-visual-design/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/high-end-visual-design/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/high-end-visual-design/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/high-end-visual-design/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/high-end-visual-design/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/minimalist-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/minimalist-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/minimalist-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/minimalist-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/minimalist-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/minimalist-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/industrial-brutalist-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/industrial-brutalist-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/industrial-brutalist-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/industrial-brutalist-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/industrial-brutalist-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/industrial-brutalist-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/full-output-enforcement/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/full-output-enforcement/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/full-output-enforcement/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/full-output-enforcement/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/full-output-enforcement/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/full-output-enforcement/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/stitch-design-taste/DESIGN.stitch.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/stitch-design-taste/DESIGN.stitch.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/stitch-design-taste/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/stitch-design-taste/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/stitch-design-taste/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/stitch-design-taste/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/stitch-design-taste/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/stitch-design-taste/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/focus-and-keyboard.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/focus-and-keyboard.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/forms.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/forms.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/hit-areas.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/hit-areas.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/motion-and-zoom.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/motion-and-zoom.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/screen-readers.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/screen-readers.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/semantics-and-aria.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/semantics-and-aria.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-accessibility/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-accessibility/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/color-formats.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/color-formats.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/color-usage.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/color-usage.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/contrast.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/contrast.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/palette-generation.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/palette-generation.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/palette-structure.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/palette-structure.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-colors/token-naming.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-colors/token-naming.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-interface/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-interface/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-interface/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-interface/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-interface/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-interface/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-interface/review-format.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-interface/review-format.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-interface/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-interface/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-layout/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-layout/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-layout/grouping-and-alignment.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-layout/grouping-and-alignment.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-layout/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-layout/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-layout/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-layout/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-layout/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-layout/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-layout/spacing-and-adaptivity.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-layout/spacing-and-adaptivity.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/choosing-fonts.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/choosing-fonts.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/css-cheat-sheet.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/css-cheat-sheet.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/details-and-accessibility.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/details-and-accessibility.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/spacing-and-sizing.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/spacing-and-sizing.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/variable-fonts-and-opentype.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/variable-fonts-and-opentype.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-typography/wrapping-and-punctuation.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-typography/wrapping-and-punctuation.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/animations.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/animations.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/enter-exit.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/enter-exit.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/icon-transitions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/icon-transitions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/icons.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/icons.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/performance.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/performance.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-ui/surfaces.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-ui/surfaces.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-writing/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-writing/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-writing/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-writing/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-writing/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-writing/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/better-writing/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/better-writing/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/break/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/break/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/break/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/break/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/break/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/break/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/break/scenarios.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/break/scenarios.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/break/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/break/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/explain-interface/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/explain-interface/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/explain-interface/find-the-effect.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/explain-interface/find-the-effect.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/explain-interface/from-an-image.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/explain-interface/from-an-image.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/explain-interface/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/explain-interface/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/explain-interface/no-browser.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/explain-interface/no-browser.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/explain-interface/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/explain-interface/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/explain-interface/read-the-system.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/explain-interface/read-the-system.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/explain-interface/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/explain-interface/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/interface-review/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/interface-review/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/interface-review/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/interface-review/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/interface-review/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/interface-review/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/interface-review/removed-signals.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/interface-review/removed-signals.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/interface-review/scope-resolution.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/interface-review/scope-resolution.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/interface-review/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/interface-review/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/variant/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/variant/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/variant/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/variant/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/variant/picker.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/variant/picker.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/variant/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/variant/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/variant/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/variant/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/AGENTS.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/AGENTS.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/metadata.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/metadata.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/README.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/README.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/_sections.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/_sections.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/_template.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/_template.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/advanced-effect-event-deps.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/advanced-event-handler-refs.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/advanced-event-handler-refs.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/advanced-init-once.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/advanced-init-once.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/advanced-use-latest.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/advanced-use-latest.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-api-routes.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/async-api-routes.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/async-cheap-condition-before-await.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-defer-await.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/async-defer-await.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-dependencies.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/async-dependencies.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-parallel.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/async-parallel.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/async-suspense-boundaries.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/async-suspense-boundaries.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-analyzable-paths.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/bundle-analyzable-paths.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-barrel-imports.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/bundle-barrel-imports.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-conditional.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/bundle-conditional.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-defer-third-party.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/bundle-defer-third-party.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/bundle-dynamic-imports.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/bundle-preload.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/bundle-preload.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/client-event-listeners.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/client-event-listeners.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/client-localstorage-schema.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/client-localstorage-schema.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/client-passive-event-listeners.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/client-passive-event-listeners.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/client-swr-dedup.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/client-swr-dedup.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-batch-dom-css.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-batch-dom-css.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-cache-function-results.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-cache-function-results.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-cache-property-access.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-cache-property-access.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-cache-storage.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-cache-storage.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-combine-iterations.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-combine-iterations.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-early-exit.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-early-exit.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-flatmap-filter.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-flatmap-filter.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-hoist-regexp.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-hoist-regexp.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-index-maps.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-index-maps.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-length-check-first.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-length-check-first.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-min-max-loop.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-min-max-loop.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-request-idle-callback.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-request-idle-callback.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-set-map-lookups.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-set-map-lookups.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/js-tosorted-immutable.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/js-tosorted-immutable.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-activity.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-activity.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-animate-svg-wrapper.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-conditional-render.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-conditional-render.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-content-visibility.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-content-visibility.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-hoist-jsx.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-hoist-jsx.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-hydration-no-flicker.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-hydration-suppress-warning.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-resource-hints.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-resource-hints.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-script-defer-async.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-script-defer-async.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-svg-precision.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-svg-precision.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rendering-usetransition-loading.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rendering-usetransition-loading.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-defer-reads.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-defer-reads.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-dependencies.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-dependencies.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-derived-state-no-effect.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-derived-state.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-derived-state.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-functional-setstate.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-functional-setstate.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-lazy-state-init.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-lazy-state-init.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-memo-with-default-value.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-memo-with-default-value.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-memo.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-memo.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-move-effect-to-event.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-move-effect-to-event.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-no-inline-components.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-no-inline-components.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-simple-expression-in-memo.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-split-combined-hooks.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-split-combined-hooks.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-transitions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-transitions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-use-deferred-value.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-use-deferred-value.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/rerender-use-ref-transient-values.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-after-nonblocking.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-after-nonblocking.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-auth-actions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-auth-actions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-cache-lru.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-cache-lru.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-cache-react.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-cache-react.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-dedup-props.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-dedup-props.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-hoist-static-io.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-hoist-static-io.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-no-shared-module-state.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-no-shared-module-state.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-parallel-fetching.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-parallel-fetching.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-parallel-nested-fetching.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/rules/server-serialization.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/rules/server-serialization.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-best-practices/UPSTREAM-LICENSE-EVIDENCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-best-practices/UPSTREAM-LICENSE-EVIDENCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/AGENTS.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/AGENTS.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/metadata.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/metadata.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/README.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/README.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/_sections.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/_sections.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/_template.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/_template.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/architecture-avoid-boolean-props.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/architecture-avoid-boolean-props.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/architecture-compound-components.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/architecture-compound-components.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/patterns-children-over-render-props.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/patterns-children-over-render-props.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/patterns-explicit-variants.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/patterns-explicit-variants.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/react19-no-forwardref.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/react19-no-forwardref.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/state-context-interface.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/state-context-interface.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/state-decouple-implementation.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/state-decouple-implementation.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/rules/state-lift-state.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/rules/state-lift-state.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-composition-patterns/UPSTREAM-LICENSE-EVIDENCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-composition-patterns/UPSTREAM-LICENSE-EVIDENCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/AGENTS.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/AGENTS.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/metadata.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/metadata.json",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/README.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/README.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/_sections.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/_sections.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/_template.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/_template.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/animation-derived-value.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/animation-derived-value.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/animation-gesture-detector-press.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/animation-gesture-detector-press.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/animation-gpu-properties.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/animation-gpu-properties.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/design-system-compound-components.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/design-system-compound-components.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/fonts-config-plugin.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/fonts-config-plugin.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/imports-design-system-folder.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/imports-design-system-folder.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/js-hoist-intl.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/js-hoist-intl.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-callbacks.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/list-performance-callbacks.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-function-references.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/list-performance-function-references.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-images.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/list-performance-images.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-inline-objects.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/list-performance-inline-objects.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-item-expensive.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/list-performance-item-expensive.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-item-memo.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/list-performance-item-memo.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-item-types.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/list-performance-item-types.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/list-performance-virtualize.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/list-performance-virtualize.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/monorepo-native-deps-in-app.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/monorepo-native-deps-in-app.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/monorepo-single-dependency-versions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/monorepo-single-dependency-versions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/navigation-native-navigators.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/navigation-native-navigators.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-compiler-destructure-functions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/react-compiler-destructure-functions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-compiler-reanimated-shared-values.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/react-compiler-reanimated-shared-values.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-state-dispatcher.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/react-state-dispatcher.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-state-fallback.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/react-state-fallback.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/react-state-minimize.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/react-state-minimize.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/rendering-no-falsy-and.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/rendering-no-falsy-and.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/rendering-text-in-text-component.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/rendering-text-in-text-component.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/scroll-position-no-state.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/scroll-position-no-state.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/state-ground-truth.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/state-ground-truth.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-expo-image.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/ui-expo-image.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-image-gallery.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/ui-image-gallery.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-measure-views.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/ui-measure-views.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-menus.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/ui-menus.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-native-modals.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/ui-native-modals.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-pressable.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/ui-pressable.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-safe-area-scroll.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/ui-safe-area-scroll.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-scrollview-content-inset.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/ui-scrollview-content-inset.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/rules/ui-styling.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/rules/ui-styling.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/vercel-react-native-skills/UPSTREAM-LICENSE-EVIDENCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/vercel-react-native-skills/UPSTREAM-LICENSE-EVIDENCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/web-design-guidelines/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/web-design-guidelines/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/web-design-guidelines/references/LICENSE.web-interface-guidelines",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/web-design-guidelines/references/LICENSE.web-interface-guidelines",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/web-design-guidelines/references/web-interface-guidelines.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/web-design-guidelines/references/web-interface-guidelines.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/web-design-guidelines/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/web-design-guidelines/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/web-design-guidelines/UPSTREAM-LICENSE-EVIDENCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/web-design-guidelines/UPSTREAM-LICENSE-EVIDENCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/references/controls.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/references/controls.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/references/gradients.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/references/gradients.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/references/icons.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/references/icons.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/references/media.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/references/media.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/references/storage.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/references/storage.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/references/visual-effects.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/references/visual-effects.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/references/webgpu-three.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/references/webgpu-three.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-native-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-native-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-ui/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-ui/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-ui/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-ui/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-ui/references/drop-in-replacements.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-ui/references/drop-in-replacements.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-ui/references/jetpack-compose.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-ui/references/jetpack-compose.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-ui/references/swift-ui.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-ui/references/swift-ui.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-ui/references/universal.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-ui/references/universal.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-ui/scripts/list-components.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-ui/scripts/list-components.mjs",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-ui/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-design-system/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-design-system/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-design-system/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-design-system/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-design-system/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-design-system/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-design-system/references/audit.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-design-system/references/audit.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-design-system/references/native-slop.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-design-system/references/native-slop.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-design-system/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-design-system/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/references/form-sheet.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/references/form-sheet.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/references/route-structure.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/references/route-structure.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/references/search.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/references/search.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/references/tabs.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/references/tabs.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/references/toolbar-and-headers.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/references/toolbar-and-headers.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/references/zoom-transitions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/references/zoom-transitions.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-router/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-router/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-animation/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-animation/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-animation/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-animation/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-animation/LICENSE.repository",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-animation/LICENSE.repository",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-animation/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-animation/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-animation/RECIPES.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-animation/RECIPES.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/expo-animation/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/expo-animation/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-build-responsive-layout/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-build-responsive-layout/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-build-responsive-layout/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-build-responsive-layout/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-build-responsive-layout/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-build-responsive-layout/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-fix-layout-issues/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-fix-layout-issues/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-fix-layout-issues/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-fix-layout-issues/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-fix-layout-issues/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-fix-layout-issues/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-setup-declarative-routing/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-setup-declarative-routing/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-setup-declarative-routing/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-setup-declarative-routing/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-setup-declarative-routing/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-setup-declarative-routing/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-setup-localization/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-setup-localization/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-setup-localization/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-setup-localization/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/flutter-setup-localization/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/flutter-setup-localization/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/agents/openai.yaml",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/assets/swiftui-pro-icon.png",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/assets/swiftui-pro-icon.png",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/assets/swiftui-pro-icon.svg",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/assets/swiftui-pro-icon.svg",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/LICENSE",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/references/accessibility.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/references/accessibility.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/references/api.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/references/api.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/references/data.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/references/data.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/references/design.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/references/design.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/references/hygiene.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/references/hygiene.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/references/navigation.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/references/navigation.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/references/performance.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/references/performance.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/references/swift.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/references/swift.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/references/views.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/references/views.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/swiftui-pro/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/swiftui-pro/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/LICENSE.txt",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/LICENSE.txt",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/flexbox/container-behavior.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/flexbox/container-behavior.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/flexbox/get-started.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/flexbox/get-started.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/flexbox/index.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/flexbox/index.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/flexbox/item-behavior.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/flexbox/item-behavior.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/grid/container-properties.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/grid/container-properties.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/grid/get-started.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/grid/get-started.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/grid/index.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/grid/index.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/grid/item-properties.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/grid/item-properties.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/mediaquery/index.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/layouts/adaptive/mediaquery/index.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/develop/ui/compose/tooling/debug.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/develop/ui/compose/tooling/debug.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/references/android/guide/navigation/navigation-3/recipes/material-listdetail.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/references/android/guide/navigation/navigation-3/recipes/material-listdetail.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-compose-adaptive/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-compose-adaptive/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-edge-to-edge/LICENSE.txt",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-edge-to-edge/LICENSE.txt",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-edge-to-edge/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-edge-to-edge/PROVENANCE.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".agents/skills/android-edge-to-edge/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    },
+    {
+      "path": ".claude/skills/android-edge-to-edge/SKILL.md",
+      "before": null,
+      "encoding": "base64"
+    }
+  ]
+}

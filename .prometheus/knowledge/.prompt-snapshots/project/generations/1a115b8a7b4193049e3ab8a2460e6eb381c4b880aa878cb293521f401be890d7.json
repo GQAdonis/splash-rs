@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "scope": "project",
+  "generation": "1a115b8a7b4193049e3ab8a2460e6eb381c4b880aa878cb293521f401be890d7",
+  "candidateCount": 1,
+  "byteCount": 1164,
+  "entries": [
+    {
+      "id": "karpathy-session-14220062bbf6a278",
+      "title": "Karpathy session 14220062bbf6",
+      "content": "## Delta\n\nPR #2 is merged into `main` as `ba2a23a`. Your local `main` now matches it, the OpenSpec files are in place, and nothing is left uncommitted. I deleted the local `chore/openspec-init` branch.\n\nThe branch still exists on GitHub. Should I delete the remote `chore/openspec-init` branch from GQAdonis/splash-rs?\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:56:56.229083Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T17:56:57.350032Z",
+      "updated_at": "2026-12-18T17:56:57.350032Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": null,
+      "extra": {}
+    }
+  ]
+}
