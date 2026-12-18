@@ -490,13 +490,13 @@ Parity target is the upstream API as documented. **[U]**
 
 | Route | Purpose | Phase |
 |---|---|---|
-| `POST /v1/chat/completions` | OpenAI Chat Completions, streaming and complete | 1, extended in 2 |
-| `POST /v1/completions` | Legacy text completions | 2 |
-| `POST /v1/responses`, `GET` and `DELETE /v1/responses/{id}` | OpenAI Responses with tenant-scoped store | 2, scoped in 4 |
-| `POST /v1/messages` | Anthropic Messages | 2 |
-| `POST /v1/messages/count_tokens`, `POST /v1/chat/completions/count_tokens` | Token counts without inference | 2 |
+| `POST /v1/chat/completions` | OpenAI Chat Completions, streaming and complete | 1, extended in 2a |
+| `POST /v1/completions` | Legacy text completions | 2b |
+| `POST /v1/responses`, `GET` and `DELETE /v1/responses/{id}` | OpenAI Responses with tenant-scoped store | 2b, scoped in 4 |
+| `POST /v1/messages` | Anthropic Messages | 2b |
+| `POST /v1/messages/count_tokens`, `POST /v1/chat/completions/count_tokens` | Token counts without inference | 2b |
 | `GET /v1/models`, `GET /v1/models/{id}` | Served model, aliases, context limit, reasoning efforts | 1 |
-| `POST /tokenize`, `POST /apply-template` | Utilities | 2 |
+| `POST /tokenize`, `POST /apply-template` | Utilities | 2b |
 | `POST /v1/judgments` | Finite-choice scoring | Out of scope (Section 11, item 6) |
 | `POST /v1/systemone` | Third-party SDK compatibility | Out of scope (Section 11, item 6) |
 | `GET /health`, `GET /ready` | Liveness and readiness, unauthenticated | 1 |
@@ -741,17 +741,29 @@ Sizes are relative (S, M, L) and assume an agent team working from this document
 
 **Exit scenarios:** P1 set in Section 9, including the sidecar and library scenarios. Models are still installed with upstream tooling in this phase.
 
-**Library through later phases.** `splash-core` gains each capability in the phase that builds it: tools, structured output and vision in Phase 2; model management in Phase 3; the optional `sched` feature in Phase 4. Each of those phases adds a library scenario to its exit set.
+**Library through later phases.** `splash-core` gains each capability in the phase that builds it: tools, structured output and vision in Phase 2a; model management in Phase 3; the optional `sched` feature in Phase 4. Each of those phases adds a library scenario to its exit set.
 
-### Phase 2. Full API parity (L)
+### Phase 2. Full API parity (L), in two parts
 
-**Value:** existing coding agents and SDKs work against `splash-rs` unchanged.
+Phase 2 is split so the Universal Agent Runtime (UAR) can run on RustySplash before the rest of the API lands. UAR calls only streaming Chat Completions and the model list (`docs/discovery/uar-integration.md`). Decided by Travis, 2026-12-18. The scope of Phase 2 as a whole is unchanged.
 
-**Work:** tools and tool-call parsing; constraint compilation; reasoning controls; images and PDFs; Responses with store; Anthropic Messages; count-tokens, tokenize, apply-template; upstream chat page served unchanged; error shapes; ingress limits; usage and timings.
+#### Phase 2a. Chat Completions parity (M)
 
-**Exit scenarios:** P2 set. Differential comparison against the reference transcripts; at least two real coding agents complete a scripted task.
+**Value:** UAR agents, and any client that speaks only OpenAI Chat Completions, run on RustySplash unchanged.
 
-**Risk note:** this is the largest phase and the one where correctness lives. Constraint compilation and output parsing are the hard parts.
+**Work:** tools and tool-call parsing, including streamed tool-call deltas; `tool_choice` and `parallel_tool_calls`; constraint compilation for forced and strict tools and `response_format` JSON schema; reasoning controls (`reasoning_effort`, `enable_thinking`, `preserve_thinking`, `reasoning_content`); images and PDFs; `stream_options.include_usage`, usage and timings; error shapes; ingress limits. `GET /v1/models` stays answerable without credentials on loopback, because UAR probes it that way before making a local provider its default.
+
+**Exit scenarios:** P2a set. Differential comparison against the reference transcripts for Chat Completions; a UAR agent with tools completes a scripted task against a RustySplash provider entry.
+
+**Risk note:** constraint compilation and output parsing are the hard parts, and they land here.
+
+#### Phase 2b. Remaining API surfaces (M)
+
+**Value:** existing coding agents and SDKs that use Responses or Anthropic Messages work against RustySplash unchanged.
+
+**Work:** Responses with store; Anthropic Messages; legacy completions; count-tokens, tokenize, apply-template; upstream chat page served unchanged.
+
+**Exit scenarios:** P2b set. Differential comparison against the reference transcripts for each API family; at least two real coding agents complete a scripted task.
 
 ### Phase 3. Model management in Rust; Python removed (M)
 
@@ -815,9 +827,10 @@ Sizes are relative (S, M, L) and assume an agent team working from this document
 ```mermaid
 flowchart LR
   P0["0 Discovery"] --> P1["1 Rust server"]
-  P1 --> P2["2 API parity"]
+  P1 --> P2a["2a Chat Completions parity"]
+  P2a --> P2b["2b Other API surfaces"]
   P1 --> P3["3 Models, no Python"]
-  P2 --> P4["4 Multi-user"]
+  P2b --> P4["4 Multi-user"]
   P3 --> P7["7 Packaging"]
   P4 --> P5["5 Tailnet"]
   P4 --> P6["6 Desktop app"]
@@ -896,7 +909,7 @@ Scenario: A sidecar is local only
   Then the connection is refused
 ```
 
-**P2**
+**P2a**
 ```gherkin
 Scenario: Tool calls match the reference
   Given the reference transcript for a two-tool weather request
@@ -908,6 +921,16 @@ Scenario: Structured output is always valid
   When 50 requests with a JSON schema response format run 4 at a time
   Then every response validates against the schema
 
+Scenario: An agent runtime completes a task over Chat Completions
+  Given the Universal Agent Runtime has a provider entry for the RustySplash endpoint
+  And an agent with two tools uses that provider
+  When the agent is given a task that needs both tools
+  Then the task completes without protocol errors
+  And the run records usage reported by RustySplash
+```
+
+**P2b**
+```gherkin
 Scenario: A coding agent completes a task
   Given Claude Code is configured to use the splash-rs endpoint
   When it is asked to add a function and run the project's build
@@ -1016,8 +1039,8 @@ Scenario: Switching tiers needs no host rewrite
 |---|---|---|---|
 | R1 | The engine boundary is not what the documentation implies | D2 changes; Phase 1 grows | Phase 0 settles it before any build work; both paths sit behind one trait |
 | R2 | Upstream docs read here predate Qwen4 | Flags, limits or internals differ | Treat the fork's source as the authority; Phase 0 verification list |
-| R3 | Constraint compilation and output parsing are subtle | Tool calling regresses | Differential scenarios against reference transcripts; this is the Phase 2 focus |
-| R4 | Tokenization or image preprocessing turns out to be Python-side and intricate | Phase 2 grows | Located in Phase 0; exact-match comparison on rendered prompts and counts |
+| R3 | Constraint compilation and output parsing are subtle | Tool calling regresses | Differential scenarios against reference transcripts; this is the Phase 2a focus |
+| R4 | Tokenization or image preprocessing turns out to be Python-side and intricate | Phase 2a grows | Located in Phase 0; exact-match comparison on rendered prompts and counts |
 | R5 | The frame protocol changes between upstream releases | Upgrades break | Version handshake in `splash-protocol`; upgrade scenario in P7 |
 | R6 | Speculative decoding helps less under concurrency | Per-user speed at load is lower than single-stream numbers suggest | Measured in Phase 0 baseline at 1, 2, 4, 8; capacity guidance comes from that data |
 | R7 | Tenant fairness is not expressible in the parking lot as it stands | Phase 4 needs crate work | Verify early; extend the crate rather than work around it |

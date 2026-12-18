@@ -82,7 +82,8 @@ Responses, Messages and the utility routes. Splitting Phase 2 into
 2a (chat-completions parity: tools, constraints, reasoning, images, usage,
 errors) and 2b (Responses, Messages, legacy completions, count-tokens,
 tokenize, apply-template) would put UAR on RustySplash sooner without
-dropping scope. That reordering is a plan decision for Travis.
+dropping scope. Travis chose this split on 2026-12-18; the plan now has
+Phases 2a and 2b.
 
 ## Serving model and naming
 
@@ -191,4 +192,4 @@ defaults are fixed. Vision support per model must be read from
    verification receipt before a provider can become the default. How that
    receipt is produced was not traced here; it is a UAR operator step, not a
    RustySplash route.
-4. **Phase 2 split** (2a / 2b above) is a recommendation, not yet a decision.
+4. **Phase 2 split** (2a / 2b above) was decided by Travis on 2026-12-18.
