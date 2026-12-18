@@ -1042,7 +1042,7 @@ The pattern is consistent: batching raises total throughput by less than the num
 
 ## 11. Decisions from Travis
 
-All eleven were decided on 2026-12-18. The record, including what is still owed for item 8, is `docs/decisions/0000-section-11-decisions.md`.
+All eleven were decided on 2026-12-18. The record is `docs/decisions/0000-section-11-decisions.md`.
 
 1. **Fork location and vendoring.** splash-rs and the Splash fork live under the `GQAdonis` GitHub account; vendor at `vendor/splash` as a git submodule pinned to a fork commit.
 2. **Model file.** Qwen4-35B-A3B, MLX 6-bit, as the Phase 0 baseline; MLX 4-bit measured beside it.
@@ -1051,10 +1051,10 @@ All eleven were decided on 2026-12-18. The record, including what is still owed 
 5. **Per-session context cap.** 128K default, raised per user by policy; provisional until Phase 0 measures KV per token.
 6. **`/v1/systemone` and `/v1/judgments`.** Both out of scope until a client needs one.
 7. **Web chat page.** Upstream's page, unchanged, from Phase 2; the React client build replaces it in Phase 6.
-8. **Product name.** A name of Travis's choosing; Splash credited in notices; binaries renamed. Name still to be given, needed by Phase 7.
+8. **Product name.** RustySplash. Splash and Apache-2.0 credited in notices; binaries `rustysplash` and `rustysplashd`. Other names in this document (`splashd`, `splash` CLI) are working names until Phase 7 renames them.
 9. **Behavior-test tooling.** The `GQAdonis/cucumber` and `GQAdonis/gherkin` forks, pinned to a commit.
 10. **In-process library (Tier 3).** No consumer; Phase 8 stays parked.
-11. **First library consumer.** The Tauri app's Rust core first; PatientGPT, through the Universal Agent Runtime linking `splash-core` directly, is the first external consumer.
+11. **First library consumer.** The Tauri app's Rust core first. The first external consumer is PatientGPT through the Universal Agent Runtime, which connects to the OpenAI-compatible REST endpoint (Tier 1).
 
 ---
 
