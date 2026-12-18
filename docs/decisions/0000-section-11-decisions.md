@@ -1,0 +1,25 @@
+# 0000. Section 11 decisions
+
+| | |
+|---|---|
+| **Date** | 2026-12-18 |
+| **Decided by** | Travis James (accepted all recommendations as written) |
+| **Status** | Accepted. Items 8 and 11 each have one input still owed by Travis, listed below. Item 1 owner and item 9 tooling confirmed 2026-12-18. |
+| **Authorship** | Options and recommendations drafted by Claude (AI-assisted) from the plan and the uploaded Splash source; decision by Travis James. |
+| **Full reasoning** | [Splash-RS: Section 11 decisions](https://claude.ai/artifact/6NtL9kiUCWTNmq5xowsYML) |
+
+Numbers match Section 11 of `docs/splash-rs-architecture-spec-plan.md`. Number 0001 is reserved for the toolchain record (Section 12, instruction 7).
+
+| # | Decision | What was decided | Still owed |
+|---|---|---|---|
+| 1 | Fork location and vendoring | splash-rs and the Splash fork live under the `GQAdonis` GitHub account. Vendor the fork at `vendor/splash` as a git submodule pinned to a fork commit. | None. |
+| 2 | Model file | Qwen4-35B-A3B, MLX 6-bit, is the Phase 0 baseline. MLX 4-bit is measured beside it; the final pick follows the Phase 0 numbers. | Phase 0 confirms the exact Hugging Face repository names. |
+| 3 | Identity source | Tailnet identity plus gateway-issued API keys for the first deployment. `splash-auth` uses one identity type so flint-gate JWTs plug in later; they are enabled when a Prometheus Fabric consumer needs them. | None. R8 (Headscale lookup) is still verified in Phase 0. |
+| 4 | Tenant model | A tenant is an organization; users belong to a tenant. The first deployment has one tenant with per-user limits. The tenant key is in the schema and admin API from Phase 4; no cross-tenant management screens until a second tenant exists. | None. |
+| 5 | Per-session context cap | 128K tokens per request by default, raised per user by policy up to the engine maximum (1,048,576 for Qwen4-35B-A3B). Provisional until Phase 0 measures KV memory per token. | None. |
+| 6 | `/v1/systemone` and `/v1/judgments` | Both out of scope until a client needs one. `/v1/judgments` is removed from Phase 2. Both share upstream's scoring code, so adding them later is one unit of work. | None. |
+| 7 | Web chat page | Serve upstream's chat page unchanged from the gateway from Phase 2, embedded as static files. Replace it in Phase 6 with the browser build of the Tauri app's React client. | None. |
+| 8 | Product name | Ship under a name of Travis's choosing; "splash-rs" stays the internal codename. Credit Splash and Apache-2.0 in the notices. Rename the `splash` and `splashd` binaries so they do not clash with upstream's `splash` command. | The product name, needed by Phase 7. Until then the working names `splash` and `splashd` stay. |
+| 9 | Behavior-test tooling | Use the `GQAdonis/cucumber` and `GQAdonis/gherkin` forks, pinned to a commit. They are Travis's standard forks. | None. |
+| 10 | In-process library (Tier 3) | No consumer named. Phase 8 stays parked. Revisit only if an application must ship as one binary, or Phase 0 shows the process hop is noticeable. | None. |
+| 11 | First library consumer | The Tauri app's Rust core is the first in-repo consumer of `splash-core`. One external Rust application is the second. | Which external Rust application. |
