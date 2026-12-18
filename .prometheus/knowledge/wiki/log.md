@@ -1,6 +1,11 @@
 # Update Log
 
 ## 2026-12-18
+* **Ingest**: [Karpathy session 3e314246a22e](/karpathy-session-3e314246a22ee982.md)
+* **Ingest**: [Karpathy session 324b44856d1f](/karpathy-session-324b44856d1f2e13.md)
+* **Ingest**: [Karpathy session 7aea41fa6f1c](/karpathy-session-7aea41fa6f1c437a.md)
+* **Ingest**: [Karpathy session 5e0296a3d257](/karpathy-session-5e0296a3d257979f.md)
+* **Ingest**: [Karpathy session 4e6c1b724a81](/karpathy-session-4e6c1b724a810512.md)
 * **Ingest**: [Karpathy session 52983cb0c320](/karpathy-session-52983cb0c320ecf6.md)
 * **Ingest**: [Karpathy session c03401d9edef](/karpathy-session-c03401d9edef9fa5.md)
 * **Ingest**: [Karpathy session a7ddc66fc706](/karpathy-session-a7ddc66fc70608e2.md)

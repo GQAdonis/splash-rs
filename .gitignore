@@ -15,3 +15,5 @@
 
 # Transient lock files
 .prometheus/knowledge/wiki/.index.lock
+.kbd-orchestrator/**/*.lock
+.kbd-orchestrator/model-preflight.json

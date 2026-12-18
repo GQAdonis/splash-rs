@@ -1,0 +1,11 @@
+{
+  "stage": "assess",
+  "completedAt": "2026-12-18T18:55:58Z",
+  "outputs": [
+    "assessment.md"
+  ],
+  "nextStage": "analyze",
+  "summaryForNext": "Fork GQAdonis/splash exists but is not vendored; engine-protocol.md and python-inventory.md exist from an unpinned source copy and are unexercised; baseline.md, verification.md, inprocess-feasibility.md, transcripts, license check and toolchain record are missing. Open: which machine is the target Mac, fork freshness vs upstream 1.8.2, model repo names. Adversarial review PENDING: judge exit 4 (JUDGE_MODEL_COLLISION, no distinct judge model configured).",
+  "skipped": false,
+  "skipReason": null
+}
