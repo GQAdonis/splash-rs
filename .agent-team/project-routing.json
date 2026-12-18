@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "activeTeam": "rustysplash-core",
+  "manifest": ".agent-team/rustysplash-core/team.json",
+  "target": "claude",
+  "nativeDefinitions": [
+    ".claude/agents/product-manager.md",
+    ".claude/agents/rust-architect.md",
+    ".claude/agents/engine-integration-engineer.md",
+    ".claude/agents/inference-performance-engineer.md",
+    ".claude/agents/api-gateway-engineer.md",
+    ".claude/agents/tenancy-security-engineer.md",
+    ".claude/agents/ui-ux-designer.md",
+    ".claude/agents/desktop-app-engineer.md",
+    ".claude/agents/verification-engineer.md",
+    ".claude/agents/release-engineer.md",
+    ".claude/agents/docs-engineer.md",
+    ".claude/agents/reviewer.md"
+  ],
+  "instructionFiles": [
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "delegation": "native-definitions",
+  "limitations": [
+    "Native definition presence is not live invocation evidence. The active harness owns permissions, models, concurrency and delegation.",
+    "When delegation is unavailable, use selected role instructions sequentially and report it; builder-context review is not independent.",
+    "Zed external ACP agents use their native configuration; Zed parallel threads are not an automatic delegation API."
+  ]
+}
