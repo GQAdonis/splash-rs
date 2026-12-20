@@ -28,6 +28,12 @@ pub(crate) struct ChatTemplate {
     environment: Environment<'static>,
 }
 
+// Request workers share the compiled template across threads.
+const _: fn() = || {
+    fn assert_shared<T: Send + Sync>() {}
+    assert_shared::<ChatTemplate>();
+};
+
 impl ChatTemplate {
     /// Compiles `source`, the text of `chat_template.jinja`.
     pub(crate) fn compile(source: &str) -> Result<Self, ChatError> {

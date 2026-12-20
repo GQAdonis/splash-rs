@@ -77,3 +77,10 @@ The recall described older Phase 1 work. The signed binding still governs. No un
 - crates/splash-engine/src/engine.rs
 - crates/splash-engine/src/supervisor.rs
 - openspec/changes/p1-engine-supervisor/design.md
+
+## p1r-compatibility · 1.1
+
+Added ChatTemplate Send + Sync invariant in template.rs. dependency-evidence.md records registry, toolchain and fork source references, including the explicit limits of HTTP EOF detection and Clippy source inspection. No unresolved external call reported by the roles at F. No speculative keep-alive or lint suppression.
+
+The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
+- crates/splash-chat/src/template.rs

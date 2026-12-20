@@ -2,17 +2,17 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 373,
-  "derivedRevision": 373,
+  "sourceRevision": 379,
+  "derivedRevision": 379,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 373
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 379
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-20T11:55:59.646701Z",
+  "updatedAt": "2026-12-20T11:57:10.774681Z",
   "cursor": [
     "phase-1-rust-server",
     "p1-review-remediation",
-    "p1r-compatibility",
+    "p1r-lifecycle",
     "1.1"
   ],
   "root": {
@@ -20,7 +20,7 @@
     "id": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
     "status": "ready",
     "progress": {
-      "done": 17,
+      "done": 18,
       "total": 23
     },
     "children": [
@@ -116,7 +116,7 @@
             "canonicalId": "phase-1-rust-server::p1-review-remediation",
             "status": "IN_PROGRESS",
             "progress": {
-              "done": 5,
+              "done": 6,
               "total": 8
             },
             "children": [
@@ -168,9 +168,9 @@
               {
                 "type": "change",
                 "id": "p1r-compatibility",
-                "status": "PENDING",
+                "status": "COMPLETE",
                 "progress": {
-                  "done": 0,
+                  "done": 1,
                   "total": 1
                 }
               },
