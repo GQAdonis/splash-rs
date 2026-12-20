@@ -7,3 +7,5 @@ Model and worker assignments for these tasks are in `.kbd-orchestrator/phases/ph
 - [x] 1.3 Write rustysplash with serve and status
 
 - [x] 1.4 Remove the redundant must_use attribute from ServeError::exit_code
+
+- [x] 1.5 Require the published loopback IP in the resolved daemon host list

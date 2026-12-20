@@ -31,3 +31,7 @@ Plan Sections 5.4 and 7.9. Phase 1 serves one user on one Mac. Tailnet binding i
 
 - "A sidecar is local only" is tested from the same Mac by connecting to its non-loopback address, not from a second device.
 - Exiting on stdin EOF means a sidecar started from a shell with stdin closed exits at once. The flag is for parent applications; `serve` is for people.
+
+## Phase 1 review repair
+
+Discovery publishes 127.0.0.1. Reject an effective server.allowed_hosts list that omits that IP, including a localhost-only list, as invalid configuration before startup. Keep the current defaults and loopback restrictions. SIDE-1 exercises the published address with default settings. It does not inject an invalid list.

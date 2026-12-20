@@ -67,8 +67,9 @@ pub struct ServeArgs {
     /// --sidecar. File: server.port. Environment: RUSTYSPLASH_SERVER_PORT.
     #[arg(long = "server-port", visible_alias = "port", value_name = "PORT")]
     pub port: Option<u16>,
-    /// Comma-separated subset of 127.0.0.1, localhost and `[::1]`. File:
-    /// server.allowed_hosts (list). Environment: RUSTYSPLASH_SERVER_ALLOWED_HOSTS.
+    /// Comma-separated hosts. Include 127.0.0.1 for discovery. Only localhost
+    /// and `[::1]` may also be listed. File: server.allowed_hosts (list).
+    /// Environment: RUSTYSPLASH_SERVER_ALLOWED_HOSTS.
     #[arg(
         long = "server-allowed-hosts",
         value_name = "HOSTS",
@@ -221,8 +222,10 @@ pub enum ConfigError {
         /// The value that was set.
         value: String,
     },
-    /// An empty list or a name outside Phase 1 loopback policy.
-    #[error("server.allowed_hosts must be a nonempty subset of 127.0.0.1, localhost and [::1]")]
+    /// The list excludes the discovery address or includes a disallowed host.
+    #[error(
+        "server.allowed_hosts must include 127.0.0.1 for discovery. Only localhost and [::1] may also be listed"
+    )]
     AllowedHosts,
     /// The resolved log directive is malformed or empty.
     #[error("invalid log filter: use a log level or tracing filter directives")]
@@ -426,7 +429,7 @@ pub struct Config {
     /// ([`DEFAULT_PORT`], or a free port for a sidecar). The listener is
     /// always on 127.0.0.1.
     pub port: Option<u16>,
-    /// Approved HTTP names, all restricted to loopback.
+    /// Approved loopback HTTP names, including the discovery address 127.0.0.1.
     pub allowed_hosts: AllowedHosts,
     /// The resolved directory for discovery and the install salt.
     pub home: PathBuf,
@@ -453,9 +456,9 @@ impl Config {
     ///
     /// [`ConfigError`] for a file that cannot be read or parsed or holds a
     /// key this server does not know, an environment variable whose value
-    /// cannot be read, a bind other than `loopback`, `log_content` set to
-    /// true, an invalid log filter, a missing model directory and a memory
-    /// size that cannot be read.
+    /// cannot be read, a bind other than `loopback`, invalid allowed hosts,
+    /// `log_content` set to true, an invalid log filter, a missing model
+    /// directory and a memory size that cannot be read.
     pub fn load(args: ServeArgs) -> Result<Self, ConfigError> {
         Self::load_with_filter(args).map(|(config, _)| config)
     }
@@ -490,7 +493,9 @@ impl Config {
             shutdown_timeout_seconds: resolved.shutdown_timeout_seconds.map_or(15, NonZeroU32::get),
             port: resolved.port,
             allowed_hosts: match resolved.allowed_hosts {
-                Some(names) => AllowedHosts::from_names(names).ok_or(ConfigError::AllowedHosts)?,
+                Some(names) => AllowedHosts::from_names(names)
+                    .filter(|hosts| hosts.names().iter().any(|name| name == "127.0.0.1"))
+                    .ok_or(ConfigError::AllowedHosts)?,
                 None => AllowedHosts::default(),
             },
             home: discovery.home,

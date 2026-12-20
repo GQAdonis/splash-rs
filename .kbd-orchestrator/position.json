@@ -2,24 +2,22 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 531,
-  "derivedRevision": 531,
+  "sourceRevision": 537,
+  "derivedRevision": 537,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 531
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 537
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-20T16:26:12.033006Z",
+  "updatedAt": "2026-12-20T16:27:49.271371Z",
   "cursor": [
-    "phase-1-rust-server",
-    "p1-server-and-cli",
-    "1.5"
+    "phase-1-rust-server"
   ],
   "root": {
     "type": "phase",
     "id": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
     "status": "ready",
     "progress": {
-      "done": 20,
+      "done": 21,
       "total": 23
     },
     "children": [
@@ -105,7 +103,7 @@
         "canonicalId": "phase-1-rust-server",
         "status": "IN_PROGRESS",
         "progress": {
-          "done": 7,
+          "done": 8,
           "total": 8
         },
         "children": [
@@ -251,9 +249,9 @@
           {
             "type": "change",
             "id": "p1-server-and-cli",
-            "status": "PENDING",
+            "status": "COMPLETE",
             "progress": {
-              "done": 4,
+              "done": 5,
               "total": 5
             }
           },
