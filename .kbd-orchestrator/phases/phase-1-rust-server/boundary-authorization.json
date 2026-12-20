@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "kind": "kbd.boundary-authorization",
+  "phaseId": "phase-1-rust-server",
+  "events": [
+    {
+      "boundary": "B4",
+      "authorizedAt": "2026-12-20T13:23:25.874Z",
+      "authorizer": "Travis James",
+      "contractDigest": "016f4a8fc0b0905d251d48a3e389eed25397314a146b2871bdd0584f78964e8c",
+      "reason": "Owner approved one ordered Phase 1 acceptance run with other applications closed. Stop on failure. No rerun."
+    }
+  ]
+}

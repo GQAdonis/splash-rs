@@ -6,6 +6,7 @@
 
 mod library;
 mod proto;
+pub mod receipt;
 mod server;
 mod sidecar;
 pub mod world;

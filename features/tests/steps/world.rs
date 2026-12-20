@@ -16,6 +16,8 @@ use splash_features::server::Server;
 /// The state of one scenario.
 #[derive(Debug, Default, cucumber::World)]
 pub struct P1World {
+    /// Evidence recorded by the assertion itself, before cleanup.
+    pub observation: Option<super::receipt::Observation>,
     /// The scenario's scratch RustySplash home.
     pub home: Option<ScratchHome>,
     /// What could not be set up or observed, for the failing `Then` to show.
@@ -40,6 +42,9 @@ pub struct P1World {
     pub python_below: Option<usize>,
     /// The engine process the scenario killed.
     pub killed_engine: Option<u32>,
+    /// Original engine identity and PID at the subsequent readiness check.
+    pub original_engine: Option<u32>,
+    pub ready_engine: Option<u32>,
     /// Whether the server was ready again after the interrupted stream.
     pub ready_again: Option<bool>,
     /// What the unstreamed chat completion returned.
@@ -53,10 +58,6 @@ pub struct P1World {
     pub generated: Option<Value>,
     /// The host's `cancelled` report.
     pub cancelled: Option<Value>,
-    /// TCP sockets the host listened on after generating.
-    pub host_listeners: Option<usize>,
-    /// TCP sockets the engine listened on after generating.
-    pub engine_listeners: Option<usize>,
     /// Engine processes at or below the scenario's processes.
     pub engine_count: Option<usize>,
     /// Whether the engine was gone in time after the host was killed.
@@ -64,6 +65,8 @@ pub struct P1World {
 
     /// What the connection to the sidecar's port met, or why it was not tried.
     pub probe: Option<Result<ConnectOutcome, String>>,
+    /// Whether the actual connection target matched the announced loopback socket.
+    pub loopback_probe: bool,
 }
 
 impl P1World {

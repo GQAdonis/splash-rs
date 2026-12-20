@@ -9,7 +9,7 @@ use splash_features::http::ApiClient;
 use splash_features::server::{READY_LIMIT, Server, ServerKind};
 use splash_features::{evidence, fixtures, procs};
 
-use super::world::P1World;
+use super::{receipt, world::P1World};
 
 /// The output budget of the chat that CHAT-1 measures.
 const CHAT_OUTPUT_TOKENS: u32 = 128;
@@ -22,7 +22,7 @@ const RECOVERY_POLL: Duration = Duration::from_millis(500);
 
 /// Starts a server and records it. A failure is noted, not raised: the
 /// scenario's `Then` steps report it.
-async fn start_server(world: &mut P1World, kind: ServerKind, wait_ready: bool) {
+async fn start_server(world: &mut P1World, kind: ServerKind) {
     let home = match world.home_path() {
         Ok(home) => home,
         Err(error) => return world.note(error),
@@ -33,7 +33,7 @@ async fn start_server(world: &mut P1World, kind: ServerKind, wait_ready: bool) {
     };
     match ApiClient::new(server.address()) {
         Ok(api) => {
-            if wait_ready && let Err(error) = server.wait_ready(&api, READY_LIMIT).await {
+            if let Err(error) = server.wait_ready(&api, READY_LIMIT).await {
                 world.note(error.to_string());
             } else {
                 world.api = Some(api);
@@ -46,24 +46,24 @@ async fn start_server(world: &mut P1World, kind: ServerKind, wait_ready: bool) {
 
 #[given("a rustysplashd that serves the installed model")]
 async fn plain_server(world: &mut P1World) {
-    start_server(world, ServerKind::Plain, true).await;
+    start_server(world, ServerKind::Plain).await;
 }
 
 #[given("a rustysplashd sidecar that serves the installed model")]
 async fn ready_sidecar(world: &mut P1World) {
     if fixtures::switch_on(fixtures::SWITCH_SKIP_SIDECAR) {
-        world.note(format!(
-            "no sidecar was started ({} is set)",
-            fixtures::SWITCH_SKIP_SIDECAR
-        ));
         return;
     }
-    start_server(world, ServerKind::Sidecar, true).await;
+    start_server(world, ServerKind::Sidecar).await;
 }
 
 #[given("a rustysplashd sidecar that is listening")]
 async fn listening_sidecar(world: &mut P1World) {
-    start_server(world, ServerKind::Sidecar, false).await;
+    start_server(world, ServerKind::Sidecar).await;
+}
+
+fn chat_limit() -> u32 {
+    if fixtures::switch_on(fixtures::SWITCH_CHAT_MAX_TOKENS) { 1 } else { CHAT_OUTPUT_TOKENS }
 }
 
 #[when("a client streams a chat completion")]
@@ -71,7 +71,7 @@ async fn stream_chat(world: &mut P1World) {
     let (Some(api), Some(server)) = (world.api.as_ref(), world.server.as_ref()) else {
         return;
     };
-    let outcome = api.stream_chat(CHAT_OUTPUT_TOKENS, || {}).await;
+    let outcome = api.stream_chat(chat_limit(), || {}).await;
     let python = procs::python_processes_below(&[server.pid()]);
     match outcome {
         Ok(summary) => world.stream = Some(summary),
@@ -89,8 +89,25 @@ async fn stream_has_content(world: &mut P1World) -> Result<(), String> {
         .stream
         .as_ref()
         .ok_or_else(|| world.missing("a streamed chat completion"))?;
-    if stream.http_status == 200 && stream.content_chunks >= 2 {
-        Ok(())
+    let short = stream.content_chunks < 2;
+    let usage = stream.measured;
+    if stream.completed() && world.python_below == Some(0)
+        && (!short || (chat_limit() == 1 && usage.completion_tokens == Some(1)))
+    {
+        let observation = json!({
+            "http_status": stream.http_status,
+            "content_chunks": stream.content_chunks,
+            "max_tokens": chat_limit(),
+            "finish_reason": stream.finish_reason,
+            "done_markers": stream.done_markers,
+            "prompt_tokens": usage.prompt_tokens,
+            "completion_tokens": usage.completion_tokens,
+            "prefill_micros": usage.prefill_micros,
+            "decode_micros": usage.decode_micros,
+            "wall_micros": usage.wall_micros,
+            "python_processes": world.python_below,
+        });
+        world.observe(receipt::CHAT, short, observation)
     } else {
         Err(format!(
             "HTTP {} with {} content chunks, error code {:?}, interruption {:?}",
@@ -197,6 +214,7 @@ async fn kill_engine_mid_stream(world: &mut P1World) {
         Err(error) => return world.note(error.to_string()),
     };
     world.recorded_pids.push(engine);
+    world.original_engine = Some(engine);
     let skip = fixtures::switch_on(fixtures::SWITCH_SKIP_KILL);
     let killed: Cell<Option<Result<(), String>>> = Cell::new(None);
     let outcome = api
@@ -211,26 +229,12 @@ async fn kill_engine_mid_stream(world: &mut P1World) {
     match killed.take() {
         Some(Ok(())) => world.killed_engine = Some(engine),
         Some(Err(error)) => world.note(error),
-        None if skip => world.note(format!(
-            "the engine was not killed ({} is set)",
-            fixtures::SWITCH_SKIP_KILL
-        )),
+        None if skip => {}
         None => world.note("the stream carried no content, so the engine was not killed"),
     }
     match outcome {
         Ok(summary) => world.stream = Some(summary),
         Err(error) => world.note(error.to_string()),
-    }
-}
-
-/// Whether the server is ready, with an engine other than `killed`.
-async fn recovered(api: &ApiClient, killed: Option<u32>) -> bool {
-    if !matches!(api.ready_status().await, Ok(200)) {
-        return false;
-    }
-    match killed {
-        None => true,
-        Some(old) => matches!(api.engine_pid().await, Ok(Some(current)) if current != old),
     }
 }
 
@@ -244,7 +248,11 @@ async fn wait_ready_again(world: &mut P1World) {
         if server.exit_status().is_some() || tokio::time::Instant::now() >= deadline {
             break false;
         }
-        if recovered(api, world.killed_engine).await {
+        if matches!(api.ready_status().await, Ok(200))
+            && let Ok(Some(current)) = api.engine_pid().await
+            && Some(current) != world.killed_engine
+        {
+            world.ready_engine = Some(current);
             break true;
         }
         tokio::time::sleep(RECOVERY_POLL).await;
@@ -269,8 +277,36 @@ async fn stream_error_code(world: &mut P1World) -> Result<(), String> {
         .stream
         .as_ref()
         .ok_or_else(|| world.missing("an interrupted stream"))?;
-    if world.killed_engine.is_some() && stream.error_code.as_deref() == Some("engine_recovering") {
-        Ok(())
+    let original = world.original_engine.ok_or_else(|| world.missing("original engine"))?;
+    let ready = world.ready_engine.ok_or_else(|| world.missing("ready engine"))?;
+    let follow_up = world.completion.as_ref().ok_or_else(|| world.missing("follow-up"))?;
+    let recovered = world.killed_engine == Some(original) && ready != original
+        && stream.error_code.as_deref() == Some("engine_recovering");
+    let uninterrupted = world.killed_engine.is_none() && ready == original && stream.completed();
+    let api = world.api.as_ref().ok_or_else(|| world.missing("server client"))?;
+    if !matches!(api.engine_pid().await, Ok(Some(pid)) if pid == ready) {
+        return Err("ready engine PID changed during follow-up".to_owned());
+    }
+    if (recovered || uninterrupted)
+        && stream.http_status == 200 && stream.content_chunks > 0
+        && stream.interruption.is_none() && stream.malformed_events == 0
+        && follow_up.http_status == 200 && follow_up.error_code.is_none()
+        && follow_up.measured.completion_tokens.is_some_and(|tokens| tokens > 1)
+    {
+        let observation = json!({
+            "original_pid": original,
+            "ready_pid": ready,
+            "killed_pid": world.killed_engine,
+            "http_status": stream.http_status,
+            "content_chunks": stream.content_chunks,
+            "error_code": stream.error_code,
+            "finish_reason": stream.finish_reason,
+            "done_markers": stream.done_markers,
+            "completion_tokens": stream.measured.completion_tokens,
+            "follow_up_status": follow_up.http_status,
+            "follow_up_tokens": follow_up.measured.completion_tokens,
+        });
+        world.observe(receipt::ENG, uninterrupted, observation)
     } else {
         Err(format!(
             "engine killed: {}; error code {:?}, {} content chunks, {} done markers, \

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-20T12:22:51.150Z",
+  "generatedAt": "2026-12-20T13:13:36.149Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-1-rust-server",
-  "sourceRevision": 400,
+  "sourceRevision": 406,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-1-rust-server",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-1-rust-server/adopted-contract.json",
@@ -14,25 +14,35 @@
     "sha256": "40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e",
     "contractDigest": "40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e",
     "binding": {
-      "contractPath": ".kbd-orchestrator/phases/phase-1-rust-server/contract-amendment-candidate.json",
-      "contractDigest": "40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e",
+      "contractPath": ".kbd-orchestrator/phases/phase-1-rust-server/review-amendment-candidate.json",
+      "contractDigest": "016f4a8fc0b0905d251d48a3e389eed25397314a146b2871bdd0584f78964e8c",
       "scenarioDigests": {
-        "CHAT-1": "096ebadaee67e9c3de7c2c29ce43389c95eb8169e13506a3e001cd3aeb923b05",
-        "ENG-1": "c5f58fa8c2b912afd203da8c8e4622e42944cfa674b28374ecdbfe7ab8ac36d0",
-        "LIB-1": "d1e2d8d627e5e3211268a7460809ab3e775013617d4391589d47f44a54ce1f45",
-        "LIB-2": "bee5a48d8fa404161c798a289d7ff6ac3631181eac0e9b1c4f19453e59f7a442",
-        "LIB-3": "14db4d6370a8e9d17fd9e33282f4b2972a567aac14572aadbdb13e6669fde3f0",
-        "PROTO-1": "89653225d659a51b3c07a2be911ff79a6daaee324590af919749d7cbfe28ef70",
-        "SIDE-1": "9d446df960b1ede117da1df3109857aec3d5b083784eb67777a9a5a1ee5a205f",
-        "SIDE-2": "4f54a86768a9558adad819cceff92a78b7b71c87b3877fc0e3a085f000820609"
+        "CHAT-1": "7492067204290a78af5ffda078002476b198fd292115bc9401fc6f1ec116c1df",
+        "ENG-1": "c2700ee2e4bb020d1aa968f5e21b94fb4d940ddef72d2ecec6ff77b56de3962f",
+        "LIB-1": "def7aa40e9afd3cacf6383b2cb9c49df908b5d761cca7478a6418378e0497214",
+        "LIB-2": "6d74f831a6b4660be2a22af9472c5f7a58e3ebdb56fe4a3ed1c12b607ec9f000",
+        "LIB-3": "89037e1fc6900e33cfb7e88c730969ab683150ad66dd9a8c21ae43c7ba20acf7",
+        "PROTO-1": "9e888a34845fe38d0954f052bfc3ec4b0135a192431373419f3e994e5ac96ddd",
+        "SIDE-1": "bcd8e7088863075302189ca1091650ffc6d2c9129f36fb55390cab1a94724822",
+        "SIDE-2": "a6d86621442d54861d4f550bcb2d0888cfc74bfdfba883f0e5cb70bde706298e"
       },
       "planRevision": 1,
-      "adoptionDecisionId": "contract-adoption-phase-1-rust-server-40f81d48",
-      "bindingRevision": 2,
+      "adoptionDecisionId": "contract-adoption-phase-1-rust-server-016f4a8f",
+      "bindingRevision": 3,
+      "amendedScenarios": [
+        "CHAT-1",
+        "ENG-1",
+        "LIB-1",
+        "LIB-2",
+        "LIB-3",
+        "PROTO-1",
+        "SIDE-1",
+        "SIDE-2"
+      ],
       "authority": {
-        "manifestRaw": "{\"action\":\"amend-contract\",\"approver\":\"travis@tribehealthsolutions.com\",\"contractPath\":\".kbd-orchestrator/phases/phase-1-rust-server/contract-amendment-candidate.json\",\"kind\":\"kbd.scope-authority\",\"namespace\":\"prometheus-kbd-scope-amendment\",\"newContractDigest\":\"40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e\",\"nonce\":\"7199b67268fa1077ae86188b5841a60c\",\"phaseId\":\"phase-1-rust-server\",\"previousContractDigest\":\"3449cfa16b3c6ad0245ccbe60dbb69837f6ef5aedf94a9d6ac11c6360f77de01\",\"projectId\":\"a5731dbb-f9fb-41d2-9d99-7576c302c59d\",\"reason\":\"Correct the vocabulary requirement in p1-chat-minimal: the source requires tokenizer ids below the engine vocabulary size, not equality (248077 against 248320). No scenario, oracle, budget or packet command changes.\",\"runId\":\"phase-0-discovery-20261218T185557Z\",\"scenarioChanges\":{\"added\":[],\"modified\":[],\"removed\":[]},\"schemaVersion\":\"1\",\"timestamp\":\"2026-12-19T22:40:44Z\"}",
-        "manifestSha256": "0ad30b249a8b03b5d4643cfe6c7bb9bf5eb531259ccdbc8e5c6b8fae0f31660d",
-        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgsgqOvzJMpDfEY0CKRyfxixLl97\nUxT+bg/r6Jl4BBHFcAAAAecHJvbWV0aGV1cy1rYmQtc2NvcGUtYW1lbmRtZW50AAAAAAAA\nAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQC6CisVmE0sj8Sy4cO8i0l/wfIR59W\nSIzPRANIRjMN245YysTZl5dWHit8JDz+ZCrSjVyH6LKA6K0bRooAwkAQo=\n-----END SSH SIGNATURE-----\n",
+        "manifestRaw": "{\"action\":\"amend-contract\",\"approver\":\"travis@tribehealthsolutions.com\",\"contractPath\":\".kbd-orchestrator/phases/phase-1-rust-server/review-amendment-candidate.json\",\"kind\":\"kbd.scope-authority\",\"namespace\":\"prometheus-kbd-scope-amendment\",\"newContractDigest\":\"016f4a8fc0b0905d251d48a3e389eed25397314a146b2871bdd0584f78964e8c\",\"nonce\":\"ed1c685ae6f49b7e2f7275705fb06f08\",\"phaseId\":\"phase-1-rust-server\",\"previousContractDigest\":\"40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e\",\"projectId\":\"a5731dbb-f9fb-41d2-9d99-7576c302c59d\",\"reason\":\"Distinguish control rejection from harness failure, observe engine cancellation explicitly and bind the executed reference artifacts to the recorded build. Use the Codex handoff route.\",\"runId\":\"phase-0-discovery-20261218T185557Z\",\"scenarioChanges\":{\"added\":[],\"modified\":[\"CHAT-1\",\"ENG-1\",\"LIB-1\",\"LIB-2\",\"LIB-3\",\"PROTO-1\",\"SIDE-1\",\"SIDE-2\"],\"removed\":[]},\"schemaVersion\":\"1\",\"timestamp\":\"2026-12-20T11:45:41Z\"}",
+        "manifestSha256": "5033283aea04543455a49db486369a99d50c1a9802357c4089835f899afc89bb",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgsgqOvzJMpDfEY0CKRyfxixLl97\nUxT+bg/r6Jl4BBHFcAAAAecHJvbWV0aGV1cy1rYmQtc2NvcGUtYW1lbmRtZW50AAAAAAAA\nAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQL8X/77X0U6HiRTaoYr+tIA1nBgG6H\nD1AvSb2rxLYJWgRkwKWvGPvth10T3oqguJK9VdwXyfRBVLDfU/V7LFGQk=\n-----END SSH SIGNATURE-----\n",
         "approver": "travis@tribehealthsolutions.com",
         "namespace": "prometheus-kbd-scope-amendment",
         "allowedSignersSha256": "4c32adefb70e281e6c78f3ecb562088ef82209c54a9a01b1ed630ba3ed78a573"
@@ -162,24 +172,7 @@
         "exactSignal": "Starting phase 1 out of 1: p1-review-remediation"
       }
     },
-    "blockers": [
-      {
-        "id": "p1-scenario-amendment-signature",
-        "summary": "Phase 1 S1–S3 require Travis's signature on the parent amendment before adopting the candidate. B4 approval remains separate.",
-        "resolved": false,
-        "resolution": null,
-        "class": "approval-wait",
-        "evidenceRef": ".kbd-orchestrator/phases/phase-1-rust-server/amendments/review-remediation.json"
-      },
-      {
-        "id": "p1r-exit-signature",
-        "summary": "Child Execute has 8/8 changes. Travis must sign the return-to-parent manifest for KBD-EXIT-p1-review-remediation-return-to-parent before reflection and child exit. All eight outcomes remain unexercised. No B4 authority.",
-        "resolved": false,
-        "resolution": null,
-        "class": "approval-wait",
-        "evidenceRef": ".kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/amendments/return-to-parent.json"
-      }
-    ],
+    "blockers": [],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."
   },
   "preserve": [
@@ -211,6 +204,8 @@
       "universal model obedience or arbitrary tool interception"
     ]
   },
-  "status": "RESOLVED_REFERENCES",
-  "blockers": []
+  "status": "BLOCKED",
+  "blockers": [
+    "contract missing canonical binding or changed since adoption"
+  ]
 }

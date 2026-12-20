@@ -168,7 +168,9 @@ pub fn tcp_listener_count(pid: u32) -> Result<usize, SupportError> {
     let listed = String::from_utf8_lossy(&output.stdout);
     let count = listed.lines().filter(|line| line.contains("(LISTEN)")).count();
     // lsof ends with 1 and prints nothing where no socket matches.
-    if output.status.success() || (count == 0 && output.stderr.is_empty()) {
+    if output.status.success()
+        || (output.status.code() == Some(1) && output.stdout.is_empty() && output.stderr.is_empty())
+    {
         Ok(count)
     } else {
         Err(SupportError::CommandFailed {

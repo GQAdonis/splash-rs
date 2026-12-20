@@ -6,17 +6,15 @@ use std::path::{Path, PathBuf};
 
 use crate::error::SupportError;
 
-/// Names the engine binary; `splash.metallib` is beside it.
-pub const ENGINE_VARIABLE: &str = "SPLASH_P1_ENGINE";
-/// Names the installed model directory.
-pub const MODEL_DIR_VARIABLE: &str = "SPLASH_P1_MODEL_DIR";
-/// Names the `rustysplashd` binary.
-pub const SERVER_VARIABLE: &str = "SPLASH_P1_SERVER";
+/// Fresh per-command output directory supplied by the boundary runner.
+pub const EVIDENCE_DIRECTORY: &str = "SPLASH_P1_EVIDENCE_DIR";
 /// Names the address SIDE-2 probes in place of the non-loopback one.
 pub const PROBE_ADDRESS_VARIABLE: &str = "SPLASH_P1_PROBE_ADDR";
 
 /// PROTO-1 control: one byte of each fixture frame is flipped.
 pub const SWITCH_GOLDEN_FLIP_BYTE: &str = "SPLASH_P1_GOLDEN_FLIP_BYTE";
+/// CHAT-1 control: a single token is allowed.
+pub const SWITCH_CHAT_MAX_TOKENS: &str = "SPLASH_P1_CHAT_MAX_TOKENS";
 /// ENG-1 control: the engine is not killed.
 pub const SWITCH_SKIP_KILL: &str = "SPLASH_P1_SKIP_KILL";
 /// LIB-1 control: the host opens a listening TCP socket.
@@ -33,7 +31,6 @@ const DEFAULT_MODEL_DIR: &str =
     "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit";
 const DEFAULT_SERVER: &str = "target/debug/rustysplashd";
 const GOLDEN_FIXTURE: &str = "vendor/splash/dev/tests/engine/protocol_golden.txt";
-const EVIDENCE_DIRECTORY: &str = "target-evidence";
 
 fn value_of(name: &str) -> Option<OsString> {
     std::env::var_os(name).filter(|value| !value.is_empty())
@@ -46,22 +43,22 @@ pub fn workspace_root() -> PathBuf {
     package.parent().unwrap_or(package).to_path_buf()
 }
 
-/// The engine binary: `SPLASH_P1_ENGINE`, or the reference build.
+/// The reference binary hashed by the boundary runner.
 #[must_use]
 pub fn engine_binary() -> PathBuf {
-    value_of(ENGINE_VARIABLE).map_or_else(|| PathBuf::from(DEFAULT_ENGINE), PathBuf::from)
+    PathBuf::from(DEFAULT_ENGINE)
 }
 
-/// The model directory: `SPLASH_P1_MODEL_DIR`, or the installed 4-bit model.
+/// The installed 4-bit model.
 #[must_use]
 pub fn model_dir() -> PathBuf {
-    value_of(MODEL_DIR_VARIABLE).map_or_else(|| PathBuf::from(DEFAULT_MODEL_DIR), PathBuf::from)
+    PathBuf::from(DEFAULT_MODEL_DIR)
 }
 
-/// The server binary: `SPLASH_P1_SERVER`, or the workspace's debug build.
+/// The workspace's debug build.
 #[must_use]
 pub fn server_binary() -> PathBuf {
-    value_of(SERVER_VARIABLE).map_or_else(|| workspace_root().join(DEFAULT_SERVER), PathBuf::from)
+    workspace_root().join(DEFAULT_SERVER)
 }
 
 /// Upstream's golden frames, read where the pinned engine source keeps them.
@@ -70,10 +67,10 @@ pub fn golden_fixture() -> PathBuf {
     workspace_root().join(GOLDEN_FIXTURE)
 }
 
-/// The directory measured values are written to, inside this package.
+/// The command directory must be absolute because Cargo changes the working directory.
 #[must_use]
-pub fn evidence_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join(EVIDENCE_DIRECTORY)
+pub fn evidence_dir() -> Option<PathBuf> {
+    value_of(EVIDENCE_DIRECTORY).map(PathBuf::from).filter(|path| path.is_absolute())
 }
 
 /// Whether a negative-control switch is set to `1`.

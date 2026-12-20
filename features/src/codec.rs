@@ -9,6 +9,8 @@ use crate::golden::GoldenFrame;
 pub enum RoundTrip {
     /// The encoded bytes equal the reference bytes.
     Equal,
+    /// Encoding matched the original and only the injected bit differs.
+    Flipped { index: usize },
     /// The encoded bytes differ from the reference bytes.
     Differs {
         /// How many bytes the codec wrote.
@@ -50,6 +52,22 @@ pub fn round_trip(frame: &GoldenFrame) -> RoundTrip {
     let encoded = ClientFrame::decode(&wire).and_then(|decoded| decoded.encode());
     match encoded {
         Ok(bytes) if bytes == frame.reference => RoundTrip::Equal,
+        Ok(bytes) if bytes == frame.bytes && bytes.len() == frame.reference.len() => {
+            let mut differences = bytes
+                .iter()
+                .zip(&frame.reference)
+                .enumerate()
+                .filter(|(_, (actual, reference))| actual != reference);
+            match (differences.next(), differences.next()) {
+                (Some((index, (actual, reference))), None) if actual ^ reference == 1 => {
+                    RoundTrip::Flipped { index }
+                }
+                _ => RoundTrip::Differs {
+                    produced: bytes.len(),
+                    expected: frame.reference.len(),
+                },
+            }
+        }
         Ok(bytes) => RoundTrip::Differs {
             produced: bytes.len(),
             expected: frame.reference.len(),
@@ -60,7 +78,7 @@ pub fn round_trip(frame: &GoldenFrame) -> RoundTrip {
     }
 }
 
-/// Decodes an engine event from a frame's reference bytes and lists its
+/// Decodes an engine event from the original fixture bytes and lists its
 /// fields. Token lists and messages are given as counts and sizes.
 ///
 /// # Errors
@@ -68,7 +86,7 @@ pub fn round_trip(frame: &GoldenFrame) -> RoundTrip {
 /// The codec's error as text, where the bytes do not decode as one event.
 pub fn event_fields(frame: &GoldenFrame) -> Result<Vec<Field>, String> {
     let mut decoder = FrameDecoder::for_engine_events();
-    decoder.feed(&frame.reference);
+    decoder.feed(&frame.bytes);
     match decoder.next_event() {
         Ok(Some(event)) => Ok(fields_of(&event)),
         Ok(None) => Err("the bytes are not one whole frame".to_owned()),

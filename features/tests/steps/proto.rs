@@ -2,11 +2,12 @@
 
 use cucumber::gherkin::Step;
 use cucumber::{given, then, when};
+use serde_json::json;
 use splash_features::codec::{self, RoundTrip};
 use splash_features::fixtures;
 use splash_features::golden::{self, GoldenFrame, Section};
 
-use super::world::P1World;
+use super::{receipt, world::P1World};
 
 /// The rows of a step's table after its heading row.
 fn rows(step: &Step) -> Vec<Vec<String>> {
@@ -69,14 +70,29 @@ async fn client_frames_equal(world: &mut P1World) -> Result<(), String> {
     if world.round_trips.is_empty() {
         return Err(world.missing("a re-encoded client frame"));
     }
+    if world.events.is_empty() || world.events.values().any(Result::is_err) {
+        return Err("a golden event could not be decoded".to_owned());
+    }
+    let flipped: Vec<_> = world
+        .round_trips
+        .iter()
+        .filter_map(|(_, outcome)| match outcome {
+            RoundTrip::Flipped { index } => Some(*index),
+            _ => None,
+        })
+        .collect();
     let unequal: Vec<String> = world
         .round_trips
         .iter()
         .filter(|(_, outcome)| *outcome != RoundTrip::Equal)
         .map(|(name, outcome)| format!("{name}: {outcome:?}"))
         .collect();
-    if unequal.is_empty() {
-        Ok(())
+    if unequal.is_empty() || flipped.len() == world.round_trips.len() {
+        world.observe(receipt::PROTO, !flipped.is_empty(), json!({
+            "client_frames": world.round_trips.len(),
+            "decoded_events": world.events.len(),
+            "flipped_indices": flipped,
+        }))
     } else {
         Err(format!(
             "{} of {} client frames do not equal the fixture: {}",

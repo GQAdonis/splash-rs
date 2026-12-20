@@ -5,19 +5,17 @@
 //! one JSON line per command on its standard output: counts, process ids and
 //! state names, never text. It shuts the engine down when its input ends.
 //!
-//! It reads `RUSTYSPLASH_HOME`, `SPLASH_P1_ENGINE` and `SPLASH_P1_MODEL_DIR`.
+//! It uses the scratch `RUSTYSPLASH_HOME` and the signed reference fixtures.
 //! With `--open-listener` it also holds a listening TCP socket, which the
 //! negative control of LIB-1 needs.
 
 use std::net::TcpListener;
 use std::process::ExitCode;
-use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use futures::StreamExt;
 use serde_json::{Value, json};
-use splash_core::{ChatRequest, EngineMode, Event, Message, Splash};
+use splash_core::{ChatRequest, EngineMode, Event, FinishReason, LifecycleState, Message, Splash};
 use splash_features::{fixtures, host, http};
 
 /// The output budget of the short generation.
@@ -146,62 +144,89 @@ async fn generate(splash: &Splash) -> Value {
     })
 }
 
-async fn active_requests(splash: &Splash) -> Option<u32> {
-    splash.status().await.ok().and_then(|status| status.active_requests)
+/// Extract only the request counters from the same status snapshot as the PID.
+/// A recovering engine, missing field or failed status request cannot prove idle.
+async fn snapshot(splash: &Splash) -> Option<Value> {
+    let status = splash.status().await.ok()?;
+    if status.state != LifecycleState::Ready {
+        return None;
+    }
+    let engine = status.engine?;
+    let requests = engine.get("requests")?;
+    Some(json!({
+        "pid": status.engine_pid?,
+        "active": status.active_requests?,
+        "submitted": host::number_field(requests, "submitted")?,
+        "cancelled": host::number_field(requests, "cancelled")?,
+        "completed": host::number_field(requests, "completed")?,
+        "failed": host::number_field(requests, "failed")?,
+        "timed_out": host::number_field(requests, "timed_out")?,
+    }))
 }
 
-/// Starts a generation with no output budget, waits for its first text, then
-/// drops the stream (or keeps reading it, with `keep`) and watches the
-/// engine's active requests.
 async fn cancel(splash: &Splash, keep: bool) -> Value {
-    let mut stream = match splash.chat_stream(request(None)).await {
-        Ok(stream) => stream,
-        Err(error) => {
-            return json!({"event": host::REPORT_CANCELLED, "error_code": error.code()});
-        }
-    };
-    let mut content_events = 0_u64;
-    let mut ended = false;
-    while content_events == 0 && !ended {
-        match stream.next().await {
-            Some(Ok(Event::Content(_))) => content_events += 1,
-            _ => ended = true,
-        }
-    }
-    let active_before = active_requests(splash).await;
-    let finished = Arc::new(AtomicBool::new(ended));
-    let reader = if keep && !ended {
-        let finished = Arc::clone(&finished);
-        Some(tokio::spawn(async move {
-            while stream.next().await.is_some() {}
-            finished.store(true, Ordering::SeqCst);
-        }))
-    } else {
-        drop(stream);
-        None
-    };
-    let dropped_at = Instant::now();
-    let mut active_after = None;
-    let mut idle_after_millis = None;
-    while dropped_at.elapsed() < IDLE_LIMIT {
-        active_after = active_requests(splash).await;
-        if active_after == Some(0) {
-            idle_after_millis = u64::try_from(dropped_at.elapsed().as_millis()).ok();
-            break;
-        }
-        tokio::time::sleep(IDLE_POLL).await;
-    }
-    if let Some(reader) = reader {
-        reader.abort();
-    }
-    json!({
-        "event": host::REPORT_CANCELLED,
-        "dropped": !keep,
-        "content_events": content_events,
-        "active_before": active_before,
-        "active_after": active_after,
-        "idle_after_millis": idle_after_millis,
-        "finished_by_itself": finished.load(Ordering::SeqCst),
-        "error_code": Value::Null,
+    observe_end(splash, keep).await.unwrap_or_else(|| {
+        json!({"event": host::REPORT_CANCELLED, "error_code": "incomplete_observation"})
     })
+}
+
+async fn observe_end(splash: &Splash, keep: bool) -> Option<Value> {
+    // Both arms use the same finite generation, long enough to sample in
+    // flight and short enough for the retained stream to reach Done.
+    let mut stream = splash.chat_stream(request(Some(256))).await.ok()?;
+    if !matches!(stream.next().await, Some(Ok(Event::Content(text))) if !text.is_empty()) {
+        return None;
+    }
+    let before = snapshot(splash).await?;
+    let pid = host::number_field(&before, "pid")?;
+    if host::number_field(&before, "active")? != 1 {
+        return None;
+    }
+
+    let start = Instant::now();
+    // A timeout ends this observation. There is no retry or detached reader.
+    tokio::time::timeout(IDLE_LIMIT, async move {
+        let mut completed = false;
+        if keep {
+            while let Some(item) = stream.next().await {
+                match item.ok()? {
+                    Event::Content(_) if !completed => {}
+                    Event::Done(end) if !completed
+                        && matches!(end.finish_reason, FinishReason::Length | FinishReason::Stop) =>
+                    {
+                        completed = true;
+                    }
+                    _ => return None,
+                }
+            }
+            if !completed {
+                return None;
+            }
+        }
+        drop(stream);
+        let after = loop {
+            let current = snapshot(splash).await?;
+            if host::number_field(&current, "pid")? != pid {
+                return None;
+            }
+            match host::number_field(&current, "active")? {
+                0 => break current,
+                1 => tokio::time::sleep(IDLE_POLL).await,
+                _ => return None,
+            }
+        };
+        let elapsed = start.elapsed();
+        if elapsed > IDLE_LIMIT {
+            return None;
+        }
+        Some(json!({
+            "event": host::REPORT_CANCELLED,
+            "before": before,
+            "after": after,
+            "first_content": true,
+            "dropped": !keep,
+            "normal_done": completed,
+            "idle_after_millis": elapsed.as_millis(),
+        }))
+    }).await.ok().flatten()
 }

@@ -51,3 +51,20 @@ EXECUTION LOG
 - Signed KBD-EXIT-p1-review-remediation-return-to-parent recorded CLOSED_UNMET at revision 401. The child handed all eight outcomes back without running them. Its reflection documents an auxiliary finalizer incompatibility with the registered nested ID. The parent resumed at revision 403.
 - Binding 3 (016f4a8f) supersedes binding 2. Its path is review-amendment-candidate.json. The runtime accepted the signed S1–S3 manifest and both signature blockers were cleared by revision 406. The advisory method generator reads the original adopted-contract.json and reports a mismatch. The package readiness check with --contract and the bound path returned READY and the current digest. The signed owner amendment and canonical phase disposition govern.
 - The owner separately approved one Phase 1 B4 run with other applications closed. Previous interrupted dependency builds have no workspace or scenario verdict. Preserve their pin.txt and build.txt. Prior tool and time usage are incompletely metered. No fresh budget is assumed.
+
+### p1-behaviour-scenarios 1.5 — signed harness amendment
+
+- The operator wants one local application to stream a response from Rust, recover after an engine crash and cancel real work. A control that fails only because setup failed provides no evidence of any of these outcomes. The signed amendment requires a specific witnessed rejection and a clean shutdown.
+- Task recall suggested a dated evidence folder and testing the actual entry point. Preserve the existing interrupted build and pin output. Use docs/discovery/evidence/2026-12-20-p1-boundary/b4-016f4a8f for the new attempt. The first three packet entries establish identity before the build. Keep each signed argv and exit in order.
+- The registered owner change is p1-behaviour-scenarios. The seven production changes are complete. Task 1.4 is post-run evidence only. KBD reports legacy admission. The per-item dispatcher would move both final safety checks ahead of the scenarios and repeat shared commands under separate scopes. Use native integration gates scoped to the owner change to preserve the single ordered packet, including the final two safety checks. Keep raw gate output per command and record each observed scenario disposition in the KBD decision history and boundary-results.json. Do not close Phase 1 automatically.
+
+The behavior-scenario design and task list now describe the signed controls. Source changes by file under features/ follow.
+
+- src/fixtures.rs binds reference paths and defines the chat control. src/evidence.rs requires fresh evidence files in the command directory.
+- tests/p1.rs counts selected scenarios and waits for cleanup. tests/steps/mod.rs loads receipt.rs, which correlates run, command, tag, assertion, step counts and failure cause before writing. tests/steps/world.rs carries typed observations and process identity.
+- src/codec.rs and tests/steps/proto.rs distinguish a known byte flip from a decode failure.
+- src/http.rs and tests/steps/server.rs observe one-token streaming and interrupted or uninterrupted service.
+- src/bin/p1-host.rs and tests/steps/library.rs compare active requests and request counters before and after the stream ends on one PID. src/procs.rs distinguishes lsof's no-match status from an observation failure.
+- tests/steps/sidecar.rs distinguishes local attachment from a successful standalone host and compares refused and successful connections.
+
+LIB-2 uses the same finite 256-token ceiling in both arms so the retained stream can finish. This imposes no speed target. The verification engineer confirmed external calls against cucumber 08b5448 src/event.rs:696, src/writer/mod.rs:120–174, src/runner/basic.rs:503–505,2033–2076 and vendor/gherkin/src/lib.rs:410–451, Tokio 1.54.2 time/timeout.rs:86, serde_json 1.0.157 src/value/mod.rs:332,677,757 and futures StreamExt. No unresolved external symbol was reported. No generated execution during authoring.

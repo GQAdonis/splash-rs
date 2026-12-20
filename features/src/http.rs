@@ -68,6 +68,23 @@ pub struct StreamSummary {
     pub interruption: Option<Interruption>,
 }
 
+impl StreamSummary {
+    /// A control that relies on a successful stream must distinguish normal
+    /// completion from a short read, an error envelope or broken framing.
+    #[must_use]
+    pub fn completed(&self) -> bool {
+        self.http_status == 200
+            && self.error_code.is_none()
+            && self.interruption.is_none()
+            && self.malformed_events == 0
+            && self.done_markers == 1
+            && self.events_after_done == 0
+            && matches!(self.finish_reason.as_deref(), Some("stop" | "length"))
+            && self.measured.prompt_tokens.is_some()
+            && self.measured.completion_tokens.is_some_and(|count| count > 0)
+    }
+}
+
 /// What one unstreamed chat completion returned.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CompletionSummary {
@@ -223,6 +240,8 @@ impl ApiClient {
             summary.error_code = serde_json::from_slice::<Value>(&pending)
                 .ok()
                 .and_then(|body| error_code_of(&body));
+        } else if !pending.is_empty() {
+            summary.malformed_events += 1;
         }
         Ok(summary)
     }
@@ -299,17 +318,22 @@ fn count_event(data: &str, summary: &mut StreamSummary) {
 }
 
 fn error_code_of(document: &Value) -> Option<String> {
-    document
-        .pointer("/error/code")
-        .and_then(Value::as_str)
-        .map(str::to_owned)
+    document.get("error").map(|error| {
+        match error.get("code").and_then(Value::as_str) {
+            Some("engine_recovering") => "engine_recovering",
+            _ => "other_error",
+        }.to_owned()
+    })
 }
 
 fn finish_reason_of(document: &Value) -> Option<String> {
     document
         .pointer("/choices/0/finish_reason")
         .and_then(Value::as_str)
-        .map(str::to_owned)
+        .map(|reason| match reason {
+            "stop" | "length" => reason.to_owned(),
+            _ => "other_reason".to_owned(),
+        })
 }
 
 fn read_measured(document: &Value, measured: &mut Measured) {

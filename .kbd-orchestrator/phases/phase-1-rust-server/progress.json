@@ -2,16 +2,16 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 398,
-  "derivedRevision": 398,
+  "sourceRevision": 411,
+  "derivedRevision": 411,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 398
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 411
   },
   "conflictCount": 0,
   "phase": "phase-1-rust-server",
   "phaseId": "phase-1-rust-server",
   "parentPhase": null,
-  "last_updated": "2026-12-20T12:21:52.250583Z",
+  "last_updated": "2026-12-20T13:23:12.058408Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 8,
   "changes_completed": 7,
@@ -152,16 +152,16 @@
       "title": "Write the Phase 1 behaviour scenarios and take the first baseline",
       "status": "PENDING",
       "implementation_status": "PENDING",
-      "tasks_total": 4,
-      "tasks_done": 3,
-      "last_task_completed": "Write the step definitions and the world that starts and stops real processes in a scratch home",
+      "tasks_total": 5,
+      "tasks_done": 4,
+      "last_task_completed": "Implement signed S1–S3 acceptance observations before the first baseline",
       "next_task_pending": "Record the first baseline in docs/discovery/baseline.md after the boundary run",
       "blockers": []
     }
   ],
   "children": {
     "p1-review-remediation": {
-      "status": "IN_PROGRESS",
+      "status": "DONE",
       "changes_completed": 8,
       "changes_total": 8,
       "implementation_completed": 8,

@@ -103,3 +103,7 @@ Re-run of a request on a restarted engine; request quarantine; display-stall pre
 ## The uncomfortable thing
 
 About 25 tasks of Rust across seven crates will be written without one compile, against three libraries at major versions newer than most examples, speaking a binary protocol that has only been read. The first build is the acceptance run. A first-run failure is close to certain, and the contract's repair budget is the only slack. The method forbids an earlier compile and that exception is retired in this project, so the mitigation is careful reading of current library documentation before each crate, and the golden-frame scenario running before any model loads.
+
+## Binding 3 acceptance amendment
+
+The signed amendment 016f4a8f extends the implementation of p1-behaviour-scenarios/1.3. Task 1.5 records the additional harness work under the same change. Execute 1.5 before the one B4 packet and reserve 1.4 for the measured baseline after it. The native Codex verification_engineer owns features/ under the signed Codex route. The lead records KBD and B4 evidence. The exact comparisons, control switches and pin values are in the bound contract. No retry or repair is part of this task.
