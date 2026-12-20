@@ -2,16 +2,16 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 233,
-  "derivedRevision": 233,
+  "sourceRevision": 346,
+  "derivedRevision": 346,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 233
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 346
   },
   "conflictCount": 0,
   "phase": "phase-0-discovery",
   "phaseId": "phase-0-discovery",
   "parentPhase": null,
-  "last_updated": "2026-12-19T22:45:42.124783Z",
+  "last_updated": "2026-12-20T11:47:48.516558Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 7,
   "changes_completed": 5,
@@ -49,8 +49,8 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 8,
-      "total": 15,
+      "completed": 13,
+      "total": 23,
       "status": "IN_PROGRESS"
     },
     "evidence": {

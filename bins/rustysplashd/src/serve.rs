@@ -143,12 +143,12 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
 
     let (splash_sender, splash_receiver) = watch::channel(None);
     let (stop_sender, stop_receiver) = watch::channel(false);
-    let app = splash_api::router_with_state(splash_receiver, ApiConfig::default());
-    let mut server = tokio::spawn(async move {
-        axum::serve(listener, app)
-            .with_graceful_shutdown(stop_sent(stop_receiver))
-            .await
-    });
+    let mut server = tokio::spawn(splash_api::serve(
+        listener,
+        splash_receiver,
+        ApiConfig::default(),
+        stop_sent(stop_receiver),
+    ));
 
     let build = reservation.build();
     tokio::pin!(build);

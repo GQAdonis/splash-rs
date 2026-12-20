@@ -13,7 +13,7 @@ axum.workspace = true
 futures.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-tokio = { workspace = true, features = ["rt", "macros", "sync", "time"] }
+tokio = { workspace = true, features = ["rt", "macros", "net", "sync", "time"] }
 tracing.workspace = true
 uuid.workspace = true
 

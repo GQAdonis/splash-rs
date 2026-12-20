@@ -24,16 +24,37 @@ mod routes;
 mod state;
 mod stream;
 
+use std::future::Future;
+use std::io;
+
 use axum::Router;
 use axum::extract::DefaultBodyLimit;
 use axum::middleware;
 use axum::routing::{get, post};
 use splash_core::Splash;
+use tokio::net::TcpListener;
 use tokio::sync::watch;
 
 pub use state::{ApiConfig, DEFAULT_BODY_LIMIT_BYTES};
 
 use state::ApiState;
+
+/// Serve the API on the caller's bound loopback listener. When `shutdown`
+/// resolves, stop accepting connections and drain in-flight requests.
+///
+/// # Errors
+///
+/// Returns the HTTP server's I/O error if serving fails.
+pub async fn serve(
+    listener: TcpListener,
+    splash: watch::Receiver<Option<Splash>>,
+    config: ApiConfig,
+    shutdown: impl Future<Output = ()> + Send + 'static,
+) -> io::Result<()> {
+    axum::serve(listener, router_with_state(splash, config))
+        .with_graceful_shutdown(shutdown)
+        .await
+}
 
 /// The API over a running `splash`, with the default [`ApiConfig`].
 #[must_use]

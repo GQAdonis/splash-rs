@@ -19,3 +19,5 @@ The historical handoff predates the branch commit and skill links. Its assessmen
 ## 2026-12-20 — Ownership and evidence
 
 A discovery record is published after engine startup. Checking the PID before spawn cannot exclude concurrent loaders. A free ownership lock also handles stale PID reuse. An exit of 101 alone does not identify the intended rejection. Cancellation needs the engine counter because natural completion also drains the queue.
+
+Phase activation replaces activePath with a phase-only value. At revision 346 it cleared the child stage pointer while correcting the outdated assessment note. Transitioning the existing Execute stage updates its status only. Inspect phases[phaseId].stages.execute and the registered task. The next stage entry will repopulate the pointer. Do not edit projections or create duplicate stages.

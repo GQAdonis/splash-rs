@@ -18,7 +18,7 @@ Plan Section 7.4, Phase 1 rows. Upstream's documented shapes: `vendor/splash/doc
 - Rejections kept from upstream's documentation: `n` other than 1 and `logprobs`. Fields of Phase 2a (tools, tool_choice, response_format, images, reasoning controls) are refused with 400, not ignored.
 - Body limit 32 MiB by default, configurable. The exact upstream defaults for body size and JSON depth are read from `docs/api.md` first.
 - `GET /ready` is 200 only while the engine state is Ready. `GET /health` is 200 whenever the process is up. `GET /status` returns the typed status as JSON. There is no authentication in Phase 1; the server binds loopback only.
-- The router is built by one function that takes a `Splash` handle, so a host can mount it (the later `http` feature of `splash-core`).
+- A host can mount `splash_api::router` with a running `Splash` handle. The daemon passes its bound loopback listener, handle receiver, API configuration and shutdown signal to `splash_api::serve`. Only `splash-api` depends on Axum. The daemon owns the serving task and handles I/O errors.
 - Request logging: method, path, status, request id, token counts and timings. Bodies are never logged.
 
 ## Risks / Trade-offs

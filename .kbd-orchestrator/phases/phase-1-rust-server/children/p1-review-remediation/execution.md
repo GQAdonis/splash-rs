@@ -20,3 +20,14 @@ The recall described older Phase 1 work. The signed binding still governs. No un
 - crates/splash-engine/src/supervisor.rs
 - openspec/changes/p1-core-library/design.md
 - openspec/changes/p1-server-and-cli/design.md
+
+## p1r-serve · 1.1
+
+H3 confirmed. splash-api/src/lib.rs now serves the listener with graceful shutdown. Its manifest enables Tokio net. rustysplashd/src/serve.rs delegates to it and the daemon manifest drops Axum. Updated HTTP design. Source lookup of axum.workspace and axum::serve returned only splash-api. Pinned Axum 0.8.9 serve/mod.rs and Tokio 1.54.2 task/spawn.rs confirm the calls.
+
+The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
+- bins/rustysplashd/Cargo.toml
+- bins/rustysplashd/src/serve.rs
+- crates/splash-api/Cargo.toml
+- crates/splash-api/src/lib.rs
+- openspec/changes/p1-http-api/design.md
