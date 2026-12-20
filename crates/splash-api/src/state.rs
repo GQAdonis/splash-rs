@@ -3,6 +3,7 @@
 use splash_core::Splash;
 use tokio::sync::watch;
 
+use crate::AllowedHosts;
 use crate::error::ApiError;
 
 /// The largest request body taken unless [`ApiConfig`] says otherwise:
@@ -10,8 +11,10 @@ use crate::error::ApiError;
 pub const DEFAULT_BODY_LIMIT_BYTES: usize = 128 * 1024 * 1024;
 
 /// How the API is served.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApiConfig {
+    /// Loopback authorities accepted by every route.
+    pub allowed_hosts: AllowedHosts,
     /// The largest request body taken, in bytes. A larger one is answered
     /// 413 `request_too_large`.
     pub body_limit_bytes: usize,
@@ -20,6 +23,7 @@ pub struct ApiConfig {
 impl Default for ApiConfig {
     fn default() -> Self {
         Self {
+            allowed_hosts: AllowedHosts::default(),
             body_limit_bytes: DEFAULT_BODY_LIMIT_BYTES,
         }
     }

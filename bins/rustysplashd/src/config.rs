@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
 use serde::Deserialize;
+use splash_api::AllowedHosts;
 
 /// The port a server listens on where nothing sets one.
 pub const DEFAULT_PORT: u16 = 8080;
@@ -22,6 +23,7 @@ const CONFIG_VARIABLE: &str = "RUSTYSPLASH_CONFIG";
 const HOME_VARIABLE: &str = "RUSTYSPLASH_HOME";
 const BIND_VARIABLE: &str = "RUSTYSPLASH_SERVER_BIND";
 const PORT_VARIABLE: &str = "RUSTYSPLASH_SERVER_PORT";
+const ALLOWED_HOSTS_VARIABLE: &str = "RUSTYSPLASH_SERVER_ALLOWED_HOSTS";
 const ENGINE_BINARY_VARIABLE: &str = "RUSTYSPLASH_ENGINE_BINARY";
 /// The variable `splash-core` reads for the engine binary. It is read here
 /// after `RUSTYSPLASH_ENGINE_BINARY` so that it outranks the configuration
@@ -53,6 +55,14 @@ pub struct ServeArgs {
     /// --sidecar. File: server.port. Environment: RUSTYSPLASH_SERVER_PORT.
     #[arg(long = "server-port", visible_alias = "port", value_name = "PORT")]
     pub port: Option<u16>,
+    /// Comma-separated subset of 127.0.0.1, localhost and `[::1]`. File:
+    /// server.allowed_hosts (list). Environment: RUSTYSPLASH_SERVER_ALLOWED_HOSTS.
+    #[arg(
+        long = "server-allowed-hosts",
+        value_name = "HOSTS",
+        value_delimiter = ','
+    )]
+    pub allowed_hosts: Vec<String>,
     /// The engine binary; splash.metallib must be beside it. File:
     /// engine.binary. Environment: RUSTYSPLASH_ENGINE_BINARY.
     #[arg(long, value_name = "FILE")]
@@ -113,6 +123,7 @@ struct FileConfig {
 struct ServerSection {
     bind: Option<String>,
     port: Option<u16>,
+    allowed_hosts: Option<Vec<String>>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -175,6 +186,9 @@ pub enum ConfigError {
         /// The value that was set.
         value: String,
     },
+    /// An empty list or a name outside Phase 1 loopback policy.
+    #[error("server.allowed_hosts must be a nonempty subset of 127.0.0.1, localhost and [::1]")]
+    AllowedHosts,
     /// `privacy.log_content` is true.
     #[error(
         "privacy.log_content = true is refused: prompt and completion content is never logged"
@@ -199,6 +213,7 @@ pub enum ConfigError {
 struct Layer {
     bind: Option<String>,
     port: Option<u16>,
+    allowed_hosts: Option<Vec<String>>,
     engine_binary: Option<PathBuf>,
     model: Option<PathBuf>,
     max_context: Option<u32>,
@@ -214,6 +229,7 @@ impl Layer {
         Self {
             bind: self.bind.or(lower.bind),
             port: self.port.or(lower.port),
+            allowed_hosts: self.allowed_hosts.or(lower.allowed_hosts),
             engine_binary: self.engine_binary.or(lower.engine_binary),
             model: self.model.or(lower.model),
             max_context: self.max_context.or(lower.max_context),
@@ -228,6 +244,7 @@ impl Layer {
         Self {
             bind: flags.bind.filter(|value| !value.trim().is_empty()),
             port: flags.port,
+            allowed_hosts: Some(flags.allowed_hosts).filter(|hosts| !hosts.is_empty()),
             engine_binary: flags.engine_binary.filter(|path| is_set(path)),
             model: flags.model.filter(|path| is_set(path)),
             max_context: flags.max_context,
@@ -242,6 +259,8 @@ impl Layer {
         Ok(Self {
             bind: env_text(BIND_VARIABLE)?,
             port: env_parsed(PORT_VARIABLE, parse_number::<u16>)?,
+            allowed_hosts: env_text(ALLOWED_HOSTS_VARIABLE)?
+                .map(|text| text.split(',').map(|name| name.trim().to_owned()).collect()),
             engine_binary: env_path(ENGINE_BINARY_VARIABLE).or_else(|| env_path(ENGINE_VARIABLE)),
             model: env_path(MODEL_VARIABLE),
             max_context: env_parsed(MAX_CONTEXT_VARIABLE, parse_number::<u32>)?,
@@ -267,6 +286,7 @@ impl Layer {
         Ok(Self {
             bind: server.bind.filter(|value| !value.trim().is_empty()),
             port: server.port,
+            allowed_hosts: server.allowed_hosts,
             engine_binary: engine.binary.filter(|path| is_set(path)),
             model: engine.model.filter(|path| is_set(path)),
             max_context: engine.max_context,
@@ -281,6 +301,7 @@ impl Layer {
 struct Flags {
     bind: Option<String>,
     port: Option<u16>,
+    allowed_hosts: Vec<String>,
     engine_binary: Option<PathBuf>,
     model: Option<PathBuf>,
     max_context: Option<u32>,
@@ -297,6 +318,8 @@ pub struct Config {
     /// ([`DEFAULT_PORT`], or a free port for a sidecar). The listener is
     /// always on 127.0.0.1.
     pub port: Option<u16>,
+    /// Approved HTTP names, all restricted to loopback.
+    pub allowed_hosts: AllowedHosts,
     /// The RustySplash home directory; `None` leaves it to `splash-core`.
     pub home: Option<PathBuf>,
     /// The engine binary; `None` leaves it to `splash-core`.
@@ -328,6 +351,7 @@ impl Config {
             home,
             bind,
             port,
+            allowed_hosts,
             engine_binary,
             model,
             max_context,
@@ -338,6 +362,7 @@ impl Config {
         let flags = Layer::from_flags(Flags {
             bind,
             port,
+            allowed_hosts,
             engine_binary,
             model,
             max_context,
@@ -362,6 +387,10 @@ impl Config {
         }
         Ok(Self {
             port: resolved.port,
+            allowed_hosts: match resolved.allowed_hosts {
+                Some(names) => AllowedHosts::from_names(names).ok_or(ConfigError::AllowedHosts)?,
+                None => AllowedHosts::default(),
+            },
             home: home
                 .filter(|path| is_set(path))
                 .or_else(|| env_path(HOME_VARIABLE)),

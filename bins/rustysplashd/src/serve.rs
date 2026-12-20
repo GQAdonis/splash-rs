@@ -120,6 +120,10 @@ pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> 
 /// variants for failures of the server itself.
 pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
     let port = config.port.unwrap_or(if sidecar { 0 } else { DEFAULT_PORT });
+    let api_config = ApiConfig {
+        allowed_hosts: config.allowed_hosts.clone(),
+        ..ApiConfig::default()
+    };
     let reservation = splash_builder(config)
         .reserve_engine()
         .await
@@ -146,7 +150,7 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
     let mut server = tokio::spawn(splash_api::serve(
         listener,
         splash_receiver,
-        ApiConfig::default(),
+        api_config,
         stop_sent(stop_receiver),
     ));
 

@@ -16,6 +16,7 @@
 //! `type` `server_error` for a 5xx status and `invalid_request_error`
 //! otherwise, as upstream Splash documents it.
 
+mod authority;
 mod chat;
 mod error;
 mod log;
@@ -35,6 +36,7 @@ use splash_core::Splash;
 use tokio::net::TcpListener;
 use tokio::sync::watch;
 
+pub use authority::AllowedHosts;
 pub use state::{ApiConfig, DEFAULT_BODY_LIMIT_BYTES};
 
 use state::ApiState;
@@ -83,6 +85,10 @@ pub fn router_with_state(splash: watch::Receiver<Option<Splash>>, config: ApiCon
         .fallback(routes::not_found)
         .method_not_allowed_fallback(routes::not_found)
         .layer(DefaultBodyLimit::max(config.body_limit_bytes))
+        .layer(middleware::from_fn_with_state(
+            config.allowed_hosts,
+            authority::require_loopback,
+        ))
         .layer(middleware::from_fn(log::log_requests))
         .with_state(ApiState::new(splash))
 }

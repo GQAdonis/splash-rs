@@ -31,3 +31,15 @@ The recall described older Phase 1 work. The signed binding still governs. No un
 - crates/splash-api/Cargo.toml
 - crates/splash-api/src/lib.rs
 - openspec/changes/p1-http-api/design.md
+
+## p1r-loopback · 1.1
+
+H4 confirmed at the unauthenticated loopback boundary. New authority.rs rejects Origin and missing, conflicting, malformed or nonlocal authority before handlers. API lib.rs and state.rs apply it to all paths. Daemon config.rs and serve.rs expose a narrowing allowlist. Removing 127.0.0.1 also denies Attach and CLI status via the published address. Both designs record the rule. Pinned axum middleware/from_fn.rs, http header/map.rs and clap_builder arg.rs confirm these interfaces.
+
+The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
+- bins/rustysplashd/src/config.rs
+- bins/rustysplashd/src/serve.rs
+- crates/splash-api/src/lib.rs
+- crates/splash-api/src/state.rs
+- openspec/changes/p1-http-api/design.md
+- openspec/changes/p1-server-and-cli/design.md
