@@ -2,16 +2,16 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 441,
-  "derivedRevision": 441,
+  "sourceRevision": 459,
+  "derivedRevision": 459,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 441
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 459
   },
   "conflictCount": 0,
   "phase": "phase-1-rust-server",
   "phaseId": "phase-1-rust-server",
   "parentPhase": null,
-  "last_updated": "2026-12-20T14:02:51.587311Z",
+  "last_updated": "2026-12-20T14:05:41.085886Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 8,
   "changes_completed": 7,
@@ -141,9 +141,9 @@
       "title": "Build the server and CLI binaries",
       "status": "DONE",
       "implementation_status": "COMPLETE",
-      "tasks_total": 3,
-      "tasks_done": 3,
-      "last_task_completed": "Write rustysplash with serve and status",
+      "tasks_total": 4,
+      "tasks_done": 4,
+      "last_task_completed": "Remove the redundant must_use attribute from ServeError::exit_code",
       "next_task_pending": null,
       "blockers": []
     },

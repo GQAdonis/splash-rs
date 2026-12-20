@@ -72,7 +72,6 @@ pub enum ServeError {
 
 impl ServeError {
     /// Both server entry points use 2 for configuration and 1 for runtime failures.
-    #[must_use]
     pub fn exit_code(&self) -> ExitCode {
         match self {
             Self::Config(_) => ExitCode::from(2),

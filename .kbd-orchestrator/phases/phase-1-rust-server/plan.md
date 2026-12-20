@@ -111,3 +111,7 @@ The signed amendment 016f4a8f extends the implementation of p1-behaviour-scenari
 ## B5 attempt 1 — shared lint prerequisite
 
 The owner authorized only the two diagnostics from B4 gate 19828b6c. Native Codex engine_integration_engineer owns p1-engine-protocol-codec/1.5. Preserve the thinking-budget sentinel, checked size, bounds and little-endian conversion. The lead resumes once at command 5, then the unexercised portion of the signed packet in order. Stop on any new failure.
+
+## B5 attempt 2 — shared lint prerequisite
+
+The owner authorized removal of the redundant must_use attribute on ServeError::exit_code in serve.rs. Native Codex api_gateway_engineer owns p1-server-and-cli/1.4. Preserve the exit codes. The lead resumes once at Clippy and stops on the next failure.

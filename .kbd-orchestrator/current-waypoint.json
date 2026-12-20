@@ -2,10 +2,10 @@
   "schemaVersion": "5",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 450,
-  "derivedRevision": 450,
+  "sourceRevision": 459,
+  "derivedRevision": 459,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 450
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 459
   },
   "conflictCount": 0,
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
@@ -31,9 +31,9 @@
   "implementationCompleted": 20,
   "implementationTotal": 23,
   "planRevision": 1,
-  "revision": 450,
+  "revision": 459,
   "exactNextCommand": "/kbd-status",
   "nextChange": "p1-behaviour-scenarios",
   "nextTask": "1.4",
-  "updatedAt": "2026-12-20T14:03:32.547996Z"
+  "updatedAt": "2026-12-20T14:05:41.085886Z"
 }
