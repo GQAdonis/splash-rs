@@ -7,6 +7,7 @@ use std::time::Duration;
 
 use futures::future::BoxFuture;
 use serde::Serialize;
+use tokio::time::Instant;
 
 use crate::discovery::Record;
 use crate::error::Error;
@@ -16,7 +17,7 @@ use crate::status::{LifecycleState, Status};
 use crate::stream::{ChatStream, EventSender};
 use crate::types::{ChatRequest, EngineMode, Event};
 
-/// How long a connection to the loopback server may take.
+/// Limit for connection setup and for each complete control request.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The body of a chat completions request.
@@ -120,6 +121,7 @@ impl AttachBackend {
         let response = backend
             .client
             .get(backend.url("/ready"))
+            .timeout(CONNECT_TIMEOUT)
             .send()
             .await
             .map_err(|error| transport_error("asking the server whether it is ready", &error))?;
@@ -197,33 +199,17 @@ async fn remote_error(response: reqwest::Response) -> Error {
     }
 }
 
-fn deadline_error() -> Error {
-    Error::EngineRequest {
-        code: "deadline_exceeded".to_owned(),
-        message: "the deadline passed before the reply ended".to_owned(),
-        retryable: false,
-        retry_after_seconds: 0,
-    }
-}
-
 /// Reads the response body and sends its events on until the reply ends, the
 /// deadline passes or the consumer is gone. Returning drops the response,
 /// which closes the connection; the server takes that as a cancellation.
-async fn pump(mut response: reqwest::Response, sender: EventSender, deadline: Duration) {
+async fn pump(mut response: reqwest::Response, sender: EventSender) {
     let mut parser = Parser::default();
-    let expiry = tokio::time::sleep(deadline);
-    tokio::pin!(expiry);
     loop {
-        // Losing a branch loses nothing: `closed` and the sleep hold no data,
-        // and when either wins the task returns, so a half-read chunk is
+        // `closed` holds no data. On cancellation any half-read chunk is
         // dropped with the response it belongs to.
         let chunk = tokio::select! {
             biased;
             () = sender.closed() => return,
-            () = &mut expiry => {
-                let _ = sender.send(Err(deadline_error())).await;
-                return;
-            }
             chunk = response.chunk() => chunk,
         };
         let failure = match chunk {
@@ -262,7 +248,7 @@ impl Backend for AttachBackend {
     fn chat_stream(
         &self,
         request: ChatRequest,
-        deadline: Duration,
+        deadline: Instant,
     ) -> BoxFuture<'_, Result<ChatStream, Error>> {
         Box::pin(async move {
             let pending = self
@@ -276,7 +262,7 @@ impl Backend for AttachBackend {
             if !response.status().is_success() {
                 return Err(remote_error(response).await);
             }
-            Ok(ChatStream::spawn(|sender| pump(response, sender, deadline)))
+            Ok(ChatStream::spawn(deadline, |sender| pump(response, sender)))
         })
     }
 
@@ -285,6 +271,7 @@ impl Backend for AttachBackend {
             let response = self
                 .client
                 .get(self.url("/status"))
+                .timeout(CONNECT_TIMEOUT)
                 .send()
                 .await
                 .map_err(|error| transport_error("asking the server for its status", &error))?;

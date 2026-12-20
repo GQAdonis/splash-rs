@@ -7,6 +7,7 @@ use std::task::{Context, Poll};
 use futures::Stream;
 use tokio::sync::mpsc;
 use tokio::task::JoinHandle;
+use tokio::time::{Instant, Sleep, sleep_until};
 use tracing::Instrument;
 
 use crate::error::Error;
@@ -21,6 +22,28 @@ const EVENT_QUEUE: usize = 64;
     allow(dead_code)
 )]
 pub(crate) type EventSender = mpsc::Sender<Result<Event, Error>>;
+
+/// Setup and the stream pump share one expiration. Expiry abandons the
+/// request entirely, including any pending send, so no partial read or
+/// unsent event is retried. An accepted engine submission cancels on drop.
+pub(crate) async fn before_deadline<T>(
+    expiry: Sleep,
+    work: impl Future<Output = T>,
+) -> Result<T, Error> {
+    if expiry.deadline() > Instant::now() {
+        tokio::select! {
+            biased;
+            () = expiry => {},
+            result = work => return Ok(result),
+        }
+    }
+    Err(Error::EngineRequest {
+        code: "deadline_exceeded".to_owned(),
+        message: "the deadline passed before the reply ended".to_owned(),
+        retryable: false,
+        retry_after_seconds: 0,
+    })
+}
 
 /// The events of one chat request.
 ///
@@ -41,12 +64,20 @@ impl ChatStream {
         not(any(feature = "managed", feature = "attach")),
         allow(dead_code)
     )]
-    pub(crate) fn spawn<F>(start: impl FnOnce(EventSender) -> F) -> Self
+    pub(crate) fn spawn<F>(deadline: Instant, start: impl FnOnce(EventSender) -> F) -> Self
     where
         F: Future<Output = ()> + Send + 'static,
     {
         let (sender, events) = mpsc::channel(EVENT_QUEUE);
-        let pump = tokio::spawn(start(sender).in_current_span());
+        let work = start(sender.clone());
+        let task = async move {
+            // Drop the HTTP response or engine stream before waiting for a
+            // stalled consumer to make room for the terminal error.
+            if let Err(error) = before_deadline(sleep_until(deadline), work).await {
+                let _ = sender.send(Err(error)).await;
+            }
+        };
+        let pump = tokio::spawn(task.in_current_span());
         Self { events, pump }
     }
 }

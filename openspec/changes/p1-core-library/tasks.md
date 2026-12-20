@@ -6,3 +6,5 @@ Model and worker assignments for these tasks are in `.kbd-orchestrator/phases/ph
 - [x] 1.2 Write Managed mode: supervisor plus chat layer, typed event stream, cancellation on drop, status and shutdown
 - [x] 1.3 Write the discovery record and the install cache salt
 - [x] 1.4 Write Attach mode over the loopback address
+
+- [x] 1.5 Enforce one request deadline across Managed and Attach and bound sidecar readiness and status

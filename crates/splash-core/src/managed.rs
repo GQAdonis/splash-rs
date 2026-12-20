@@ -5,7 +5,6 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Duration;
 
 use futures::future::BoxFuture;
 use serde_json::Value;
@@ -15,6 +14,7 @@ use splash_engine::{
     ReadyInfo, Shutdown,
 };
 use tokio::sync::watch;
+use tokio::time::Instant;
 
 use crate::discovery::Owner;
 use crate::error::Error;
@@ -236,7 +236,7 @@ impl Backend for ManagedBackend {
     fn chat_stream(
         &self,
         request: ChatRequest,
-        deadline: Duration,
+        deadline: Instant,
     ) -> BoxFuture<'_, Result<ChatStream, Error>> {
         Box::pin(async move {
             let max_context_tokens = self.ready_context()?;
@@ -257,7 +257,7 @@ impl Backend for ManagedBackend {
                 generation_prompt_tokens: prepared.generation_prompt_tokens,
                 head_tokens: prepared.head_tokens,
                 cache_salt: self.salt,
-                deadline,
+                deadline: deadline.saturating_duration_since(Instant::now()),
                 priority: Priority::Normal,
             };
             let stream = self.engine.submit(generation).await.map_err(engine_error)?;
@@ -267,7 +267,7 @@ impl Backend for ManagedBackend {
                 max_output_tokens,
                 "request submitted"
             );
-            Ok(ChatStream::spawn(|sender| {
+            Ok(ChatStream::spawn(deadline, |sender| {
                 pump(stream, self.model.stream_decoder(), sender)
             }))
         })

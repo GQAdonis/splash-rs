@@ -32,3 +32,7 @@ Plan Section 7.11, FR-LIB-1 to 13. Phase 1 covers lifecycle, streamed and comple
 
 - Attach over loopback HTTP means an attached host pays the HTTP hop the library tier was meant to avoid. The plan does not say how Attach connects; this is the simplest reading and the owner may prefer a local socket.
 - Two managed hosts without a server cannot share an engine. The second is refused. Separate homes do not share a lock, so they can still compete for the same Mac's memory. The P1 scenario covers the sidecar case only.
+
+## Phase 1 review repair
+
+A peer can accept a connection and then withhold HTTP headers or a body. Bound readiness and status through response consumption. One request deadline includes Managed preparation and Attach sending and applies through streaming even when the consumer stops reading. Expiry must release the underlying request and report a typed terminal error. Dropping the consumer still cancels generation. The existing streaming and cancellation scenarios exercise the normal paths. They do not inject a stalled peer.

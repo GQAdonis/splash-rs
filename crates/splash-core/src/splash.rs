@@ -7,11 +7,12 @@ use std::time::Duration;
 
 use futures::StreamExt;
 use futures::future::BoxFuture;
+use tokio::time::{Instant, sleep};
 
 use crate::builder::SplashBuilder;
 use crate::error::Error;
 use crate::status::Status;
-use crate::stream::ChatStream;
+use crate::stream::{ChatStream, before_deadline};
 use crate::types::{ChatOutput, ChatRequest, EngineMode, Event};
 
 /// What an engine mode provides to the handle.
@@ -25,11 +26,11 @@ pub(crate) trait Backend: Send + Sync {
     /// Whether the engine is known to be ready, without asking it.
     fn is_ready(&self) -> bool;
 
-    /// Starts one chat request that may take `deadline`.
+    /// Starts one chat request that must finish by `deadline`.
     fn chat_stream(
         &self,
         request: ChatRequest,
-        deadline: Duration,
+        deadline: Instant,
     ) -> BoxFuture<'_, Result<ChatStream, Error>>;
 
     /// The engine's state.
@@ -115,14 +116,17 @@ impl Splash {
     /// [`Error::ContextLength`] for a request that cannot be served;
     /// [`Error::NotReady`], [`Error::EngineBusy`], [`Error::EngineRecovering`], [`Error::EngineFailed`]
     /// and [`Error::Stopped`] for the engine's state; [`Error::EngineRequest`]
-    /// when the engine refuses the request; [`Error::Remote`] and [`Error::Io`]
+    /// when the engine refuses the request or the deadline expires;
+    /// [`Error::Remote`] and [`Error::Io`]
     /// from an attached server.
     pub async fn chat_stream(&self, request: ChatRequest) -> Result<ChatStream, Error> {
         let default = self.inner.default_deadline;
-        let deadline = request
+        let budget = request
             .deadline
             .map_or(default, |requested| requested.min(default));
-        self.inner.backend.chat_stream(request, deadline).await
+        let expiry = sleep(budget);
+        let setup = self.inner.backend.chat_stream(request, expiry.deadline());
+        before_deadline(expiry, setup).await?
     }
 
     /// Runs a chat request to its end and returns the whole reply.

@@ -2,27 +2,27 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 520,
-  "derivedRevision": 520,
+  "sourceRevision": 531,
+  "derivedRevision": 531,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 520
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 531
   },
   "conflictCount": 0,
   "phase": "phase-1-rust-server",
   "phaseId": "phase-1-rust-server",
   "parentPhase": null,
-  "last_updated": "2026-12-20T15:55:07.925424Z",
+  "last_updated": "2026-12-20T16:26:12.033006Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 8,
-  "changes_completed": 8,
+  "changes_completed": 7,
   "implementation_total": 8,
-  "implementation_completed": 8,
+  "implementation_completed": 7,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 8,
+      "completed": 7,
       "total": 8,
-      "status": "COMPLETE"
+      "status": "IN_PROGRESS"
     },
     "evidence": {
       "status": "NOT_TRACKED",
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 21,
+      "completed": 20,
       "total": 23,
       "status": "IN_PROGRESS"
     },
@@ -119,9 +119,9 @@
       "title": "Compose the public splash-core API",
       "status": "DONE",
       "implementation_status": "COMPLETE",
-      "tasks_total": 4,
-      "tasks_done": 4,
-      "last_task_completed": "Write Attach mode over the loopback address",
+      "tasks_total": 5,
+      "tasks_done": 5,
+      "last_task_completed": "Enforce one request deadline across Managed and Attach and bound sidecar readiness and status",
       "next_task_pending": null,
       "blockers": []
     },
@@ -139,12 +139,12 @@
     {
       "id": "p1-server-and-cli",
       "title": "Build the server and CLI binaries",
-      "status": "DONE",
-      "implementation_status": "COMPLETE",
-      "tasks_total": 4,
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 5,
       "tasks_done": 4,
       "last_task_completed": "Remove the redundant must_use attribute from ServeError::exit_code",
-      "next_task_pending": null,
+      "next_task_pending": "Require the published loopback IP in the resolved daemon host list",
       "blockers": []
     },
     {

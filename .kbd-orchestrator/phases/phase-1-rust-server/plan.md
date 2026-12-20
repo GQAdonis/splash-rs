@@ -115,3 +115,12 @@ The owner authorized only the two diagnostics from B4 gate 19828b6c. Native Code
 ## B5 attempt 2 — shared lint prerequisite
 
 The owner authorized removal of the redundant must_use attribute on ServeError::exit_code in serve.rs. Native Codex api_gateway_engineer owns p1-server-and-cli/1.4. Preserve the exit codes. The lead resumes once at Clippy and stops on the next failure.
+
+## B5 attempt 3 · Phase 1 review findings
+
+Owner authority KBD-B5-phase-1-rust-server-3-review covers one repair of both findings in .agent-team/rustysplash-core/reviews/2026-12-20-phase-1-boundary.md. Binding 3 invalidates all earlier verdicts on source edits. Keep those receipts historical. The lead owns evidence and dispatch. Only run affected scenarios and their paired controls once in contract order after both tasks, stopping on the first unexpected outcome. The daemon fixture needs a fresh executable.
+
+### Task model assignments for attempt 3
+
+- phase-1-rust-server / p1-core-library / 1.5 · Native Codex rust_architect, GPT-6, inherited session settings. Bound sidecar control requests and honor a single chat budget across preparation, send, error responses, streaming and queue waits. Preserve cancellation and typed terminal events.
+- phase-1-rust-server / p1-server-and-cli / 1.5 · Native Codex api_gateway_engineer, GPT-6, inherited session settings. Validate the effective host list after precedence resolution and report the missing published IP as invalid configuration.
