@@ -1,0 +1,19 @@
+{
+  "allowedWritePaths": [
+    ".kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/**",
+    "Cargo.toml",
+    "crates/**",
+    "bins/**",
+    "features/**",
+    "openspec/changes/p1r-*/**",
+    "openspec/changes/p1-*/design.md",
+    ".prometheus/session-log.md",
+    ".prometheus/gotchas.md"
+  ],
+  "deniedPaths": [
+    "vendor/splash/**",
+    "versions.toml"
+  ],
+  "inheritsConstraints": true,
+  "__note": "Edit allowedWritePaths to widen the child loop's write surface. .kbd-orchestrator/** and SCRATCHPAD.md are always allowed. Enforced advisorily by check-child-scope.sh."
+}

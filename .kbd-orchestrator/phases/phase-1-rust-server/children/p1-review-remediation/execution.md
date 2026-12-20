@@ -1,0 +1,22 @@
+# Phase 1 review remediation
+
+Parent B4 only. All results here are source observations. No compilation or runtime claims.
+
+## p1r-ownership · 1.1
+
+H1/H2/H7/M13 confirmed. builder.rs and lib.rs expose EngineReservation. discovery.rs and home.rs lock the stable file and publish a separately locked record atomically. managed.rs and splash.rs retain ownership through publication and cleanup. Core Cargo.toml drops nix. engine.rs retains the guard in the supervisor task, launch.rs reaps on cancellation, supervisor.rs threads cancellation. serve.rs reserves before bind. Both design notes reflect L4. Pinned Rust fs.rs, Tokio 1.54.2 and serde_json 1.0.157 confirm new calls. Stale record after abrupt exit is harmless only if lock semantics hold at runtime.
+
+The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
+- bins/rustysplashd/src/serve.rs
+- crates/splash-core/Cargo.toml
+- crates/splash-core/src/builder.rs
+- crates/splash-core/src/discovery.rs
+- crates/splash-core/src/home.rs
+- crates/splash-core/src/lib.rs
+- crates/splash-core/src/managed.rs
+- crates/splash-core/src/splash.rs
+- crates/splash-engine/src/engine.rs
+- crates/splash-engine/src/launch.rs
+- crates/splash-engine/src/supervisor.rs
+- openspec/changes/p1-core-library/design.md
+- openspec/changes/p1-server-and-cli/design.md

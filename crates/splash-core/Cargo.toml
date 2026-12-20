@@ -16,7 +16,6 @@ attach = ["dep:reqwest"]
 splash-chat = { workspace = true, optional = true }
 splash-engine = { workspace = true, optional = true }
 futures.workspace = true
-nix = { workspace = true, features = ["signal", "process"] }
 rand.workspace = true
 reqwest = { workspace = true, optional = true, features = ["json"] }
 serde.workspace = true

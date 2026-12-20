@@ -1,0 +1,62 @@
+{
+  "kind": "kbd.execute-dispatch",
+  "phase": "phase-1-rust-server::p1-review-remediation",
+  "dispatchedAt": "2026-12-20T11:44:00Z",
+  "backend": "openspec",
+  "driver": "kbd-apply",
+  "dispatchedTo": "Codex with native roles",
+  "contractDigest": "5c8ab83fea0871636e2d773719c2195cfa80ffc059546644579e3bbc5b327603",
+  "stageEnterRevision": 339,
+  "assignedChanges": [
+    "p1r-ownership",
+    "p1r-serve",
+    "p1r-loopback",
+    "p1r-admission",
+    "p1r-stop",
+    "p1r-compatibility",
+    "p1r-lifecycle",
+    "p1r-diagnostics"
+  ],
+  "pendingWork": [
+    {
+      "change": "p1r-admission",
+      "tasksTotal": 1,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1r-compatibility",
+      "tasksTotal": 1,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1r-diagnostics",
+      "tasksTotal": 1,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1r-lifecycle",
+      "tasksTotal": 1,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1r-loopback",
+      "tasksTotal": 1,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1r-ownership",
+      "tasksTotal": 1,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1r-serve",
+      "tasksTotal": 1,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1r-stop",
+      "tasksTotal": 1,
+      "tasksDone": 0
+    }
+  ]
+}

@@ -340,6 +340,7 @@ impl Relaunch<'_> {
             let launched = launch(
                 config,
                 Some(relaunch_context),
+                std::future::pending(),
                 |spawned_at| lock(clock).spawned(spawned_at),
                 |_| {},
             )

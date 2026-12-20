@@ -77,6 +77,36 @@ impl ProcessEngine {
     /// [`EngineError::Io`] when its output breaks off. A failed first start is
     /// not retried, and its process is stopped before this returns.
     pub async fn start(config: EngineConfig) -> Result<Self, EngineError> {
+        Self::start_with_guard(config, ()).await
+    }
+
+    /// Starts the engine while holding a host-supplied ownership guard.
+    ///
+    /// The supervisor owns the guard from first launch through teardown, even
+    /// if the caller drops the startup future or the returned handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns the same startup errors as [`Self::start`].
+    pub async fn start_with_guard(
+        config: EngineConfig,
+        guard: impl Send + 'static,
+    ) -> Result<Self, EngineError> {
+        let (started, result) = oneshot::channel();
+        tokio::spawn(async move {
+            let _guard = guard;
+            Self::supervise(config, started).await;
+        });
+        result.await.unwrap_or(Err(EngineError::Stopped))
+    }
+
+    async fn supervise(
+        config: EngineConfig,
+        mut started: oneshot::Sender<Result<Self, EngineError>>,
+    ) {
+        if started.is_closed() {
+            return;
+        }
         let (state, state_receiver) = watch::channel(EngineState::Starting {
             steps_done: 0,
             steps: 0,
@@ -84,6 +114,7 @@ impl ProcessEngine {
         let launched = launch(
             &config,
             None,
+            started.closed(),
             |_| {},
             |warming| {
                 publish(
@@ -95,8 +126,14 @@ impl ProcessEngine {
                 );
             },
         )
-        .await
-        .map_err(|failure| failure.error)?;
+        .await;
+        let launched = match launched {
+            Ok(launched) => launched,
+            Err(failure) => {
+                let _ = started.send(Err(failure.error));
+                return;
+            }
+        };
         let info = ReadyInfo::new(&launched.ready, launched.process.pid());
         let first_context = info.max_context_tokens;
         publish(&state, EngineState::Ready(info));
@@ -114,12 +151,13 @@ impl ProcessEngine {
             first_context,
             launched.start_duration,
         );
-        // The task ends by itself when this handle is dropped or shut down.
-        tokio::spawn(supervisor.run(launched.process));
-        Ok(Self {
+        // If cancellation raced with Ready, the unsent handle drops here.
+        // The supervisor sees the closed command channel and stops the child.
+        let _ = started.send(Ok(Self {
             commands,
             state: state_receiver,
-        })
+        }));
+        supervisor.run(launched.process).await;
     }
 
     /// What a caller is told once the supervisor no longer answers.

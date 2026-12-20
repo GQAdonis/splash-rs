@@ -2,38 +2,40 @@
   "schemaVersion": "5",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 310,
-  "derivedRevision": 310,
+  "sourceRevision": 346,
+  "derivedRevision": 346,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 310
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 346
   },
   "conflictCount": 0,
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "path": [
-    "phase-1-rust-server"
+    "phase-1-rust-server",
+    "p1-review-remediation"
   ],
   "phaseIds": [
-    "phase-1-rust-server"
+    "phase-1-rust-server",
+    "phase-1-rust-server::p1-review-remediation"
   ],
-  "activePhaseId": "phase-1-rust-server",
-  "activePhase": "phase-1-rust-server",
+  "activePhaseId": "phase-1-rust-server::p1-review-remediation",
+  "activePhase": "p1-review-remediation",
   "phase": "phase-1-rust-server",
-  "parentPhase": null,
-  "childPointer": null,
-  "change": "p1-behaviour-scenarios",
-  "currentTask": "1.4",
+  "parentPhase": "phase-1-rust-server",
+  "childPointer": "p1-review-remediation",
+  "change": "p1r-serve",
+  "currentTask": "1.1",
   "status": "ready",
   "lifecycle": "ready",
-  "stageId": "execute",
-  "stageStatus": "IN_PROGRESS",
+  "stageId": null,
+  "stageStatus": null,
   "completionMetric": "implementation",
-  "implementationCompleted": 12,
-  "implementationTotal": 15,
+  "implementationCompleted": 13,
+  "implementationTotal": 23,
   "planRevision": 1,
-  "revision": 310,
-  "exactNextCommand": "/kbd-assess phase-1-rust-server",
-  "nextChange": "p1-behaviour-scenarios",
-  "nextTask": "1.4",
-  "updatedAt": "2026-12-19T23:47:28.768689Z"
+  "revision": 346,
+  "exactNextCommand": "/kbd-status",
+  "nextChange": "p1r-serve",
+  "nextTask": "1.1",
+  "updatedAt": "2026-12-20T11:47:48.608439Z"
 }

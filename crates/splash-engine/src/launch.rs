@@ -47,6 +47,7 @@ impl LaunchFailure {
 pub(crate) async fn launch<S, W>(
     config: &EngineConfig,
     relaunch_context: Option<u32>,
+    cancelled: impl Future<Output = ()>,
     on_spawn: S,
     on_warming: W,
 ) -> Result<Launched, LaunchFailure>
@@ -61,7 +62,15 @@ where
             spawn_failed: true,
         })?;
     on_spawn(process.spawned_at);
-    let outcome = timeout(config.ready_timeout, await_ready(&mut process, &on_warming)).await;
+    // Dropping the read only abandons a pending recv. This task retains the
+    // process and the ownership guard until termination has finished.
+    let outcome = tokio::select! {
+        () = cancelled => {
+            process.terminate().await;
+            return Err(LaunchFailure::after_spawn(EngineError::Stopped));
+        }
+        result = timeout(config.ready_timeout, await_ready(&mut process, &on_warming)) => result,
+    };
     let failure = match outcome {
         Ok(Ok(ready)) => {
             let start_duration = process.spawned_at.elapsed();

@@ -149,7 +149,9 @@ impl SplashBuilder {
 
 #[cfg(any(feature = "managed", feature = "attach"))]
 mod start {
-    use std::path::{Path, PathBuf};
+    use std::path::Path;
+    #[cfg(feature = "managed")]
+    use std::path::PathBuf;
 
     use super::SplashBuilder;
     use crate::discovery::{self, Record};
@@ -161,22 +163,35 @@ mod start {
     impl SplashBuilder {
         pub(super) async fn start_backend(self) -> Result<Box<dyn Backend>, Error> {
             let home = home::resolve(self.home.as_deref())?;
-            let live = {
-                let home = home.clone();
-                blocking(move || discovery::read_live(&home)).await??
+            let mode = self.mode;
+            let exclusive = self.exclusive_engine;
+            let live = match mode {
+                #[cfg(feature = "managed")]
+                EngineMode::Managed => match self.claim(&home).await? {
+                    Claim::Reserved(reservation) => return reservation.start().await,
+                    Claim::Running(record) => Some(record),
+                },
+                _ => {
+                    let home = home.clone();
+                    blocking(move || discovery::read_live(&home)).await??
+                }
             };
-            match (self.mode, live) {
+            match (mode, live) {
                 (EngineMode::Attach, Some(record)) => attach(&record, &home).await,
                 (EngineMode::Attach, None) => Err(Error::NoRunningServer {
                     record: discovery::path(&home),
                 }),
                 (EngineMode::Managed, Some(record)) => {
-                    if self.exclusive_engine || record.address.is_none() {
+                    if exclusive || record.address.is_none() {
                         return Err(Error::EngineAlreadyRunning { pid: record.pid });
                     }
                     attach_instead(&record, &home).await
                 }
-                (EngineMode::Managed, None) => self.start_managed(home).await,
+                (EngineMode::Managed, None) => Err(Error::Start {
+                    message: "no server is running to attach to, and starting an engine needs the \
+                              managed feature of splash-core"
+                        .to_owned(),
+                }),
             }
         }
     }
@@ -196,7 +211,7 @@ mod start {
         })
     }
 
-    /// A managed start that found a running server: one engine per Mac.
+    /// A managed start that found a running server in the same home.
     #[cfg(feature = "attach")]
     async fn attach_instead(record: &Record, home: &Path) -> Result<Box<dyn Backend>, Error> {
         tracing::info!(
@@ -212,8 +227,56 @@ mod start {
     }
 
     #[cfg(feature = "managed")]
+    enum Claim {
+        Reserved(EngineReservation),
+        Running(Record),
+    }
+
+    /// Exclusive ownership of a managed engine slot. Drop it to cancel
+    /// startup without launching a process, or call [`Self::build`] once.
+    #[cfg(feature = "managed")]
+    #[must_use]
+    pub struct EngineReservation {
+        settings: crate::managed::ManagedSettings,
+        default_deadline: std::time::Duration,
+    }
+
+    #[cfg(feature = "managed")]
     impl SplashBuilder {
-        async fn start_managed(self, home: PathBuf) -> Result<Box<dyn Backend>, Error> {
+        /// Claim the engine before binding a listener. Unlike [`Self::build`],
+        /// this operation never attaches or starts loading a model.
+        ///
+        /// # Errors
+        ///
+        /// Returns [`Error::EngineAlreadyRunning`] for a published owner,
+        /// [`Error::Start`] if the owner is transitioning, the mode is Attach
+        /// or the model directory is missing, and [`Error::Io`] on file errors.
+        pub async fn reserve_engine(self) -> Result<EngineReservation, Error> {
+            if self.mode != EngineMode::Managed {
+                return Err(Error::Start {
+                    message: "only Managed mode can reserve an engine".to_owned(),
+                });
+            }
+            let home = home::resolve(self.home.as_deref())?;
+            match self.claim(&home).await? {
+                Claim::Reserved(reservation) => Ok(reservation),
+                Claim::Running(record) => Err(Error::EngineAlreadyRunning { pid: record.pid }),
+            }
+        }
+
+        async fn claim(self, home: &Path) -> Result<Claim, Error> {
+            let home = home.to_path_buf();
+            blocking(move || self.claim_blocking(home)).await?
+        }
+
+        fn claim_blocking(self, home: PathBuf) -> Result<Claim, Error> {
+            let Some(lock) = discovery::try_claim(&home)? else {
+                return discovery::read_live(&home)?
+                    .map(Claim::Running)
+                    .ok_or_else(|| Error::Start {
+                        message: "another engine owner is starting or stopping".to_owned(),
+                    });
+            };
             let Some(model_dir) = self.model_dir else {
                 return Err(Error::Start {
                     message: "Managed mode needs a model directory (SplashBuilder::model_dir)"
@@ -221,6 +284,7 @@ mod start {
                 });
             };
             let model_id = model_id(&model_dir)?;
+            let owner = discovery::Owner::new(home, lock, &model_id)?;
             let settings = crate::managed::ManagedSettings {
                 model_dir,
                 model_id,
@@ -228,21 +292,30 @@ mod start {
                 max_context: self.max_context,
                 max_memory_bytes: self.max_memory_bytes,
                 extra_engine_args: self.extra_engine_args,
-                home,
+                owner,
             };
-            let backend = crate::managed::ManagedBackend::start(settings).await?;
-            Ok(Box::new(backend))
+            Ok(Claim::Reserved(EngineReservation {
+                settings,
+                default_deadline: self.default_deadline,
+            }))
         }
     }
 
-    #[cfg(not(feature = "managed"))]
-    impl SplashBuilder {
-        async fn start_managed(self, _home: PathBuf) -> Result<Box<dyn Backend>, Error> {
-            Err(Error::Start {
-                message: "no server is running to attach to, and starting an engine needs the \
-                          managed feature of splash-core"
-                    .to_owned(),
-            })
+    #[cfg(feature = "managed")]
+    impl EngineReservation {
+        /// Launch the reserved engine and wait for it to be ready.
+        ///
+        /// # Errors
+        ///
+        /// Returns the managed startup errors of [`SplashBuilder::build`].
+        pub async fn build(self) -> Result<crate::Splash, Error> {
+            let deadline = self.default_deadline;
+            Ok(crate::Splash::new(self.start().await?, deadline))
+        }
+
+        async fn start(self) -> Result<Box<dyn Backend>, Error> {
+            let backend = crate::managed::ManagedBackend::start(self.settings).await?;
+            Ok(Box::new(backend))
         }
     }
 
@@ -273,3 +346,6 @@ mod start {
         Ok(names.join("/"))
     }
 }
+
+#[cfg(feature = "managed")]
+pub use start::EngineReservation;

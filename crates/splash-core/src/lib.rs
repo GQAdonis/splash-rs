@@ -7,9 +7,9 @@
 //!
 //! [`EngineMode::Managed`] (feature `managed`) runs the engine as a child of
 //! the host process and the chat layer inside it. No socket is opened. Before
-//! it starts an engine it reads the discovery record; when a RustySplash
-//! server is already running it attaches to that server instead, so that one
-//! Mac runs one engine. [`EngineMode::Attach`] (feature `attach`) only ever
+//! it starts an engine it claims the home directory's engine lock. It can
+//! attach instead when a running server owns the lock and publishes a
+//! loopback address. [`EngineMode::Attach`] (feature `attach`) only ever
 //! talks to a running server over loopback HTTP. [`Splash::mode`] reports the
 //! mode in use, which is `Attach` for a managed request that attached.
 //!
@@ -52,6 +52,8 @@ mod status;
 mod stream;
 mod types;
 
+#[cfg(feature = "managed")]
+pub use builder::EngineReservation;
 pub use builder::SplashBuilder;
 pub use error::Error;
 pub use splash::Splash;

@@ -19,9 +19,6 @@ use crate::logging::init_logging;
 
 /// How long requests in flight may take to finish after a stop is asked for.
 const GRACE: Duration = Duration::from_secs(5);
-/// How long a start that could not bind its port waits to learn whether
-/// another server holds the engine, which is the better thing to report.
-const RECORD_CHECK: Duration = Duration::from_secs(2);
 
 /// Why the server did not start, or stopped.
 #[derive(Debug, thiserror::Error)]
@@ -101,9 +98,9 @@ pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> 
 /// Serves the HTTP API on 127.0.0.1 until SIGTERM or SIGINT, or, for a
 /// sidecar, until stdin reaches its end.
 ///
-/// The listener is bound first, so `/health` answers 200 and `/ready` 503
-/// while the engine loads. Once the engine is ready the listening address is
-/// written to the discovery record and every route serves. On a stop the
+/// The server reserves the engine before binding. During model loading
+/// `/health` answers 200 and `/ready` 503. Once the engine is ready the server
+/// publishes its address in discovery and serves every route. On a stop the
 /// server takes no new connection, gives requests in flight 5 seconds, then
 /// stops the engine, which removes the discovery record.
 ///
@@ -123,14 +120,15 @@ pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> 
 /// variants for failures of the server itself.
 pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
     let port = config.port.unwrap_or(if sidecar { 0 } else { DEFAULT_PORT });
-    let build = splash_builder(config).build();
-    tokio::pin!(build);
+    let reservation = splash_builder(config)
+        .reserve_engine()
+        .await
+        .map_err(start_error)?;
     // 127.0.0.1 only: never an unspecified address, and ::1 is not opened.
     let loopback = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
-    let listener = match TcpListener::bind(loopback).await {
-        Ok(listener) => listener,
-        Err(source) => return Err(bind_failure(build, port, source).await),
-    };
+    let listener = TcpListener::bind(loopback)
+        .await
+        .map_err(|source| ServeError::Bind { port, source })?;
     let address = listener
         .local_addr()
         .map_err(|source| ServeError::Bind { port, source })?;
@@ -152,6 +150,8 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
             .await
     });
 
+    let build = reservation.build();
+    tokio::pin!(build);
     let mut progress = Progress::default();
     let outcome = serve_until_stopped(
         build,
@@ -201,27 +201,6 @@ fn splash_builder(config: Config) -> SplashBuilder {
         builder = builder.max_memory_bytes(bytes);
     }
     builder
-}
-
-/// Why the port could not be bound. A second server on the default port
-/// fails here before its engine start reads the discovery record, so that
-/// start is given a moment to say whether another server owns the engine.
-async fn bind_failure<F>(mut build: Pin<&mut F>, port: u16, source: io::Error) -> ServeError
-where
-    F: Future<Output = Result<Splash, Error>>,
-{
-    if source.kind() == io::ErrorKind::AddrInUse {
-        match tokio::time::timeout(RECORD_CHECK, build.as_mut()).await {
-            Ok(Err(Error::EngineAlreadyRunning { pid })) => {
-                return ServeError::EngineAlreadyRunning { pid };
-            }
-            Ok(Ok(splash)) => splash.shutdown().await,
-            // Another failure, or a start still under way that is dropped
-            // with the caller: the port is what to report.
-            Ok(Err(_)) | Err(_) => {}
-        }
-    }
-    ServeError::Bind { port, source }
 }
 
 /// Prints the one line a parent application reads from a sidecar's stdout.

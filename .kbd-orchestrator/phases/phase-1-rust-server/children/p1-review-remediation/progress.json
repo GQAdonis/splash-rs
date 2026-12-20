@@ -1,0 +1,164 @@
+{
+  "schemaVersion": "2",
+  "generatedBy": "kbd-runtime",
+  "projectionContractVersion": 2,
+  "sourceRevision": 345,
+  "derivedRevision": 345,
+  "frontier": {
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 345
+  },
+  "conflictCount": 0,
+  "phase": "p1-review-remediation",
+  "phaseId": "phase-1-rust-server::p1-review-remediation",
+  "parentPhase": "phase-1-rust-server",
+  "last_updated": "2026-12-20T11:47:42.993358Z",
+  "last_updated_by": "kbd-runtime",
+  "changes_total": 8,
+  "changes_completed": 1,
+  "implementation_total": 8,
+  "implementation_completed": 1,
+  "completion": {
+    "primaryCounter": "implementation",
+    "implementation": {
+      "completed": 1,
+      "total": 8,
+      "status": "IN_PROGRESS"
+    },
+    "evidence": {
+      "status": "NOT_TRACKED",
+      "summary": null,
+      "blockers": []
+    },
+    "certification": {
+      "status": "NOT_TRACKED",
+      "summary": null,
+      "blockers": []
+    },
+    "publication": {
+      "status": "NOT_TRACKED",
+      "summary": null,
+      "blockers": []
+    }
+  },
+  "completionScopes": {
+    "completion": "phase",
+    "runCompletion": "run"
+  },
+  "runCompletion": {
+    "scope": "run",
+    "runId": "phase-0-discovery-20261218T185557Z",
+    "primaryCounter": "implementation",
+    "implementation": {
+      "completed": 13,
+      "total": 23,
+      "status": "IN_PROGRESS"
+    },
+    "evidence": {
+      "status": "PENDING",
+      "summary": null,
+      "blockers": []
+    },
+    "certification": {
+      "status": "PENDING",
+      "summary": null,
+      "blockers": []
+    },
+    "publication": {
+      "status": "PENDING",
+      "summary": null,
+      "blockers": []
+    }
+  },
+  "changes": [
+    {
+      "id": "p1r-ownership",
+      "title": "Reserve engine ownership before binding or loading",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
+      "tasks_total": 1,
+      "tasks_done": 1,
+      "last_task_completed": "Reserve engine ownership before binding or loading",
+      "next_task_pending": null,
+      "blockers": []
+    },
+    {
+      "id": "p1r-serve",
+      "title": "Keep Axum serving inside splash-api",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 1,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Keep Axum serving inside splash-api",
+      "blockers": []
+    },
+    {
+      "id": "p1r-loopback",
+      "title": "Reject untrusted HTTP authorities and every Origin",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 1,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Reject untrusted HTTP authorities and every Origin",
+      "blockers": []
+    },
+    {
+      "id": "p1r-admission",
+      "title": "Bound outstanding engine work and return engine_busy",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 1,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Bound outstanding engine work and return engine_busy",
+      "blockers": []
+    },
+    {
+      "id": "p1r-stop",
+      "title": "Refuse work before engine termination",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 1,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Refuse work before engine termination",
+      "blockers": []
+    },
+    {
+      "id": "p1r-compatibility",
+      "title": "Confirm pinned call sites and enforce shared template safety",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 1,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Confirm pinned call sites and enforce shared template safety",
+      "blockers": []
+    },
+    {
+      "id": "p1r-lifecycle",
+      "title": "Preserve request errors, cancellation and resolved configuration",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 1,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Preserve request errors, cancellation and resolved configuration",
+      "blockers": []
+    },
+    {
+      "id": "p1r-diagnostics",
+      "title": "Align status, subscription and CLI diagnostics",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 1,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Align status, subscription and CLI diagnostics",
+      "blockers": []
+    }
+  ],
+  "children": {},
+  "migrationStatus": null
+}

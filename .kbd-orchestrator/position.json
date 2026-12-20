@@ -2,26 +2,26 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 310,
-  "derivedRevision": 310,
+  "sourceRevision": 346,
+  "derivedRevision": 346,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 310
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 346
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-19T23:47:28.768689Z",
+  "updatedAt": "2026-12-20T11:47:48.608439Z",
   "cursor": [
     "phase-1-rust-server",
-    "execute",
-    "p1-behaviour-scenarios",
-    "1.4"
+    "p1-review-remediation",
+    "p1r-serve",
+    "1.1"
   ],
   "root": {
     "type": "phase",
     "id": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
     "status": "ready",
     "progress": {
-      "done": 12,
-      "total": 15
+      "done": 13,
+      "total": 23
     },
     "children": [
       {
@@ -110,6 +110,91 @@
           "total": 8
         },
         "children": [
+          {
+            "type": "phase",
+            "id": "p1-review-remediation",
+            "canonicalId": "phase-1-rust-server::p1-review-remediation",
+            "status": "IN_PROGRESS",
+            "progress": {
+              "done": 1,
+              "total": 8
+            },
+            "children": [
+              {
+                "type": "change",
+                "id": "p1r-ownership",
+                "status": "COMPLETE",
+                "progress": {
+                  "done": 1,
+                  "total": 1
+                }
+              },
+              {
+                "type": "change",
+                "id": "p1r-serve",
+                "status": "PENDING",
+                "progress": {
+                  "done": 0,
+                  "total": 1
+                }
+              },
+              {
+                "type": "change",
+                "id": "p1r-loopback",
+                "status": "PENDING",
+                "progress": {
+                  "done": 0,
+                  "total": 1
+                }
+              },
+              {
+                "type": "change",
+                "id": "p1r-admission",
+                "status": "PENDING",
+                "progress": {
+                  "done": 0,
+                  "total": 1
+                }
+              },
+              {
+                "type": "change",
+                "id": "p1r-stop",
+                "status": "PENDING",
+                "progress": {
+                  "done": 0,
+                  "total": 1
+                }
+              },
+              {
+                "type": "change",
+                "id": "p1r-compatibility",
+                "status": "PENDING",
+                "progress": {
+                  "done": 0,
+                  "total": 1
+                }
+              },
+              {
+                "type": "change",
+                "id": "p1r-lifecycle",
+                "status": "PENDING",
+                "progress": {
+                  "done": 0,
+                  "total": 1
+                }
+              },
+              {
+                "type": "change",
+                "id": "p1r-diagnostics",
+                "status": "PENDING",
+                "progress": {
+                  "done": 0,
+                  "total": 1
+                }
+              }
+            ],
+            "annotations": []
+          },
           {
             "type": "change",
             "id": "p1-workspace-scaffold",

@@ -1,13 +1,10 @@
 //! The discovery record: which process runs an engine on this Mac, and where
 //! its server listens.
 
-use std::fs;
-use std::io;
+use std::fs::{File, TryLockError};
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 
-use nix::errno::Errno;
-use nix::sys::signal::{Signal, kill};
-use nix::unistd::Pid;
 use serde::{Deserialize, Serialize};
 
 use crate::error::Error;
@@ -36,41 +33,28 @@ pub(crate) fn path(home: &Path) -> PathBuf {
     home.join(RECORD_FILE)
 }
 
-/// The record of `home`, if there is one and its process is alive. A record
-/// that cannot be parsed, or whose process is gone, is stale and reads as
-/// `None`; the next managed start replaces it.
+/// Read the exact inode the owner published. Checking only engine.lock here
+/// could mistake a stale address for the next owner's during acquisition.
 pub(crate) fn read_live(home: &Path) -> Result<Option<Record>, Error> {
     let path = path(home);
-    let bytes = match fs::read(&path) {
-        Ok(bytes) => bytes,
+    let mut file = match File::open(&path) {
+        Ok(file) => file,
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(None),
         Err(error) => return Err(io_error("read", &path, &error)),
     };
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes)
+        .map_err(|error| io_error("read", &path, &error))?;
+    match file.try_lock_shared() {
+        Ok(()) => return Ok(None),
+        Err(TryLockError::WouldBlock) => {}
+        Err(TryLockError::Error(error)) => return Err(io_error("lock", &path, &error)),
+    }
     let Ok(record) = serde_json::from_slice::<Record>(&bytes) else {
         tracing::warn!(bytes = bytes.len(), "the discovery record is not valid and is ignored");
         return Ok(None);
     };
-    if is_alive(record.pid) {
-        Ok(Some(record))
-    } else {
-        tracing::info!(pid = record.pid, "the discovery record is stale");
-        Ok(None)
-    }
-}
-
-/// Whether a process with this id exists. A process of another user counts
-/// as alive: the signal is refused, not unanswered.
-fn is_alive(pid: u32) -> bool {
-    let Ok(raw) = i32::try_from(pid) else {
-        return false;
-    };
-    if raw <= 0 {
-        return false;
-    }
-    match kill(Pid::from_raw(raw), None::<Signal>) {
-        Ok(()) | Err(Errno::EPERM) => true,
-        Err(_) => false,
-    }
+    Ok(Some(record))
 }
 
 #[cfg(feature = "attach")]
@@ -82,17 +66,39 @@ impl Record {
 }
 
 #[cfg(feature = "managed")]
-pub(crate) use owner::{remove_if_owned, write};
+pub(crate) use owner::{Owner, try_claim};
 
 #[cfg(feature = "managed")]
 mod owner {
-    use std::fs;
-    use std::path::Path;
+    use std::fs::{self, File, OpenOptions, TryLockError};
+    use std::os::unix::fs::OpenOptionsExt;
+    use std::path::{Path, PathBuf};
+    use std::sync::Arc;
     use std::time::{SystemTime, UNIX_EPOCH};
 
     use super::{Record, path};
     use crate::error::Error;
-    use crate::home::{create_dir, io_error, replace_file};
+    use crate::home::{create_dir, io_error, replace_locked};
+
+    /// This file is never renamed or removed. Only its exclusive owner may
+    /// publish a record or launch a process. Contention is not an I/O error.
+    pub(crate) fn try_claim(home: &Path) -> Result<Option<File>, Error> {
+        create_dir(home).map_err(|error| io_error("create", home, &error))?;
+        let lock = home.join("engine.lock");
+        let file = OpenOptions::new()
+            .read(true)
+            .write(true)
+            .create(true)
+            .truncate(false)
+            .mode(0o600)
+            .open(&lock)
+            .map_err(|error| io_error("open", &lock, &error))?;
+        match file.try_lock() {
+            Ok(()) => Ok(Some(file)),
+            Err(TryLockError::WouldBlock) => Ok(None),
+            Err(TryLockError::Error(error)) => Err(io_error("lock", &lock, &error)),
+        }
+    }
 
     impl Record {
         /// A record for this process, serving `model_id`, with no listener.
@@ -109,31 +115,45 @@ mod owner {
         }
     }
 
-    /// Writes `record` as the record of `home`, replacing any other.
-    pub(crate) fn write(home: &Path, record: &Record) -> Result<(), Error> {
-        create_dir(home).map_err(|error| io_error("create", home, &error))?;
+    fn write(home: &Path, record: &Record) -> Result<File, Error> {
         let path = path(home);
         let bytes = serde_json::to_vec(record).map_err(|_| Error::Internal {
             message: "the discovery record could not be encoded".to_owned(),
         })?;
-        replace_file(&path, &bytes).map_err(|error| io_error("write", &path, &error))
+        replace_locked(&path, &bytes).map_err(|error| io_error("write", &path, &error))
     }
 
-    /// Removes the record of `home` if it is still the one this process
-    /// wrote. Best effort: a failure is logged and nothing else.
-    pub(crate) fn remove_if_owned(home: &Path, written: &Record) {
-        let path = path(home);
-        let Ok(bytes) = fs::read(&path) else {
-            return;
-        };
-        let Ok(current) = serde_json::from_slice::<Record>(&bytes) else {
-            return;
-        };
-        if current.pid != written.pid || current.started_at != written.started_at {
-            return;
+    /// Field order makes the record stale before a successor can acquire
+    /// engine.lock. The supervisor also holds the latter until teardown.
+    pub(crate) struct Owner {
+        pub(crate) home: PathBuf,
+        record: Record,
+        _publication: File,
+        pub(crate) lock: Arc<File>,
+    }
+
+    impl Owner {
+        pub(crate) fn new(home: PathBuf, lock: File, model_id: &str) -> Result<Self, Error> {
+            let record = Record::for_this_process(model_id);
+            let publication = write(&home, &record)?;
+            Ok(Self {
+                home,
+                record,
+                _publication: publication,
+                lock: Arc::new(lock),
+            })
         }
-        if let Err(error) = fs::remove_file(&path) {
-            tracing::warn!(error = %error.kind(), "the discovery record was not removed");
+
+        pub(crate) fn publish(&mut self, address: String) -> Result<(), Error> {
+            self.record.address = Some(address);
+            self._publication = write(&self.home, &self.record)?;
+            Ok(())
+        }
+
+        pub(crate) fn remove(self) {
+            if let Err(error) = fs::remove_file(path(&self.home)) {
+                tracing::warn!(error = %error.kind(), "the discovery record was not removed");
+            }
         }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "stage": "assess",
+  "completedAt": "2026-12-20T11:41:45Z",
+  "outputs": [
+    "assessment.md"
+  ],
+  "nextStage": "analyze",
+  "summaryForNext": "One engine per home, controlled loopback access and bounded service. Use A through H in order. Source review only after implementation. S1–S3 need owner signature.",
+  "skipped": false,
+  "skipReason": null
+}

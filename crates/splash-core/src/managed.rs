@@ -3,7 +3,7 @@
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
 use futures::future::BoxFuture;
@@ -14,7 +14,7 @@ use splash_engine::{
 };
 use tokio::sync::watch;
 
-use crate::discovery::{self, Record};
+use crate::discovery::Owner;
 use crate::error::Error;
 use crate::generate::{
     chat_request_error, chat_start_error, engine_error, engine_start_error, pump,
@@ -42,8 +42,8 @@ pub(crate) struct ManagedSettings {
     pub(crate) max_memory_bytes: Option<u64>,
     /// Further engine arguments.
     pub(crate) extra_engine_args: Vec<String>,
-    /// The RustySplash home directory.
-    pub(crate) home: PathBuf,
+    /// The engine slot reserved before loading the model.
+    pub(crate) owner: Owner,
 }
 
 /// The engine this process owns.
@@ -53,9 +53,9 @@ pub(crate) struct ManagedBackend {
     model: Arc<ModelFiles>,
     model_id: String,
     salt: u128,
-    home: PathBuf,
-    /// The discovery record this process wrote; `None` once it is removed.
-    record: Mutex<Option<Record>>,
+    /// Publish and remove on the blocking pool under the same mutex. A
+    /// cancelled caller cannot release ownership mid-write.
+    owner: Arc<Mutex<Option<Owner>>>,
 }
 
 /// What is found and loaded before the engine is spawned.
@@ -82,19 +82,22 @@ fn prepare(
 
 impl ManagedBackend {
     /// Finds the engine, loads the model's chat files, starts the engine,
-    /// checks the tokenizer against it and writes the discovery record.
+    /// and checks the tokenizer against it.
     pub(crate) async fn start(settings: ManagedSettings) -> Result<Self, Error> {
-        let prepared = {
-            let home = settings.home.clone();
-            let model_dir = settings.model_dir.clone();
-            let engine_binary = settings.engine_binary.clone();
-            blocking(move || prepare(&home, &model_dir, engine_binary.as_deref())).await??
-        };
+        let (settings, prepared) = blocking(move || {
+            let prepared = prepare(
+                &settings.owner.home,
+                &settings.model_dir,
+                settings.engine_binary.as_deref(),
+            )?;
+            Ok::<_, Error>((settings, prepared))
+        })
+        .await??;
         let mut config = EngineConfig::new(prepared.binary, settings.model_dir);
         config.max_context = settings.max_context;
         config.max_memory_bytes = settings.max_memory_bytes;
         config.extra_args = settings.extra_engine_args;
-        let engine = ProcessEngine::start(config)
+        let engine = ProcessEngine::start_with_guard(config, Arc::clone(&settings.owner.lock))
             .await
             .map_err(|error| engine_start_error(&error))?;
         let info = match checked_ready(&engine, &prepared.model) {
@@ -104,11 +107,6 @@ impl ManagedBackend {
                 return Err(error);
             }
         };
-        let record = Record::for_this_process(&settings.model_id);
-        if let Err(error) = write_record(settings.home.clone(), record.clone()).await {
-            engine.shutdown().await;
-            return Err(error);
-        }
         tracing::info!(
             engine_pid = info.pid,
             lanes = info.lanes,
@@ -121,14 +119,8 @@ impl ManagedBackend {
             model: Arc::new(prepared.model),
             model_id: settings.model_id,
             salt: prepared.salt,
-            home: settings.home,
-            record: Mutex::new(Some(record)),
+            owner: Arc::new(Mutex::new(Some(settings.owner))),
         })
-    }
-
-    fn record(&self) -> MutexGuard<'_, Option<Record>> {
-        // The slot holds plain data; a poisoned lock is taken as it is.
-        self.record.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// The context the engine serves now, or why it takes no request.
@@ -169,11 +161,6 @@ impl ManagedBackend {
             engine: None,
         }
     }
-}
-
-/// Writes `record` as the discovery record of `home`, on the blocking pool.
-async fn write_record(home: PathBuf, record: Record) -> Result<(), Error> {
-    blocking(move || discovery::write(&home, &record)).await?
 }
 
 /// The engine's Ready values, once the tokenizer is known to fit them.
@@ -316,15 +303,14 @@ impl Backend for ManagedBackend {
     fn publish_address(&self, address: SocketAddr) -> BoxFuture<'_, Result<(), Error>> {
         Box::pin(async move {
             let advertised = loopback_form(address)?;
-            let updated = {
-                let mut slot = self.record();
-                let Some(record) = slot.as_mut() else {
-                    return Err(Error::Stopped);
-                };
-                record.address = Some(advertised.to_string());
-                record.clone()
-            };
-            write_record(self.home.clone(), updated).await?;
+            let owner = Arc::clone(&self.owner);
+            blocking(move || {
+                let mut slot = owner.lock().unwrap_or_else(PoisonError::into_inner);
+                slot.as_mut()
+                    .ok_or(Error::Stopped)?
+                    .publish(advertised.to_string())
+            })
+            .await??;
             tracing::info!(port = advertised.port(), "listening address published");
             Ok(())
         })
@@ -333,28 +319,15 @@ impl Backend for ManagedBackend {
     fn shutdown(&self) -> BoxFuture<'_, ()> {
         Box::pin(async move {
             self.engine.shutdown().await;
-            let written = self.record().take();
-            if let Some(record) = written {
-                let home = self.home.clone();
-                // A failure leaves a record whose process ends soon and is then stale.
-                let _ = blocking(move || discovery::remove_if_owned(&home, &record)).await;
-            }
+            let owner = Arc::clone(&self.owner);
+            let _ = blocking(move || {
+                let mut slot = owner.lock().unwrap_or_else(PoisonError::into_inner);
+                if let Some(owner) = slot.take() {
+                    owner.remove();
+                }
+            })
+            .await;
             tracing::info!("managed engine stopped");
         })
-    }
-}
-
-impl Drop for ManagedBackend {
-    /// Removes the discovery record where shutdown did not. The engine field
-    /// drops after this and stops the engine.
-    fn drop(&mut self) {
-        let written = self
-            .record
-            .get_mut()
-            .unwrap_or_else(PoisonError::into_inner)
-            .take();
-        if let Some(record) = written {
-            discovery::remove_if_owned(&self.home, &record);
-        }
     }
 }

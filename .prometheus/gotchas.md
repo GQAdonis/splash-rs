@@ -15,3 +15,7 @@ Append-only. Dated entries. Mark superseded entries; do not delete them.
 ## 2026-12-20 — Recovery
 
 The historical handoff predates the branch commit and skill links. Its assessment command survived in operator intent after Execute began. Use canonical activePath and phase disposition. The method index at revision 181 still named the old contract until regenerated at revision 310.
+
+## 2026-12-20 — Ownership and evidence
+
+A discovery record is published after engine startup. Checking the PID before spawn cannot exclude concurrent loaders. A free ownership lock also handles stale PID reuse. An exit of 101 alone does not identify the intended rejection. Cancellation needs the engine counter because natural completion also drains the queue.

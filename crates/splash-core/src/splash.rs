@@ -54,8 +54,9 @@ struct Inner {
 /// attached to.
 ///
 /// The handle is a cheap clone of one shared state; clones may be used from
-/// any task. A managed engine is stopped, and its discovery record removed,
-/// by [`Splash::shutdown`] or when the last clone is dropped.
+/// any task. [`Splash::shutdown`] stops a managed engine and removes its
+/// discovery record. Dropping the last clone stops the engine and leaves
+/// any remaining record stale.
 #[derive(Clone)]
 pub struct Splash {
     inner: Arc<Inner>,

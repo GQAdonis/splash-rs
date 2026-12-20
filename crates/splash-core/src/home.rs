@@ -50,7 +50,7 @@ pub(crate) fn io_error(action: &str, path: &Path, error: &io::Error) -> Error {
 }
 
 #[cfg(feature = "managed")]
-pub(crate) use private::{create_dir, replace_file, write_temp};
+pub(crate) use private::{create_dir, replace_locked, write_temp};
 
 #[cfg(feature = "managed")]
 mod private {
@@ -94,11 +94,16 @@ mod private {
         Ok(temp)
     }
 
-    /// Replaces `target` with a file holding `bytes`, mode 0600, in one step:
-    /// a reader sees the old file or the new one, never part of either.
-    pub(crate) fn replace_file(target: &Path, bytes: &[u8]) -> io::Result<()> {
+    /// Publish a complete record with its liveness lock already held.
+    pub(crate) fn replace_locked(target: &Path, bytes: &[u8]) -> io::Result<fs::File> {
         let temp = write_temp(target, bytes)?;
-        fs::rename(&temp, target).inspect_err(|_| {
+        let publish = || -> io::Result<fs::File> {
+            let file = OpenOptions::new().read(true).write(true).open(&temp)?;
+            file.try_lock()?;
+            fs::rename(&temp, target)?;
+            Ok(file)
+        };
+        publish().inspect_err(|_| {
             let _ = fs::remove_file(&temp);
         })
     }
