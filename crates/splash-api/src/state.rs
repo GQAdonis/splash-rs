@@ -6,9 +6,8 @@ use tokio::sync::watch;
 use crate::AllowedHosts;
 use crate::error::ApiError;
 
-/// The largest request body taken unless [`ApiConfig`] says otherwise:
-/// 128 MiB, the default upstream Splash documents.
-pub const DEFAULT_BODY_LIMIT_BYTES: usize = 128 * 1024 * 1024;
+/// The Phase 1 text request limit unless [`ApiConfig`] says otherwise.
+pub const DEFAULT_BODY_LIMIT_BYTES: usize = 32 * 1024 * 1024;
 
 /// How the API is served.
 #[derive(Debug, Clone, PartialEq, Eq)]

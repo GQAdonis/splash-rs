@@ -101,14 +101,14 @@ impl P1World {
     }
 
     /// Stops every process the scenario started or saw and removes its
-    /// scratch home. Returns how many processes or directories are left.
+    /// scratch home. Counts failed shutdowns even when cleanup succeeds.
     pub async fn clean_up(&mut self) -> usize {
-        let mut leftovers = 0;
+        let mut failures = 0;
         if let Some(host) = self.host.take() {
-            leftovers += host.stop().await;
+            failures += host.stop().await;
         }
         if let Some(server) = self.server.take() {
-            leftovers += server.stop().await;
+            failures += server.stop().await;
         }
         for pid in std::mem::take(&mut self.recorded_pids) {
             if !procs::is_alive(pid) {
@@ -117,15 +117,15 @@ impl P1World {
             let gone = procs::kill_process(pid).is_ok()
                 && procs::wait_until_gone(pid, std::time::Duration::from_secs(10)).await;
             if !gone {
-                leftovers += 1;
+                failures += 1;
             }
         }
         if let Some(home) = self.home.take()
             && let Err(error) = home.remove()
         {
             eprintln!("p1: {error}");
-            leftovers += 1;
+            failures += 1;
         }
-        leftovers
+        failures
     }
 }

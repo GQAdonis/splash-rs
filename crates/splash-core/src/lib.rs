@@ -20,8 +20,8 @@
 //!
 //! # Content
 //!
-//! Nothing here logs message text, generated text or token ids, and no
-//! [`Error`] holds any. Log lines carry ids, counts, timings and state names.
+//! Nothing here logs message text, generated text or token ids. Engine error
+//! messages are private to the caller and excluded from diagnostic formatting.
 //!
 //! # Runtime
 //!
@@ -53,7 +53,7 @@ mod stream;
 mod types;
 
 #[cfg(feature = "managed")]
-pub use builder::{DEFAULT_PENDING_LIMIT, EngineReservation};
+pub use builder::{DEFAULT_PENDING_LIMIT, EngineReservation, ShutdownHandle};
 pub use builder::SplashBuilder;
 pub use error::Error;
 pub use splash::Splash;

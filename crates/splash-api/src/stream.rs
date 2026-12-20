@@ -15,6 +15,7 @@ use axum::response::{IntoResponse, Response};
 use futures::StreamExt;
 use serde_json::{Value, json};
 use splash_core::{ChatStream, Completion, Error, Event, FinishReason, Usage};
+use tracing::Instrument;
 
 use crate::error::ApiError;
 
@@ -105,13 +106,12 @@ impl Reply {
     }
 
     fn fail(&mut self, error: Error) {
-        let error = ApiError::from(error);
         tracing::warn!(
             completion_id = %self.identity.id,
             code = error.code(),
             "chat completion stream ended with an error"
         );
-        self.queue.push_back(error.payload().to_string());
+        self.queue.push_back(ApiError::from(error).payload().to_string());
     }
 }
 
@@ -159,5 +159,10 @@ pub(crate) fn respond(
         identity,
         include_usage,
     };
-    Sse::new(futures::stream::unfold(reply, next_event)).into_response()
+    // Axum polls the body after the handler has returned.
+    let span = tracing::Span::current();
+    Sse::new(futures::stream::unfold(reply, move |reply| {
+        next_event(reply).instrument(span.clone())
+    }))
+    .into_response()
 }

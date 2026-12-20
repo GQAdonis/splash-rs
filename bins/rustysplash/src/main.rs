@@ -109,6 +109,7 @@ fn mode_name(mode: EngineMode) -> &'static str {
     match mode {
         EngineMode::Managed => "managed",
         EngineMode::Attach => "attach",
+        _ => "unknown",
     }
 }
 

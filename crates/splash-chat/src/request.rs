@@ -3,8 +3,6 @@
 
 use std::fmt;
 
-use crate::error::UnsupportedField;
-
 /// Who wrote a message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Role {
@@ -94,7 +92,4 @@ pub struct ChatRequest {
     pub max_tokens: Option<i64>,
     /// The request's sampling options.
     pub sampling: SamplingOptions,
-    /// Every field the request carried that Phase 1 does not serve, in the
-    /// order the caller found them. A non-empty list refuses the request.
-    pub unsupported: Vec<UnsupportedField>,
 }

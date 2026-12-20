@@ -4,9 +4,9 @@ use splash_protocol::StartFailureKind;
 
 /// Why an engine operation failed.
 ///
-/// No variant carries token ids or text. Engine codes and messages describe
-/// the engine's state, not a request's content.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+/// Request messages belong only to the requesting client. Both diagnostic
+/// formats omit them because the engine may quote input in its explanation.
+#[derive(Clone, PartialEq, Eq, thiserror::Error)]
 pub enum EngineError {
     /// The engine process could not be started.
     #[error("the engine process could not be started: {message}")]
@@ -15,12 +15,10 @@ pub enum EngineError {
         message: String,
     },
     /// The engine answered its start with StartFailed.
-    #[error("the engine refused to start ({kind:?}): {message}")]
+    #[error("the engine refused to start ({kind:?})")]
     StartFailed {
         /// Why the start failed.
         kind: StartFailureKind,
-        /// The engine's description.
-        message: String,
         /// Whether every relaunch would meet the same failure.
         permanent: bool,
     },
@@ -47,7 +45,7 @@ pub enum EngineError {
         reason: String,
     },
     /// This one request failed; the engine keeps serving.
-    #[error("the request failed with {code}: {message}")]
+    #[error("the request failed with {code}")]
     Request {
         /// The engine's error code, such as `deadline_exceeded`, or the
         /// protocol issue code of a request this side refused to encode.
@@ -76,6 +74,12 @@ pub enum EngineError {
         /// What failed.
         message: String,
     },
+}
+
+impl std::fmt::Debug for EngineError {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        std::fmt::Display::fmt(self, formatter)
+    }
 }
 
 impl EngineError {

@@ -1,0 +1,109 @@
+//! One stop signal and one join handle for the lifetime of a supervised engine.
+
+use std::sync::Arc;
+
+use tokio::sync::{Mutex, watch};
+use tokio::task::JoinHandle;
+
+use crate::error::EngineError;
+
+/// A host's way to stop one managed engine, including during its first launch.
+/// Create a fresh handle per engine. A stop requested before launch is sticky.
+#[derive(Clone, Debug, Default)]
+pub struct Shutdown {
+    signal: Stop,
+    task: Arc<Mutex<Option<JoinHandle<()>>>>,
+}
+
+impl Shutdown {
+    /// Stop accepting calls and let the child exit on stdin EOF.
+    pub fn request(&self) {
+        self.signal.advance(Mode::Requested);
+    }
+
+    /// Escalate immediately. Only the supervisor signals its still-owned child.
+    /// Follow with [`Self::wait`] for the acknowledgement.
+    pub fn force(&self) {
+        self.signal.advance(Mode::Forced);
+    }
+
+    /// Wait for teardown. Cancelling this wait leaves the join handle intact.
+    /// If the OS cannot reap after SIGKILL within the stop budget, the task
+    /// keeps ownership and waits in the background. Before startup this returns
+    /// immediately.
+    pub async fn wait(&self) {
+        let mut slot = self.task.lock().await;
+        if let Some(task) = slot.as_mut() {
+            // Both a borrowed JoinHandle and watch::wait_for are cancel-safe.
+            tokio::select! {
+                result = task => {
+                    if result.is_err() {
+                        tracing::error!("engine supervisor task ended unexpectedly");
+                    }
+                    self.request();
+                    *slot = None;
+                }
+                () = self.signal.wait_for(Mode::Reaping) => {}
+            }
+        }
+    }
+
+    pub(crate) async fn stopping(&self) {
+        self.signal.stopping().await;
+    }
+
+    pub(crate) fn start<F, T>(&self, launch: F) -> Result<(), EngineError>
+    where
+        F: FnOnce(Stop) -> T,
+        T: Future<Output = ()> + Send + 'static,
+    {
+        let mut slot = self.task.try_lock().map_err(|_| EngineError::Stopped)?;
+        if slot.is_some() || self.signal.requested() {
+            return Err(EngineError::Stopped);
+        }
+        *slot = Some(tokio::spawn(launch(self.signal.clone())));
+        Ok(())
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+enum Mode {
+    #[default]
+    Running,
+    Requested,
+    Forced,
+    Reaping,
+}
+
+/// Does not retain the task handle. All launch and recovery paths share it.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Stop(watch::Sender<Mode>);
+
+impl Stop {
+    fn advance(&self, next: Mode) {
+        self.0.send_modify(|mode| *mode = (*mode).max(next));
+    }
+
+    pub(crate) fn requested(&self) -> bool {
+        *self.0.borrow() >= Mode::Requested
+    }
+
+    async fn wait_for(&self, target: Mode) {
+        let mut receiver = self.0.subscribe();
+        drop(receiver.wait_for(|mode| *mode >= target).await);
+    }
+
+    pub(crate) async fn stopping(&self) {
+        self.wait_for(Mode::Requested).await;
+    }
+
+    pub(crate) async fn forced(&self) {
+        self.wait_for(Mode::Forced).await;
+    }
+
+    pub(crate) fn overdue(&self) {
+        if self.requested() {
+            self.advance(Mode::Reaping);
+        }
+    }
+}

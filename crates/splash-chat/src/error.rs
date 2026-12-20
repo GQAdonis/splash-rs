@@ -3,74 +3,7 @@
 //! No variant carries message text, completion text or token ids: only field
 //! names, file paths, sizes, counts and the template engine's own error class.
 
-use std::fmt;
 use std::path::PathBuf;
-
-/// A request field Phase 1 does not serve. A request that uses one is refused,
-/// never served as though the field were absent.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum UnsupportedField {
-    /// The top-level `tools` array.
-    Tools,
-    /// The top-level `tool_choice`.
-    ToolChoice,
-    /// An assistant message's `tool_calls`.
-    ToolCalls,
-    /// A message whose role is `tool`.
-    ToolRole,
-    /// Message content that is not text: an image, a file or another part type.
-    NonTextContent,
-    /// The top-level `response_format`.
-    ResponseFormat,
-    /// The top-level `reasoning_effort`.
-    ReasoningEffort,
-    /// `enable_thinking`, top-level or inside `chat_template_kwargs`.
-    EnableThinking,
-    /// The top-level `thinking_token_budget`.
-    ThinkingTokenBudget,
-    /// The top-level `preserve_thinking`.
-    PreserveThinking,
-    /// An assistant message's `reasoning_content` or `reasoning`.
-    ReasoningContent,
-    /// The top-level `chat_template_kwargs`.
-    ChatTemplateKwargs,
-    /// The top-level `stop` sequences.
-    Stop,
-    /// A non-empty top-level `logit_bias`.
-    LogitBias,
-    /// The top-level `ignore_eos`.
-    IgnoreEos,
-}
-
-impl UnsupportedField {
-    /// The field's name as an API client wrote it.
-    #[must_use]
-    pub const fn name(self) -> &'static str {
-        match self {
-            Self::Tools => "tools",
-            Self::ToolChoice => "tool_choice",
-            Self::ToolCalls => "tool_calls",
-            Self::ToolRole => "role: tool",
-            Self::NonTextContent => "content",
-            Self::ResponseFormat => "response_format",
-            Self::ReasoningEffort => "reasoning_effort",
-            Self::EnableThinking => "enable_thinking",
-            Self::ThinkingTokenBudget => "thinking_token_budget",
-            Self::PreserveThinking => "preserve_thinking",
-            Self::ReasoningContent => "reasoning_content",
-            Self::ChatTemplateKwargs => "chat_template_kwargs",
-            Self::Stop => "stop",
-            Self::LogitBias => "logit_bias",
-            Self::IgnoreEos => "ignore_eos",
-        }
-    }
-}
-
-impl fmt::Display for UnsupportedField {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(self.name())
-    }
-}
 
 /// Why the chat layer could not load a model's files, prepare a request or
 /// decode output.
@@ -126,12 +59,6 @@ pub enum ChatError {
     TemplateContract {
         /// The rule the template breaks.
         reason: &'static str,
-    },
-    /// The request uses a field Phase 1 does not serve.
-    #[error("{field} is not supported")]
-    Unsupported {
-        /// The refused field.
-        field: UnsupportedField,
     },
     /// The request's messages cannot form a conversation.
     #[error("{reason}")]

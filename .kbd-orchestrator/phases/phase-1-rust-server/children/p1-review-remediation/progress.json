@@ -2,25 +2,25 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 379,
-  "derivedRevision": 379,
+  "sourceRevision": 385,
+  "derivedRevision": 385,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 379
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 385
   },
   "conflictCount": 0,
   "phase": "p1-review-remediation",
   "phaseId": "phase-1-rust-server::p1-review-remediation",
   "parentPhase": "phase-1-rust-server",
-  "last_updated": "2026-12-20T11:57:10.774681Z",
+  "last_updated": "2026-12-20T12:05:41.500620Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 8,
-  "changes_completed": 6,
+  "changes_completed": 7,
   "implementation_total": 8,
-  "implementation_completed": 6,
+  "implementation_completed": 7,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 6,
+      "completed": 7,
       "total": 8,
       "status": "IN_PROGRESS"
     },
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 18,
+      "completed": 19,
       "total": 23,
       "status": "IN_PROGRESS"
     },
@@ -139,12 +139,12 @@
     {
       "id": "p1r-lifecycle",
       "title": "Preserve request errors, cancellation and resolved configuration",
-      "status": "PENDING",
-      "implementation_status": "PENDING",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
       "tasks_total": 1,
-      "tasks_done": 0,
-      "last_task_completed": null,
-      "next_task_pending": "Preserve request errors, cancellation and resolved configuration",
+      "tasks_done": 1,
+      "last_task_completed": "Preserve request errors, cancellation and resolved configuration",
+      "next_task_pending": null,
       "blockers": []
     },
     {

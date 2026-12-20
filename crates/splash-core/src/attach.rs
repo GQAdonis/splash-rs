@@ -269,11 +269,7 @@ impl Backend for AttachBackend {
             if !response.status().is_success() {
                 return Err(remote_error(response).await);
             }
-            let (sender, events) = ChatStream::channel();
-            // The stream owns the task through the channel: it ends at the
-            // reply's last item, at the deadline or when the stream is dropped.
-            tokio::spawn(pump(response, sender, deadline));
-            Ok(events)
+            Ok(ChatStream::spawn(|sender| pump(response, sender, deadline)))
         })
     }
 

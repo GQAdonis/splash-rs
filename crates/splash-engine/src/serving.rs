@@ -295,10 +295,7 @@ impl Serving {
 
     fn on_error(&mut self, error: ErrorEvent) -> Result<(), Fatal> {
         if error.failure_class != FailureClass::RequestError {
-            return Err(format!(
-                "the engine reported {}: {}",
-                error.code, error.message
-            ));
+            return Err(format!("the engine reported {}", error.code));
         }
         let route = self
             .routes
@@ -307,6 +304,7 @@ impl Serving {
         tracing::info!(
             request_id = error.request_id,
             code = %error.code,
+            message_bytes = error.message.len(),
             retryable = error.retryable,
             streamed_tokens = route.streamed(),
             "request failed"

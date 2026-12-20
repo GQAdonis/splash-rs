@@ -1,8 +1,8 @@
 # rustysplashd configuration (YAML).
 #
-# Pass this file with --config FILE or RUSTYSPLASH_CONFIG=FILE. Neither of
-# those two, nor --home / RUSTYSPLASH_HOME (the directory of the discovery
-# record and the install salt), has a key in this file.
+# Pass this file with --config FILE or RUSTYSPLASH_CONFIG=FILE.
+# Use --print-config to inspect the resolved settings without launching.
+# Custom log filters and extra engine arguments are redacted.
 #
 # Order, lowest to highest: built-in defaults, this file, RUSTYSPLASH_*
 # environment variables, command-line flags. An environment variable that is
@@ -11,6 +11,14 @@
 # Every key is commented out here; uncomment the ones you set. Each key is
 # followed by its environment variable and its flag (the flag in parentheses
 # is a shorter alias).
+
+# Directory for discovery and the install salt.
+#   RUSTYSPLASH_HOME    --home
+# home: /opt/rustysplash
+
+# Log level or filter.
+#   RUSTYSPLASH_LOG    --log
+# log: info
 
 server:
   # The interface to listen on. Only "loopback" (127.0.0.1) is served in this
@@ -22,6 +30,22 @@ server:
   # --sidecar.
   #   RUSTYSPLASH_SERVER_PORT    --server-port (--port)
   # port: 8080
+
+  # Approved HTTP names. The variable and flag use a comma-separated list.
+  #   RUSTYSPLASH_SERVER_ALLOWED_HOSTS    --server-allowed-hosts
+  # allowed_hosts: ["127.0.0.1", "localhost", "[::1]"]
+
+  # Maximum request body size in bytes. Must be positive.
+  #   RUSTYSPLASH_SERVER_BODY_LIMIT_BYTES    --server-body-limit-bytes
+  # body_limit_bytes: 33554432
+
+  # Seconds to drain HTTP requests within the total shutdown budget.
+  #   RUSTYSPLASH_SERVER_GRACE_SECONDS    --server-grace-seconds
+  # grace_seconds: 5
+
+  # Total shutdown time, including forced cleanup. Must be positive.
+  #   RUSTYSPLASH_SERVER_SHUTDOWN_TIMEOUT_SECONDS    --server-shutdown-timeout-seconds
+  # shutdown_timeout_seconds: 15
 
 engine:
   # The engine binary; splash.metallib must be beside it. Without it the
@@ -38,6 +62,10 @@ engine:
   # The context to serve, in tokens. Without it the engine plans the context.
   #   RUSTYSPLASH_ENGINE_MAX_CONTEXT    --engine-max-context (--max-context)
   # max_context: 32768
+
+  # Maximum outstanding requests. Must be positive.
+  #   RUSTYSPLASH_ENGINE_PENDING_LIMIT    --engine-pending-limit
+  # pending_limit: 64
 
   # The memory the engine may use: a number of bytes, or a number followed by
   # K, M, G or T (powers of 1024). Without it the engine plans its memory.

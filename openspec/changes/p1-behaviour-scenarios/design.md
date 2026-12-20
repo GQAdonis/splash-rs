@@ -14,6 +14,7 @@ Plan Section 9.3, P1 set, changed by owner decision `KBD-SCOPE-phase-1-rust-serv
 - Everything is real: the built `rustysplashd`, the built engine at `/Volumes/T7/Projects/references/splash/build/splash`, the installed 4-bit Qwen4 model, real sockets and real processes. Nothing is mocked.
 - Fixture locations come from environment variables (`SPLASH_P1_ENGINE`, `SPLASH_P1_MODEL_DIR`) with the paths above as defaults. Each scenario starts its own server on an ephemeral port with a scratch application-support directory (`RUSTYSPLASH_HOME`), so runs do not touch the user's real record or salt.
 - Scenarios run one at a time; the model takes about 40 seconds to load and only one engine fits in memory.
+- Cleanup gives a live process 17 seconds after SIGTERM, allowing two seconds beyond the default daemon deadline. An unsuccessful exit, wait error, timeout or forced descendant cleanup counts as a shutdown failure even if no process survives. A process that already exited, including the deliberately killed LIB-3 host, needs no additional shutdown.
 - No assertion on generated text. Assertions are on structure: event order, token counts, status codes, process and socket state.
 - "No Python process" is checked on the server's process tree. "No TCP port listening" is checked with `lsof` on the host and engine process ids.
 - The negative control of each scenario is the same scenario run with one named condition broken (for example a model directory that does not exist), which must make the run fail. It shows the scenario can fail.

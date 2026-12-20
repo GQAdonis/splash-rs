@@ -15,23 +15,18 @@ use crate::launch::{Launched, launch};
 use crate::process::EngineProcess;
 use crate::restart::{Failure, RestartPolicy};
 use crate::serving::{Call, Fatal, Ids, Serving};
+use crate::shutdown::Stop;
 use crate::state::{EngineState, ReadyInfo};
 use crate::stream::Control;
 
-/// What the handle sends the supervisor.
-pub(crate) enum Command {
-    /// Something only a serving engine can do.
-    Call(Call),
-    /// Stop the engine and the supervisor. Closing the state watch acknowledges it.
-    Shutdown,
-}
-
-/// The two channels the supervisor listens on.
+/// The channels the supervisor listens on.
 pub(crate) struct Inbox {
     /// From the handle. Its end means the handle was dropped.
-    pub(crate) commands: mpsc::Receiver<Command>,
+    pub(crate) commands: mpsc::Receiver<Call>,
     /// From the request streams.
     pub(crate) controls: mpsc::UnboundedReceiver<Control>,
+    /// Stopping must work even when commands are backed up.
+    pub(crate) stop: Stop,
 }
 
 /// Why serving on one engine ended.
@@ -164,8 +159,7 @@ impl Supervisor {
         }
     }
 
-    /// End admission before waiting for the last child. Only a recovery that
-    /// will spawn another engine needs an unbounded wait for the old one.
+    /// End admission before waiting for the last child.
     async fn stop(
         mut self,
         process: Option<EngineProcess>,
@@ -185,15 +179,13 @@ impl Supervisor {
         self.inbox.commands.close();
         serving.fail_all(&error);
         // Drain through None to include sends that acquired a permit just
-        // before close. Concurrent shutdown callers share the state watch.
-        while let Some(command) = self.inbox.commands.recv().await {
-            if let Command::Call(call) = command {
-                call.refuse(error.clone());
-            }
+        // before close. Concurrent shutdown callers share the join handle.
+        while let Some(call) = self.inbox.commands.recv().await {
+            call.refuse(error.clone());
         }
         if let Some(process) = process {
             let pid = process.pid();
-            let exit = process.shutdown().await;
+            let exit = process.shutdown(&self.inbox.stop).await;
             tracing::info!(pid, exit = %exit, "engine stopped");
         }
     }
@@ -204,12 +196,18 @@ impl Supervisor {
 
     /// Serves on `process` until it fails or a stop is asked for.
     async fn serve(&mut self, process: &mut EngineProcess, serving: &mut Serving) -> ServeEnd {
+        let stopping = self.inbox.stop.stopping();
+        tokio::pin!(stopping);
         loop {
+            if self.inbox.stop.requested() {
+                return ServeEnd::Shutdown;
+            }
             let wake = serving.next_wake();
             // Every branch is cancellation-safe: `recv` loses no message, a
             // dropped `reserve` only gives up its place in the writer's queue,
-            // and the timer is rebuilt from `next_wake` on each turn.
+            // the timer is rebuilt, and the stop signal stays set.
             tokio::select! {
+                () = &mut stopping => return ServeEnd::Shutdown,
                 signal = process.signals.recv() => {
                     let handled = match signal {
                         Some(signal) => signal
@@ -223,10 +221,14 @@ impl Supervisor {
                     }
                 }
                 command = self.inbox.commands.recv() => match command {
-                    Some(Command::Call(call)) => {
+                    Some(call) if self.inbox.stop.requested() => {
+                        call.refuse(EngineError::Stopped);
+                        return ServeEnd::Shutdown;
+                    }
+                    Some(call) => {
                         serving.on_call(call, &mut self.ids, &self.controls);
                     }
-                    Some(Command::Shutdown) | None => return ServeEnd::Shutdown,
+                    None => return ServeEnd::Shutdown,
                 },
                 Some(control) = self.inbox.controls.recv() => serving.end(control),
                 permit = process.frames.reserve(), if serving.has_outbound() => match permit {
@@ -271,6 +273,7 @@ impl Supervisor {
             state,
             policy,
             clock,
+            stop: &inbox.stop,
             relaunch_context: *first_context,
         };
         let work = relaunch.run(failed, delay, failed_at);
@@ -279,21 +282,16 @@ impl Supervisor {
             // The relaunch is polled by reference and keeps its progress when
             // another branch wins; both `recv` calls are cancellation-safe.
             tokio::select! {
-                outcome = &mut work => {
-                    return match outcome {
-                        Ok(launched) => RecoverEnd::Ready(Box::new(launched)),
-                        Err(reason) => RecoverEnd::GaveUp(reason),
-                    };
-                }
-                command = inbox.commands.recv() => match command {
-                    Some(Command::Call(call)) => {
+                outcome = &mut work => return outcome,
+                Some(call) = inbox.commands.recv() => {
+                    if inbox.stop.requested() {
+                        call.refuse(EngineError::Stopped);
+                    } else {
                         let retry_after_seconds =
                             lock(clock).retry_after_seconds(Instant::now(), config.ready_timeout);
                         call.refuse(EngineError::Recovering { retry_after_seconds });
                     }
-                    // Dropping the relaunch kills whichever engine it holds.
-                    Some(Command::Shutdown) | None => return RecoverEnd::Shutdown,
-                },
+                }
                 // Every request of the failed engine has ended already.
                 Some(_) = inbox.controls.recv() => {}
             }
@@ -308,6 +306,7 @@ struct Relaunch<'a> {
     state: &'a watch::Sender<EngineState>,
     policy: &'a mut RestartPolicy,
     clock: &'a Mutex<RecoveryClock>,
+    stop: &'a Stop,
     relaunch_context: u32,
 }
 
@@ -318,12 +317,13 @@ impl Relaunch<'_> {
         failed: EngineProcess,
         first_delay: Duration,
         failed_at: Instant,
-    ) -> Result<Launched, String> {
+    ) -> RecoverEnd {
         let Self {
             config,
             state,
             policy,
             clock,
+            stop,
             relaunch_context,
         } = self;
         let mut attempt: u32 = 1;
@@ -338,20 +338,25 @@ impl Relaunch<'_> {
         // The old engine is reaped before a new one is spawned. The backoff
         // delays the next start, never the previous stop.
         let pid = failed.pid();
-        let exit = failed.terminate().await;
+        let exit = failed.terminate(stop).await;
         tracing::info!(pid, exit = %exit, "failed engine stopped");
         loop {
-            sleep_until(due).await;
+            // A stop cancels only the backoff, never an outstanding reap.
+            tokio::select! {
+                () = stop.stopping() => return RecoverEnd::Shutdown,
+                () = sleep_until(due) => {}
+            }
             let launched = launch(
                 config,
                 Some(relaunch_context),
-                std::future::pending(),
+                stop,
                 |spawned_at| lock(clock).spawned(spawned_at),
                 |_| {},
             )
             .await;
             let failure = match launched {
-                Ok(launched) => return Ok(launched),
+                Ok(launched) => return RecoverEnd::Ready(Box::new(launched)),
+                Err(_) if stop.requested() => return RecoverEnd::Shutdown,
                 Err(failure) => failure,
             };
             let next = policy.after(Failure {
@@ -360,7 +365,7 @@ impl Relaunch<'_> {
                 spawn_failed: failure.spawn_failed,
             });
             let Some(delay) = next else {
-                return Err(format!(
+                return RecoverEnd::GaveUp(format!(
                     "relaunching stopped after attempt {attempt}: {}",
                     failure.error
                 ));

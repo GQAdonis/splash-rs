@@ -11,9 +11,10 @@ use crate::error::EngineError;
 use crate::launch::launch;
 use crate::request::GenerationRequest;
 use crate::serving::Call;
+use crate::shutdown::{Shutdown, Stop};
 use crate::state::{EngineState, EngineStatus, ReadyInfo};
 use crate::stream::RequestStream;
-use crate::supervisor::{Command, Inbox, Supervisor, publish};
+use crate::supervisor::{Inbox, Supervisor, publish};
 
 /// Commands that may wait for the supervisor before a caller waits.
 const COMMAND_QUEUE: usize = 64;
@@ -62,8 +63,32 @@ pub trait Engine: Send + Sync {
 /// host process dies, the kernel closes the pipe and the engine exits on the
 /// end of its input.
 pub struct ProcessEngine {
-    commands: mpsc::Sender<Command>,
+    commands: mpsc::Sender<Call>,
     state: watch::Receiver<EngineState>,
+    shutdown: Shutdown,
+}
+
+impl Drop for ProcessEngine {
+    fn drop(&mut self) {
+        self.shutdown.request();
+    }
+}
+
+/// Unwinding must not leave a stale Ready value in an attached watch.
+struct PublishedState(watch::Sender<EngineState>);
+
+impl Drop for PublishedState {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            tracing::error!("engine supervisor panicked");
+            publish(
+                &self.0,
+                EngineState::Failed {
+                    reason: "engine supervisor panicked".to_owned(),
+                },
+            );
+        }
+    }
 }
 
 impl ProcessEngine {
@@ -93,29 +118,63 @@ impl ProcessEngine {
         config: EngineConfig,
         guard: impl Send + 'static,
     ) -> Result<Self, EngineError> {
-        let (started, result) = oneshot::channel();
-        tokio::spawn(async move {
-            let _guard = guard;
-            Self::supervise(config, started).await;
-        });
-        result.await.unwrap_or(Err(EngineError::Stopped))
+        Self::start_with_shutdown(config, guard, Shutdown::default()).await
     }
 
-    async fn supervise(
+    /// Starts a guarded engine with a stop handle available before Ready.
+    ///
+    /// # Errors
+    ///
+    /// Returns startup errors as in [`Self::start`] or [`EngineError::Stopped`]
+    /// if the host has stopped the engine or reused its shutdown handle.
+    pub async fn start_with_shutdown(
         config: EngineConfig,
-        mut started: oneshot::Sender<Result<Self, EngineError>>,
-    ) {
-        if started.is_closed() {
-            return;
-        }
+        guard: impl Send + 'static,
+        shutdown: Shutdown,
+    ) -> Result<Self, EngineError> {
+        let (started, result) = oneshot::channel();
         let (state, state_receiver) = watch::channel(EngineState::Starting {
             steps_done: 0,
             steps: 0,
         });
+        let (commands, command_receiver) = mpsc::channel(COMMAND_QUEUE);
+        shutdown.start(move |stop| async move {
+            let _guard = guard;
+            let _published = PublishedState(state.clone());
+            Self::supervise(config, state, command_receiver, started, stop).await;
+        })?;
+        // Construct the owner before awaiting Ready. Dropping the startup
+        // future now signals the same stop as dropping a running engine.
+        let engine = Self {
+            commands,
+            state: state_receiver,
+            shutdown,
+        };
+        // A stop can interrupt a launch stuck reaping its failed child. Only
+        // the oneshot wait is cancelled here, never the supervisor itself.
+        let outcome = tokio::select! {
+            result = result => result.unwrap_or_else(|_| Err(engine.ended_error())),
+            () = engine.shutdown.stopping() => Err(EngineError::Stopped),
+        };
+        if let Err(error) = outcome {
+            engine.shutdown.request();
+            engine.shutdown.wait().await;
+            return Err(error);
+        }
+        Ok(engine)
+    }
+
+    async fn supervise(
+        config: EngineConfig,
+        state: watch::Sender<EngineState>,
+        commands: mpsc::Receiver<Call>,
+        started: oneshot::Sender<Result<(), EngineError>>,
+        stop: Stop,
+    ) {
         let launched = launch(
             &config,
             None,
-            started.closed(),
+            &stop,
             |_| {},
             |warming| {
                 publish(
@@ -138,11 +197,11 @@ impl ProcessEngine {
         let info = ReadyInfo::new(&launched.ready, launched.process.pid());
         let first_context = info.max_context_tokens;
         publish(&state, EngineState::Ready(info));
-        let (commands, command_receiver) = mpsc::channel(COMMAND_QUEUE);
         let (controls, control_receiver) = mpsc::unbounded_channel();
         let inbox = Inbox {
-            commands: command_receiver,
+            commands,
             controls: control_receiver,
+            stop,
         };
         let supervisor = Supervisor::new(
             config,
@@ -152,12 +211,7 @@ impl ProcessEngine {
             first_context,
             launched.start_duration,
         );
-        // If cancellation raced with Ready, the unsent handle drops here.
-        // The supervisor sees the closed command channel and stops the child.
-        let _ = started.send(Ok(Self {
-            commands,
-            state: state_receiver,
-        }));
+        let _ = started.send(Ok(()));
         supervisor.run(launched.process).await;
     }
 
@@ -178,8 +232,7 @@ impl ProcessEngine {
         F: FnOnce(oneshot::Sender<Result<T, EngineError>>) -> Call + Send,
     {
         let (reply, answer) = oneshot::channel();
-        let command = Command::Call(make(reply));
-        if self.commands.send(command).await.is_err() {
+        if self.commands.send(make(reply)).await.is_err() {
             return Err(self.ended_error());
         }
         match answer.await {
@@ -220,11 +273,8 @@ impl Engine for ProcessEngine {
 
     fn shutdown(&self) -> BoxFuture<'_, ()> {
         Box::pin(async move {
-            let _ = self.commands.send(Command::Shutdown).await;
-            // The inbox closes before cleanup. Only dropping the supervisor's
-            // state sender acknowledges teardown, including concurrent stops.
-            let mut state = self.state.clone();
-            while state.changed().await.is_ok() {}
+            self.shutdown.request();
+            self.shutdown.wait().await;
         })
     }
 }

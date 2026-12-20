@@ -8,9 +8,9 @@ pub(crate) const BUSY_RETRY_SECONDS: u32 = 1;
 
 /// Why a RustySplash operation failed.
 ///
-/// No variant holds message text, generated text or token ids. [`Error::code`]
-/// gives a stable name for each variant.
-#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+/// [`Error::code`] gives a stable name for each variant. Request and remote
+/// messages are private to the caller. Do not log their contents.
+#[derive(Clone, PartialEq, Eq, thiserror::Error)]
 #[non_exhaustive]
 pub enum Error {
     /// A request field holds a value that cannot be served.
@@ -58,11 +58,11 @@ pub enum Error {
     #[error("the engine is not ready")]
     NotReady,
     /// The engine refused or ended this one request; it keeps serving.
-    #[error("the engine refused the request with {code}: {message}")]
+    #[error("the engine refused the request with {code}")]
     EngineRequest {
         /// The engine's error code, such as `deadline_exceeded` or `engine_busy`.
         code: String,
-        /// The description that came with the code.
+        /// The engine's description, for the requesting client only.
         message: String,
         /// Whether a retry may succeed.
         retryable: bool,
@@ -91,7 +91,7 @@ pub enum Error {
         pid: u32,
     },
     /// The server this host is attached to answered with an error.
-    #[error("the server answered {status} {code}: {message}")]
+    #[error("the server answered {status} {code}")]
     Remote {
         /// The HTTP status; 200 for an error sent inside a stream.
         status: u16,
@@ -115,6 +115,15 @@ pub enum Error {
         /// What failed.
         message: String,
     },
+}
+
+impl std::fmt::Debug for Error {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Error")
+            .field("code", &self.code())
+            .finish_non_exhaustive()
+    }
 }
 
 impl Error {

@@ -8,7 +8,10 @@
     "openspec/changes/p1r-*/**",
     "openspec/changes/p1-*/design.md",
     ".prometheus/session-log.md",
-    ".prometheus/gotchas.md"
+    ".prometheus/gotchas.md",
+    "docs/discovery/verification.md",
+    ".agent-team/rustysplash-core/reviews/2026-12-20-p1-remediation.md",
+    ".prometheus/progress-memory-receipts/**"
   ],
   "deniedPaths": [
     "vendor/splash/**",

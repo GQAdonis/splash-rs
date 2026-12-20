@@ -10,17 +10,19 @@ Plan Section 7.11, FR-LIB-1 to 13. Phase 1 covers lifecycle, streamed and comple
 
 ## Decisions
 
-- Public types: `Splash`, `SplashBuilder`, `EngineMode { Managed, Attach }`, `ChatRequest`, `Message`, `ChatStream` (a `Stream` of `Result<Event, Error>`), `Event { Content(String), Done(Completion) }`, `Completion { finish_reason, usage, timings }`, `Status`, `Error`. `Event` and `Error` are `#[non_exhaustive]`. No type from `splash-protocol` or `splash-engine` appears in the public API.
+- `SplashBuilder` builds a `Splash` handle. A `ChatRequest` carries messages and yields a `ChatStream` of `Result<Event, Error>`. Consumers must allow new variants or fields on `EngineMode`, `Role`, `FinishReason`, `Usage`, `Timings`, `Completion`, `Status`, `Event` and `Error`. These types are `#[non_exhaustive]`. No type from `splash-protocol` or `splash-engine` appears in the public API.
 - Managed mode owns a supervisor and the chat layer in the host process. No socket is opened.
 - One engine can own a RustySplash home. `SplashBuilder::reserve_engine` returns an exclusive `EngineReservation` before a server binds a listener. Its `build` method starts the process only after binding succeeds. A managed host can call `SplashBuilder::build` directly. Both paths take the same mode-0600 advisory lock on `engine.lock`. The file stays in place. The supervisor holds the lock through child teardown even if startup is cancelled.
 - The owner publishes a mode-0600 `engine.json` with its process id, start time and served model id. A ready server adds its loopback address. The owner locks each new record before atomically replacing the old one. Readers check the lock on the exact record they opened so that a previous owner's address cannot become live again when another process claims the home. The PID is diagnostic. Clean shutdown removes the record. An unlocked record is stale.
 - A managed host can attach to a live published address unless it requested `.exclusive_engine(true)`. An exclusive host or a host that finds an owner without an address refuses to start. A memory cap never overrides ownership. Attach mode requires a live address.
 - Attach speaks HTTP to the loopback address using `reqwest`, calling the server's own chat completions route with streaming and mapping its events to the same typed `Event`s. It is behind a default-on `attach` feature. The `managed` feature is default-on.
+- Attach translates HTTP and stream errors into the corresponding Rust errors. It preserves field names, context counts and request-specific engine details. An HTTP `Retry-After` takes precedence over `retry_after_seconds`. Unknown errors and context errors missing counts retain their status, code and message in `Error::Remote`.
 - Cache salt: 16 random bytes created once at `~/Library/Application Support/RustySplash/install-salt` (mode 0600) and sent on every engine request. A client-supplied salt is not accepted in Phase 1. Owner decision `KBD-SCOPE-phase-1-rust-server-salt`.
 - Priority on every request is Normal. Deadlines: the builder's default of 10 minutes unless the request sets a shorter one.
 - `SplashBuilder::pending_limit` takes a nonzero request count. Managed mode defaults to 64 outstanding requests. Attach uses the running server's limit. A refusal at capacity returns `Error::EngineBusy` with a retry delay. Attach reads that delay from `Retry-After` on a `503 frontend_overloaded` response. A memory release conflict remains a separate error.
 - Use the configured engine path or look for `splash` beside the host executable. Require `splash.metallib` beside that binary and report missing files by path.
-- Dropping a `ChatStream` cancels the request. Dropping `Splash` without `shutdown` stops a managed engine. The API is async and never builds its own Tokio runtime.
+- Each `ChatStream` owns its forwarding task. Dropping the stream aborts the task and drops the managed request or attached response. Dropping the last managed handle requests shutdown. The API uses the host's Tokio runtime.
+- A host can obtain a `ShutdownHandle` from `EngineReservation::shutdown_handle` before polling the build. This lets the host request shutdown, escalate and await cleanup during startup, serving or recovery.
 
 ## Risks / Trade-offs
 

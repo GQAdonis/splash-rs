@@ -2,8 +2,7 @@
 //!
 //! Run one scenario with `cargo test -p splash-features --test p1 -- --tags
 //! @CHAT-1`. The process ends with 0 when every selected scenario passed and
-//! with 101 when one failed, when none was selected, or when a scenario left
-//! a process behind.
+//! with 101 when one failed, none was selected, or shutdown or cleanup failed.
 
 mod steps;
 
@@ -22,8 +21,8 @@ const FAILURE_STATUS: i32 = 101;
 
 /// Scenarios that started.
 static SCENARIOS: AtomicUsize = AtomicUsize::new(0);
-/// Processes or scratch directories that scenarios could not clear away.
-static LEFTOVERS: AtomicUsize = AtomicUsize::new(0);
+/// Failed shutdowns and cleanup failures across scenarios.
+static CLEANUP_FAILURES: AtomicUsize = AtomicUsize::new(0);
 
 fn before_scenario<'a>(
     _feature: &'a Feature,
@@ -44,8 +43,8 @@ fn after_scenario<'a>(
 ) -> LocalBoxFuture<'a, ()> {
     async move {
         if let Some(world) = world {
-            let leftovers = world.clean_up().await;
-            LEFTOVERS.fetch_add(leftovers, Ordering::SeqCst);
+            let failures = world.clean_up().await;
+            CLEANUP_FAILURES.fetch_add(failures, Ordering::SeqCst);
         }
     }
     .boxed_local()
@@ -62,14 +61,14 @@ async fn main() {
         .await;
     let failed = StatsWriter::<P1World>::execution_has_failed(&writer);
     let scenarios = SCENARIOS.load(Ordering::SeqCst);
-    let leftovers = LEFTOVERS.load(Ordering::SeqCst);
+    let cleanup_failures = CLEANUP_FAILURES.load(Ordering::SeqCst);
     if scenarios == 0 {
         eprintln!("p1: no scenario was selected");
     }
-    if leftovers > 0 {
-        eprintln!("p1: {leftovers} processes or scratch directories were left behind");
+    if cleanup_failures > 0 {
+        eprintln!("p1: {cleanup_failures} shutdown or cleanup failures");
     }
-    if failed || scenarios == 0 || leftovers > 0 {
+    if failed || scenarios == 0 || cleanup_failures > 0 {
         std::process::exit(FAILURE_STATUS);
     }
 }

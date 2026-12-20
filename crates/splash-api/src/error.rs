@@ -23,6 +23,15 @@ pub(crate) struct ApiError {
     code: Cow<'static, str>,
     message: String,
     retry_after_seconds: Option<u32>,
+    detail: Detail,
+}
+
+/// Machine-readable information for hosts using Attach, including SSE errors.
+enum Detail {
+    None,
+    Field(String),
+    Context { prompt_tokens: u32, limit: u32 },
+    Engine { code: String, retryable: bool },
 }
 
 impl ApiError {
@@ -36,6 +45,7 @@ impl ApiError {
             code: code.into(),
             message: message.into(),
             retry_after_seconds: None,
+            detail: Detail::None,
         }
     }
 
@@ -44,9 +54,19 @@ impl ApiError {
         Self::new(StatusCode::BAD_REQUEST, INVALID_REQUEST, message)
     }
 
+    /// A typed field error survives the round trip through Attach.
+    pub(crate) fn invalid_field(field: impl Into<String>, message: impl Into<String>) -> Self {
+        Self::invalid(message).with_detail(Detail::Field(field.into()))
+    }
+
     /// 400 for a field this phase does not serve.
     pub(crate) fn unsupported(field: &str) -> Self {
-        Self::invalid(format!("{field} is not supported"))
+        Self::new(
+            StatusCode::BAD_REQUEST,
+            "unsupported_field",
+            format!("{field} is not supported"),
+        )
+        .with_detail(Detail::Field(field.to_owned()))
     }
 
     /// 404 for a path, or a method on a path, that nothing serves.
@@ -82,9 +102,15 @@ impl ApiError {
         self
     }
 
-    /// The error's code.
-    pub(crate) fn code(&self) -> &str {
-        &self.code
+    fn with_detail(mut self, detail: Detail) -> Self {
+        self.detail = detail;
+        self
+    }
+
+    fn retry_delay(&self) -> Option<u32> {
+        self.retry_after_seconds.or_else(|| {
+            (self.status == StatusCode::SERVICE_UNAVAILABLE).then_some(DEFAULT_RETRY_AFTER_SECONDS)
+        })
     }
 
     /// The envelope, as a response body or a stream event carries it.
@@ -94,22 +120,34 @@ impl ApiError {
         } else {
             INVALID_REQUEST
         };
-        json!({
-            "error": {
-                "message": self.message,
-                "type": kind,
-                "code": self.code,
+        let mut error = serde_json::Map::new();
+        error.insert("message".into(), json!(self.message));
+        error.insert("type".into(), json!(kind));
+        error.insert("code".into(), json!(self.code));
+        if let Some(seconds) = self.retry_delay() {
+            error.insert("retry_after_seconds".into(), json!(seconds));
+        }
+        match &self.detail {
+            Detail::None => {}
+            Detail::Field(field) => {
+                error.insert("param".into(), json!(field));
             }
-        })
+            Detail::Context { prompt_tokens, limit } => {
+                error.insert("prompt_tokens".into(), json!(prompt_tokens));
+                error.insert("limit".into(), json!(limit));
+            }
+            Detail::Engine { code, retryable } => {
+                error.insert("engine_code".into(), json!(code));
+                error.insert("retryable".into(), json!(retryable));
+            }
+        }
+        json!({ "error": error })
     }
 }
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        let unavailable = self.status == StatusCode::SERVICE_UNAVAILABLE;
-        let retry_after = self
-            .retry_after_seconds
-            .or(unavailable.then_some(DEFAULT_RETRY_AFTER_SECONDS));
+        let retry_after = self.retry_delay();
         let mut response = (self.status, Json(self.payload())).into_response();
         if let Some(seconds) = retry_after {
             response
@@ -123,7 +161,9 @@ impl IntoResponse for ApiError {
 impl From<Error> for ApiError {
     fn from(error: Error) -> Self {
         match error {
-            Error::InvalidRequest { message, .. } => Self::invalid(message),
+            Error::InvalidRequest { field, message } => {
+                Self::invalid_field(field, message)
+            }
             Error::Unsupported { field } => Self::unsupported(&field),
             Error::ContextLength {
                 prompt_tokens,
@@ -135,7 +175,8 @@ impl From<Error> for ApiError {
                     "prompt exceeds the context window: {prompt_tokens} tokens > {limit} \
                      maximum input tokens"
                 ),
-            ),
+            )
+            .with_detail(Detail::Context { prompt_tokens, limit }),
             Error::EngineBusy {
                 retry_after_seconds,
             } => Self::new(
@@ -152,8 +193,8 @@ impl From<Error> for ApiError {
                 "engine is recovering; retry shortly",
             )
             .retry_after(retry_after_seconds.clamp(1, MAX_RECOVERY_RETRY_SECONDS)),
-            Error::EngineFailed { reason } => {
-                tracing::error!(reason = %reason, "the engine failed and is not relaunched");
+            Error::EngineFailed { .. } => {
+                tracing::error!("the engine failed and is not relaunched");
                 Self::new(
                     StatusCode::INTERNAL_SERVER_ERROR,
                     "engine_failed",
@@ -170,8 +211,8 @@ impl From<Error> for ApiError {
                 code,
                 retryable,
                 retry_after_seconds,
-                ..
-            } => engine_request(code, retryable, retry_after_seconds),
+                message,
+            } => engine_request(code, message, retryable, retry_after_seconds),
             Error::Remote {
                 status,
                 code,
@@ -180,7 +221,6 @@ impl From<Error> for ApiError {
             other => {
                 tracing::error!(
                     code = other.code(),
-                    error = %other,
                     "a request failed inside the server"
                 );
                 Self::internal()
@@ -190,44 +230,34 @@ impl From<Error> for ApiError {
 }
 
 /// An error the engine gave for one request, by the engine's code.
-fn engine_request(code: String, retryable: bool, retry_after_seconds: u32) -> ApiError {
-    match code.as_str() {
-        "deadline_exceeded" => ApiError::new(
-            StatusCode::GATEWAY_TIMEOUT,
-            "request_timeout",
-            "request timed out",
-        ),
-        "capacity_exhausted" | "kv_disk_quota" => ApiError::new(
-            StatusCode::BAD_REQUEST,
-            "context_length_exceeded",
-            "prompt does not fit in this server's memory; shorten the conversation",
-        ),
-        "invalid_request" => ApiError::invalid("the engine refused the request as invalid"),
-        "limit_exceeded" => ApiError::new(
-            StatusCode::BAD_REQUEST,
-            "limit_exceeded",
-            "the request exceeds a limit of the engine",
-        ),
-        "model_result_invalid" => ApiError::new(
-            StatusCode::INTERNAL_SERVER_ERROR,
-            "model_result_invalid",
-            "the model produced an invalid result for this request",
-        ),
-        "engine_busy" => ApiError::new(
-            StatusCode::CONFLICT,
-            "engine_busy",
-            "the engine is serving a request; retry when it is idle",
-        ),
-        _ if retryable => ApiError::new(
-            StatusCode::SERVICE_UNAVAILABLE,
-            code,
-            "the engine could not serve the request now; retry",
-        )
-        .retry_after(retry_after_seconds.max(DEFAULT_RETRY_AFTER_SECONDS)),
-        _ => {
-            tracing::error!(engine_code = %code, "the engine failed a request");
-            ApiError::internal()
+fn engine_request(
+    code: String,
+    message: String,
+    retryable: bool,
+    retry_after_seconds: u32,
+) -> ApiError {
+    let (status, wire_code) = match code.as_str() {
+        "deadline_exceeded" => (StatusCode::GATEWAY_TIMEOUT, "request_timeout"),
+        "capacity_exhausted" | "kv_disk_quota" => {
+            (StatusCode::BAD_REQUEST, "context_length_exceeded")
         }
+        "invalid_request" => (StatusCode::BAD_REQUEST, INVALID_REQUEST),
+        "limit_exceeded" => (StatusCode::BAD_REQUEST, "limit_exceeded"),
+        "model_result_invalid" => (StatusCode::INTERNAL_SERVER_ERROR, "model_result_invalid"),
+        "engine_busy" => (StatusCode::CONFLICT, "engine_busy"),
+        _ if retryable => (StatusCode::SERVICE_UNAVAILABLE, code.as_str()),
+        _ => {
+            tracing::error!(message_bytes = message.len(), "the engine failed a request");
+            (StatusCode::INTERNAL_SERVER_ERROR, "internal_server_error")
+        }
+    };
+    // Only the response to this request receives engine-authored text.
+    let error = ApiError::new(status, wire_code.to_owned(), message)
+        .with_detail(Detail::Engine { code, retryable });
+    if retryable {
+        error.retry_after(retry_after_seconds)
+    } else {
+        error
     }
 }
 

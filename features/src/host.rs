@@ -170,7 +170,7 @@ impl Host {
 
     /// Stops the host and everything seen below it: its standard input is
     /// closed so that it shuts its engine down, and what is left is killed.
-    /// Returns how many of those processes still exist afterwards.
+    /// Returns the number of shutdown failures during process tree cleanup.
     pub async fn stop(mut self) -> usize {
         if matches!(self.child.try_wait(), Ok(None)) {
             self.tree = procs::tree_pids(self.pid);

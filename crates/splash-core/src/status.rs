@@ -25,7 +25,8 @@ pub enum LifecycleState {
 /// The engine's state as [`crate::Splash::status`] reports it.
 ///
 /// As JSON every field is always written; an unknown value is `null`.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Status {
     /// The lifecycle state.
     pub state: LifecycleState,
@@ -53,4 +54,17 @@ pub struct Status {
     /// The engine's own status document, unchanged, when it answered.
     #[serde(default)]
     pub engine: Option<Value>,
+}
+
+/// Leave the engine's own JSON out of diagnostics.
+impl std::fmt::Debug for Status {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter
+            .debug_struct("Status")
+            .field("state", &self.state)
+            .field("mode", &self.mode)
+            .field("engine_pid", &self.engine_pid)
+            .field("active_requests", &self.active_requests)
+            .finish_non_exhaustive()
+    }
 }

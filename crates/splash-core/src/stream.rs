@@ -6,6 +6,8 @@ use std::task::{Context, Poll};
 
 use futures::Stream;
 use tokio::sync::mpsc;
+use tokio::task::JoinHandle;
+use tracing::Instrument;
 
 use crate::error::Error;
 use crate::types::Event;
@@ -30,17 +32,30 @@ pub(crate) type EventSender = mpsc::Sender<Result<Event, Error>>;
 /// which the server stops it.
 pub struct ChatStream {
     events: mpsc::Receiver<Result<Event, Error>>,
+    pump: JoinHandle<()>,
 }
 
 impl ChatStream {
-    /// The two ends of one request's stream.
+    /// Carry the caller's span into a task owned by this stream.
     #[cfg_attr(
         not(any(feature = "managed", feature = "attach")),
         allow(dead_code)
     )]
-    pub(crate) fn channel() -> (EventSender, Self) {
+    pub(crate) fn spawn<F>(start: impl FnOnce(EventSender) -> F) -> Self
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
         let (sender, events) = mpsc::channel(EVENT_QUEUE);
-        (sender, Self { events })
+        let pump = tokio::spawn(start(sender).in_current_span());
+        Self { events, pump }
+    }
+}
+
+impl Drop for ChatStream {
+    fn drop(&mut self) {
+        // Dropping the pump drops the engine request or attached HTTP response,
+        // including when a slow consumer has filled the event queue.
+        self.pump.abort();
     }
 }
 

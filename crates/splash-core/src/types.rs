@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 /// How a [`crate::Splash`] reaches an engine.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum EngineMode {
     /// The host runs the engine as its own child process.
     #[default]
@@ -18,6 +19,7 @@ pub enum EngineMode {
 
 /// Who wrote a message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[non_exhaustive]
 pub enum Role {
     /// Instructions for the model.
     System,
@@ -126,10 +128,6 @@ pub struct ChatRequest {
     /// How long the request may take. The builder's default deadline applies
     /// where this is `None` or longer than that default.
     pub deadline: Option<Duration>,
-    /// The names of fields the caller's own request carried that this phase
-    /// does not serve, such as `tools`. A non-empty list refuses the request
-    /// with [`crate::Error::Unsupported`] naming the first.
-    pub unsupported_fields: Vec<String>,
 }
 
 impl ChatRequest {
@@ -146,6 +144,7 @@ impl ChatRequest {
 /// Why generation ended.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[non_exhaustive]
 pub enum FinishReason {
     /// The model ended its reply.
     Stop,
@@ -169,6 +168,7 @@ impl FinishReason {
 
 /// Token counts of a finished request.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Usage {
     /// Prompt tokens.
     pub prompt_tokens: u32,
@@ -178,6 +178,7 @@ pub struct Usage {
 
 /// The engine's timings of a finished request, in microseconds.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Timings {
     /// From the request's start to its first token.
     #[serde(default)]
@@ -192,6 +193,7 @@ pub struct Timings {
 
 /// The account of a finished request.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Completion {
     /// Why generation ended.
     pub finish_reason: FinishReason,

@@ -1,24 +1,18 @@
 //! Server start, the sidecar announcement and graceful shutdown.
 
-use std::future::Future;
 use std::io::{self, Write};
 use std::net::{Ipv4Addr, SocketAddr};
-use std::pin::Pin;
 use std::time::Duration;
 
 use splash_api::ApiConfig;
 use splash_core::{EngineMode, Error, Splash, SplashBuilder};
 use tokio::io::AsyncReadExt;
 use tokio::net::TcpListener;
-use tokio::signal::unix::{SignalKind, signal};
+use tokio::signal::unix::{Signal, SignalKind, signal};
 use tokio::sync::watch;
-use tokio::task::{JoinError, JoinHandle};
 
-use crate::config::{Config, ConfigError, DEFAULT_PORT, ServeArgs};
+use crate::config::{Config, ConfigError, ServeArgs};
 use crate::logging::init_logging;
-
-/// How long requests in flight may take to finish after a stop is asked for.
-const GRACE: Duration = Duration::from_secs(5);
 
 /// Why the server did not start, or stopped.
 #[derive(Debug, thiserror::Error)]
@@ -26,6 +20,9 @@ pub enum ServeError {
     /// The configuration cannot be served.
     #[error(transparent)]
     Config(#[from] ConfigError),
+    /// The operator's configuration report could not be written.
+    #[error("cannot print the resolved configuration: {0}")]
+    PrintConfig(#[source] io::Error),
     /// The Tokio runtime could not be built.
     #[error("the async runtime could not be started: {0}")]
     Runtime(#[source] io::Error),
@@ -58,20 +55,12 @@ pub enum ServeError {
     /// The HTTP server failed.
     #[error("the HTTP server failed: {0}")]
     Serve(#[source] io::Error),
+    /// The deadline elapsed before teardown was acknowledged.
+    #[error("shutdown deadline elapsed before cleanup was confirmed")]
+    ShutdownTimeout,
     /// The HTTP server ended without being asked to.
     #[error("the HTTP server ended unexpectedly")]
     ServerEnded,
-}
-
-/// What has happened so far, for the shutdown that follows.
-#[derive(Default)]
-struct Progress {
-    /// The handle, once the engine is ready.
-    splash: Option<Splash>,
-    /// Whether the engine start has ended, well or badly.
-    build_done: bool,
-    /// Whether the HTTP server task has ended.
-    server_done: bool,
 }
 
 /// Loads the configuration, starts logging and a multi-thread runtime, and
@@ -82,8 +71,13 @@ struct Progress {
 /// Everything [`Config::load`] and [`run`] return, and
 /// [`ServeError::Runtime`] where the runtime cannot be built.
 pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> {
-    init_logging();
+    let print_config = args.print_config;
     let config = Config::load(args)?;
+    if print_config {
+        return writeln!(io::stdout().lock(), "{}", config.effective(sidecar))
+            .map_err(ServeError::PrintConfig);
+    }
+    init_logging(&config.log);
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
@@ -101,8 +95,8 @@ pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> 
 /// The server reserves the engine before binding. During model loading
 /// `/health` answers 200 and `/ready` 503. Once the engine is ready the server
 /// publishes its address in discovery and serves every route. On a stop the
-/// server takes no new connection, gives requests in flight 5 seconds, then
-/// stops the engine, which removes the discovery record.
+/// stops admitting requests, drains HTTP, then stops the engine. A second
+/// signal or the total shutdown deadline forces immediate engine cleanup.
 ///
 /// A sidecar prints one line `{"address":"127.0.0.1:<port>","pid":<pid>}` on
 /// stdout once it listens. Without `sidecar`, stdin is never read and
@@ -119,10 +113,13 @@ pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> 
 /// [`ServeError::Start`] where the engine cannot be started, and the other
 /// variants for failures of the server itself.
 pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
-    let port = config.port.unwrap_or(if sidecar { 0 } else { DEFAULT_PORT });
+    let mut signals = StopSignals::install()?;
+    let port = config.listen_port(sidecar);
+    let grace = Duration::from_secs(u64::from(config.grace_seconds));
+    let budget = Duration::from_secs(u64::from(config.shutdown_timeout_seconds));
     let api_config = ApiConfig {
         allowed_hosts: config.allowed_hosts.clone(),
-        ..ApiConfig::default()
+        body_limit_bytes: config.body_limit_bytes,
     };
     let reservation = splash_builder(config)
         .reserve_engine()
@@ -137,7 +134,10 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
         .local_addr()
         .map_err(|source| ServeError::Bind { port, source })?;
     if sidecar {
-        announce(address).map_err(ServeError::Announce)?;
+        tokio::task::spawn_blocking(move || announce(address))
+            .await
+            .map_err(|error| ServeError::Announce(io::Error::other(error)))?
+            .map_err(ServeError::Announce)?;
     }
     tracing::info!(
         port = address.port(),
@@ -147,40 +147,82 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
 
     let (splash_sender, splash_receiver) = watch::channel(None);
     let (stop_sender, stop_receiver) = watch::channel(false);
-    let mut server = tokio::spawn(splash_api::serve(
+    let mut server = Box::pin(splash_api::serve(
         listener,
         splash_receiver,
         api_config,
         stop_sent(stop_receiver),
     ));
 
-    let build = reservation.build();
-    tokio::pin!(build);
-    let mut progress = Progress::default();
-    let outcome = serve_until_stopped(
-        build,
-        &mut server,
-        &splash_sender,
-        address,
-        sidecar,
-        &mut progress,
-    )
-    .await;
+    let shutdown = reservation.shutdown_handle();
+    let mut started = None;
+    let mut server_done = false;
+    // Keep the handle for discovery cleanup even if publishing fails. Dropping
+    // a pending build leaves the supervisor reachable via the shutdown handle.
+    let outcome = {
+        let serve = async {
+            let splash = reservation.build().await?;
+            started = Some(splash.clone());
+            splash.publish_address(address).await?;
+            let _router_told = splash_sender.send(Some(splash)).is_ok();
+            tracing::info!(port = address.port(), "the engine is ready");
+            std::future::pending::<Result<(), Error>>().await
+        };
+        tokio::select! {
+            biased;
+            reason = signals.next() => {
+                tracing::info!(reason, "stopping");
+                Ok(())
+            }
+            () = parent_gone(), if sidecar => {
+                tracing::info!("stopping after stdin closed");
+                Ok(())
+            }
+            served = &mut server => {
+                server_done = true;
+                Err(match served {
+                    Ok(()) => ServeError::ServerEnded,
+                    Err(source) => ServeError::Serve(source),
+                })
+            }
+            result = serve => result.map_err(start_error),
+        }
+    };
 
-    // The server task may already be gone, and with it the receiver.
+    // One budget covers drain, stop, reap and discovery cleanup. Reserve the
+    // last tenth (up to one second) for forced termination and acknowledgement.
+    let deadline = tokio::time::Instant::now() + budget;
+    let force_at = deadline - (budget / 10).min(Duration::from_secs(1));
     let _server_told = stop_sender.send(true).is_ok();
-    if !progress.server_done && tokio::time::timeout(GRACE, &mut server).await.is_err() {
-        tracing::warn!(
-            grace_seconds = GRACE.as_secs(),
-            "requests were still in flight when the grace period ended"
-        );
-        server.abort();
-    }
-    if let Some(splash) = progress.splash.take() {
-        splash.shutdown().await;
-    }
-    // An engine start that has not ended is dropped with this function,
-    // which stops the engine it was starting.
+    let graceful = async {
+        if !server_done && tokio::time::timeout(grace, &mut server).await.is_err() {
+            tracing::warn!(grace_seconds = grace.as_secs(), "HTTP drain timed out");
+        }
+        drop(server);
+        shutdown.request();
+        shutdown.wait().await;
+    };
+    // Both signal streams remain installed across startup and shutdown.
+    // Dropping the graceful future also drops an unfinished HTTP drain.
+    let force = tokio::select! {
+        biased;
+        reason = signals.next() => Some(reason),
+        () = tokio::time::sleep_until(force_at) => Some("graceful shutdown timed out"),
+        () = graceful => None,
+    };
+    let cleanup = async {
+        if let Some(reason) = force {
+            tracing::warn!(reason, "forcing engine shutdown");
+            shutdown.force();
+            shutdown.wait().await;
+        }
+        if let Some(splash) = started {
+            splash.shutdown().await;
+        }
+    };
+    tokio::time::timeout_at(deadline, cleanup)
+        .await
+        .map_err(|_| ServeError::ShutdownTimeout)?;
     outcome
 }
 
@@ -219,60 +261,10 @@ fn announce(address: SocketAddr) -> io::Result<()> {
     stdout.flush()
 }
 
-/// Waits for the engine, then for a stop. Returns `Ok` for a stop that was
-/// asked for and the error for everything else that ends the server.
-async fn serve_until_stopped<F>(
-    mut build: Pin<&mut F>,
-    server: &mut JoinHandle<io::Result<()>>,
-    splash_sender: &watch::Sender<Option<Splash>>,
-    address: SocketAddr,
-    sidecar: bool,
-    progress: &mut Progress,
-) -> Result<(), ServeError>
-where
-    F: Future<Output = Result<Splash, Error>>,
-{
-    let stop = stop_requested(sidecar);
-    tokio::pin!(stop);
-    loop {
-        // Cancellation: every branch polls a future that outlives this
-        // `select!` (`build` and `stop` are pinned by the caller and above,
-        // `server` is a task handle), so a branch that loses a round loses
-        // nothing and is polled again on the next round.
-        tokio::select! {
-            built = build.as_mut(), if !progress.build_done => {
-                progress.build_done = true;
-                let splash = built.map_err(start_error)?;
-                progress.splash = Some(splash.clone());
-                splash.publish_address(address).await.map_err(start_error)?;
-                // The router holds the receiver for as long as it serves.
-                let _router_told = splash_sender.send(Some(splash)).is_ok();
-                tracing::info!(port = address.port(), "the engine is ready; serving");
-            }
-            reason = &mut stop => {
-                let reason = reason?;
-                tracing::info!(reason, "stopping");
-                return Ok(());
-            }
-            served = &mut *server => {
-                progress.server_done = true;
-                return Err(server_ended(served));
-            }
-        }
-    }
-}
-
 fn start_error(error: Error) -> ServeError {
     match error {
         Error::EngineAlreadyRunning { pid } => ServeError::EngineAlreadyRunning { pid },
         other => ServeError::Start(other),
-    }
-}
-
-fn server_ended(served: Result<io::Result<()>, JoinError>) -> ServeError {
-    match served {
-        Ok(Err(source)) => ServeError::Serve(source),
-        Ok(Ok(())) | Err(_) => ServeError::ServerEnded,
     }
 }
 
@@ -281,18 +273,25 @@ async fn stop_sent(mut stop: watch::Receiver<bool>) {
     let _set_or_closed = stop.wait_for(|stop| *stop).await.is_ok();
 }
 
-/// Resolves with what asked the server to stop: SIGTERM, SIGINT or, for a
-/// sidecar, the end of stdin.
-async fn stop_requested(sidecar: bool) -> Result<&'static str, ServeError> {
-    let mut terminate = signal(SignalKind::terminate()).map_err(ServeError::Signal)?;
-    let mut interrupt = signal(SignalKind::interrupt()).map_err(ServeError::Signal)?;
-    // Cancellation: `Signal::recv` is cancellation-safe, and the first branch
-    // to finish ends the server, so dropping `parent_gone` mid-read loses
-    // only bytes that are discarded anyway.
-    tokio::select! {
-        _ = terminate.recv() => Ok("SIGTERM"),
-        _ = interrupt.recv() => Ok("SIGINT"),
-        () = parent_gone(), if sidecar => Ok("stdin closed"),
+struct StopSignals {
+    terminate: Signal,
+    interrupt: Signal,
+}
+
+impl StopSignals {
+    fn install() -> Result<Self, ServeError> {
+        Ok(Self {
+            terminate: signal(SignalKind::terminate()).map_err(ServeError::Signal)?,
+            interrupt: signal(SignalKind::interrupt()).map_err(ServeError::Signal)?,
+        })
+    }
+
+    async fn next(&mut self) -> &'static str {
+        // Signal::recv preserves any unread notification across cancellation.
+        tokio::select! {
+            _ = self.terminate.recv() => "SIGTERM",
+            _ = self.interrupt.recv() => "SIGINT",
+        }
     }
 }
 

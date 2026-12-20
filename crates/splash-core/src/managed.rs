@@ -11,7 +11,7 @@ use futures::future::BoxFuture;
 use serde_json::Value;
 use splash_chat::ModelFiles;
 use splash_engine::{
-    Engine, EngineConfig, EngineState, GenerationRequest, Priority, ProcessEngine, ReadyInfo,
+    Engine, EngineConfig, EngineState, GenerationRequest, Priority, ProcessEngine, ReadyInfo, Shutdown,
 };
 use tokio::sync::watch;
 
@@ -47,6 +47,8 @@ pub(crate) struct ManagedSettings {
     pub(crate) extra_engine_args: Vec<String>,
     /// The engine slot reserved before loading the model.
     pub(crate) owner: Owner,
+    /// Shared with the host before startup begins.
+    pub(crate) shutdown: Shutdown,
 }
 
 /// The engine this process owns.
@@ -101,9 +103,13 @@ impl ManagedBackend {
         config.pending_limit = settings.pending_limit;
         config.max_memory_bytes = settings.max_memory_bytes;
         config.extra_args = settings.extra_engine_args;
-        let engine = ProcessEngine::start_with_guard(config, Arc::clone(&settings.owner.lock))
-            .await
-            .map_err(|error| engine_start_error(&error))?;
+        let engine = ProcessEngine::start_with_shutdown(
+            config,
+            Arc::clone(&settings.owner.lock),
+            settings.shutdown,
+        )
+        .await
+        .map_err(|error| engine_start_error(&error))?;
         let info = match checked_ready(&engine, &prepared.model) {
             Ok(info) => info,
             Err(error) => {
@@ -266,11 +272,9 @@ impl Backend for ManagedBackend {
                 max_output_tokens,
                 "request submitted"
             );
-            let (sender, events) = ChatStream::channel();
-            // The stream owns the task through the channel: it ends at the
-            // request's last event or when the stream is dropped.
-            tokio::spawn(pump(stream, self.model.stream_decoder(), sender));
-            Ok(events)
+            Ok(ChatStream::spawn(|sender| {
+                pump(stream, self.model.stream_decoder(), sender)
+            }))
         })
     }
 
@@ -292,7 +296,10 @@ impl Backend for ManagedBackend {
                 }
                 Err(error) => {
                     // The engine left Ready between the two reads; say what it is now.
-                    tracing::debug!(error = %error, "the engine did not answer a status request");
+                    tracing::debug!(
+                        code = engine_error(error).code(),
+                        "the engine did not answer a status request"
+                    );
                     status = self.published_status();
                 }
             }

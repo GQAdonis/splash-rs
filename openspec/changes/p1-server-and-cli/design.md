@@ -10,7 +10,8 @@ Plan Sections 5.4 and 7.9. Phase 1 serves one user on one Mac. Tailnet binding i
 
 ## Decisions
 
-- Configuration: a YAML file (`--config`), overridden by environment variables prefixed `RUSTYSPLASH_`, overridden by flags. Phase 1 keys: `[server] bind, port`; `[engine] binary, model, max_context, max_memory, extra_args`; `[privacy] log_content` (must be false; true is refused).
+- Resolve defaults, then YAML (`--config` or `RUSTYSPLASH_CONFIG`), then `RUSTYSPLASH_*` variables, then explicit flags. YAML accepts top-level `home` and `log`. The `server` section controls binding, port, hosts, body size and shutdown. The `engine` section sets binary, model, context, memory, pending limit and extra arguments. Reject unknown keys and `privacy.log_content: true`.
+- `--print-config` prints the effective settings as JSON and exits before serving. It hides engine argument values and custom log filters. `server.body_limit_bytes` defaults to 33554432 (32 MiB).
 - `engine.model` is a path to an installed model directory in Phase 1. Model ids and downloads are Phase 3.
 - `engine.pending_limit` caps outstanding requests at 64 by default. Set a positive integer in YAML, override it with `RUSTYSPLASH_ENGINE_PENDING_LIMIT`, or pass `--engine-pending-limit`. The server passes the resolved value directly to the managed engine builder.
 - Bind: `loopback` only in Phase 1. Any other value is refused at start-up with a message naming the phase that adds it. The listener binds `127.0.0.1` and `::1` is not opened.
@@ -18,9 +19,9 @@ Plan Sections 5.4 and 7.9. Phase 1 serves one user on one Mac. Tailnet binding i
 - A sidecar (`--sidecar`) prints one JSON line on stdout announcing the bound loopback address. It uses the requested port or an ephemeral one. It exits when its parent goes away (stdin EOF) or on SIGTERM.
 - After configuration, reserve exclusive ownership of `<home>/engine.lock` through `splash-core`. A second server refuses to start and names the current owner when its record is available. A stale PID cannot prevent a new reservation.
 - Bind the listener while holding the reservation. A bind or announcement failure releases the reservation without starting an engine. Serve `/health` and `/ready` during model loading. Once the engine is ready, publish the address in discovery and return 200 from `/ready`.
-- Shutdown on SIGTERM or SIGINT: stop accepting, give in-flight requests 5 seconds, shut `Splash` down, remove the record.
+- On SIGTERM or SIGINT, stop accepting and drain requests for up to `server.grace_seconds` (default 5). The drain counts against `server.shutdown_timeout_seconds` (default 15). A second signal or the deadline forces engine cleanup even during startup or recovery. The process may still need time to reap the child. Remove the discovery record on clean shutdown.
 - `rustysplash serve` runs the same server in the foreground with the same flags. `rustysplash status` reads the discovery record and prints the server's `/status`.
-- Logs go to stderr through `tracing-subscriber`, one line per event, level from `RUSTYSPLASH_LOG` (default info).
+- Logs go to stderr through `tracing-subscriber`. The default filter is `info`. YAML `log`, `RUSTYSPLASH_LOG` and `--log` follow normal precedence.
 - Both binaries share one library module for configuration and server start, kept inside `bins/rustysplashd` as a library target that `rustysplash` depends on.
 
 ## Risks / Trade-offs

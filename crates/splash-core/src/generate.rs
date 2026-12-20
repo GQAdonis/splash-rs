@@ -11,15 +11,13 @@ use crate::types::{
     ChatRequest, Completion, Event, FinishReason, Message, Role, SamplingOptions, Timings, Usage,
 };
 
-/// The request as the chat layer reads it. Fields this phase does not serve
-/// were refused before this point, so none is passed on.
+/// The request as the chat layer reads it.
 pub(crate) fn to_chat_request(request: ChatRequest) -> splash_chat::ChatRequest {
     splash_chat::ChatRequest {
         model: request.model.unwrap_or_default(),
         messages: request.messages.into_iter().map(to_chat_message).collect(),
         max_tokens: request.max_tokens,
         sampling: to_chat_sampling(request.sampling),
-        unsupported: Vec::new(),
     }
 }
 
@@ -68,9 +66,6 @@ pub(crate) fn chat_start_error(error: &ChatError) -> Error {
 /// A chat layer failure while a request is prepared or decoded.
 pub(crate) fn chat_request_error(error: ChatError) -> Error {
     match error {
-        ChatError::Unsupported { field } => Error::Unsupported {
-            field: field.name().to_owned(),
-        },
         ChatError::InvalidMessages { reason } => Error::InvalidRequest {
             field: "messages".to_owned(),
             message: reason.to_owned(),
@@ -209,8 +204,9 @@ pub(crate) async fn pump(
                 return;
             }
             Some(RequestEvent::Failed(error)) => {
-                tracing::debug!(request_id, error = %error, "request failed");
-                let _ = sender.send(Err(engine_error(error))).await;
+                let error = engine_error(error);
+                tracing::debug!(request_id, code = error.code(), "request failed");
+                let _ = sender.send(Err(error)).await;
                 return;
             }
             None => {

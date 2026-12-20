@@ -141,7 +141,8 @@ impl ChatBody {
         }
         let single = self.n.as_ref().is_none_or(|n| n.as_i64() == Some(1));
         if !single {
-            return Err(ApiError::invalid(
+            return Err(ApiError::invalid_field(
+                "n",
                 "n must be 1: more than one choice is not supported",
             ));
         }
@@ -185,7 +186,7 @@ impl ChatBody {
 }
 
 fn must_be(field: &str, requirement: &str) -> ApiError {
-    ApiError::invalid(format!("{field} must be {requirement}"))
+    ApiError::invalid_field(field, format!("{field} must be {requirement}"))
 }
 
 fn boolean(field: &str, value: Option<&Value>) -> Result<Option<bool>, ApiError> {
@@ -332,9 +333,10 @@ fn part_text(index: usize, position: usize, part: Value) -> Result<String, ApiEr
         Some("text" | "input_text" | "output_text") => "text",
         Some("refusal") => "refusal",
         _ => {
-            return Err(ApiError::invalid(format!(
-                "{field}: only text content parts are supported"
-            )));
+            return Err(ApiError::invalid_field(
+                field.as_str(),
+                format!("{field}: only text content parts are supported"),
+            ));
         }
     };
     match fields.remove(key) {

@@ -22,7 +22,7 @@ mod sampling;
 mod template;
 
 pub use decode::StreamDecoder;
-pub use error::{ChatError, UnsupportedField};
+pub use error::ChatError;
 pub use family::{NEUTRAL_SAMPLING, QWEN_SAMPLING, SamplingDefaults};
 pub use model_files::ModelFiles;
 pub use prepare::PreparedPrompt;

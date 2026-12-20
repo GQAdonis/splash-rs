@@ -8,7 +8,7 @@
 //! environment variable that is set but empty sets nothing.
 
 use std::ffi::OsString;
-use std::num::NonZeroUsize;
+use std::num::{NonZeroU32, NonZeroUsize};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
@@ -22,6 +22,10 @@ const LOOPBACK: &str = "loopback";
 
 const CONFIG_VARIABLE: &str = "RUSTYSPLASH_CONFIG";
 const HOME_VARIABLE: &str = "RUSTYSPLASH_HOME";
+const LOG_VARIABLE: &str = "RUSTYSPLASH_LOG";
+const BODY_LIMIT_VARIABLE: &str = "RUSTYSPLASH_SERVER_BODY_LIMIT_BYTES";
+const GRACE_VARIABLE: &str = "RUSTYSPLASH_SERVER_GRACE_SECONDS";
+const SHUTDOWN_VARIABLE: &str = "RUSTYSPLASH_SERVER_SHUTDOWN_TIMEOUT_SECONDS";
 const BIND_VARIABLE: &str = "RUSTYSPLASH_SERVER_BIND";
 const PORT_VARIABLE: &str = "RUSTYSPLASH_SERVER_PORT";
 const ALLOWED_HOSTS_VARIABLE: &str = "RUSTYSPLASH_SERVER_ALLOWED_HOSTS";
@@ -45,7 +49,13 @@ pub struct ServeArgs {
     /// A YAML configuration file. Environment: RUSTYSPLASH_CONFIG.
     #[arg(long, value_name = "FILE")]
     pub config: Option<PathBuf>,
-    /// The directory of the discovery record and the install salt.
+    /// Print the resolved settings without starting the service.
+    #[arg(long)]
+    pub print_config: bool,
+    /// Log level or filter. File: log. Environment: RUSTYSPLASH_LOG.
+    #[arg(long, value_name = "FILTER")]
+    pub log: Option<String>,
+    /// The discovery record and install salt directory. File: home.
     /// Environment: RUSTYSPLASH_HOME.
     #[arg(long, value_name = "DIR")]
     pub home: Option<PathBuf>,
@@ -65,6 +75,19 @@ pub struct ServeArgs {
         value_delimiter = ','
     )]
     pub allowed_hosts: Vec<String>,
+    /// Positive request body limit in bytes. Default 33554432.
+    /// File: server.body_limit_bytes. Environment: RUSTYSPLASH_SERVER_BODY_LIMIT_BYTES.
+    #[arg(long = "server-body-limit-bytes", value_name = "BYTES")]
+    pub body_limit_bytes: Option<NonZeroUsize>,
+    /// Seconds to drain in-flight HTTP requests. Default 5.
+    /// File: server.grace_seconds. Environment: RUSTYSPLASH_SERVER_GRACE_SECONDS.
+    #[arg(long = "server-grace-seconds", value_name = "SECONDS")]
+    pub grace_seconds: Option<u32>,
+    /// Total seconds for drain, engine shutdown and cleanup. Default 15.
+    /// File: server.shutdown_timeout_seconds.
+    /// Environment: RUSTYSPLASH_SERVER_SHUTDOWN_TIMEOUT_SECONDS.
+    #[arg(long = "server-shutdown-timeout-seconds", value_name = "SECONDS")]
+    pub shutdown_timeout_seconds: Option<NonZeroU32>,
     /// The engine binary; splash.metallib must be beside it. File:
     /// engine.binary. Environment: RUSTYSPLASH_ENGINE_BINARY.
     #[arg(long, value_name = "FILE")]
@@ -119,6 +142,8 @@ pub struct ServeArgs {
 #[derive(Debug, Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 struct FileConfig {
+    home: Option<PathBuf>,
+    log: Option<String>,
     server: Option<ServerSection>,
     engine: Option<EngineSection>,
     privacy: Option<PrivacySection>,
@@ -130,6 +155,9 @@ struct ServerSection {
     bind: Option<String>,
     port: Option<u16>,
     allowed_hosts: Option<Vec<String>>,
+    body_limit_bytes: Option<NonZeroUsize>,
+    grace_seconds: Option<u32>,
+    shutdown_timeout_seconds: Option<NonZeroU32>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -218,9 +246,14 @@ pub enum ConfigError {
 /// What one source sets. A setting the source leaves alone is `None`.
 #[derive(Debug, Default)]
 struct Layer {
+    home: Option<PathBuf>,
+    log: Option<String>,
     bind: Option<String>,
     port: Option<u16>,
     allowed_hosts: Option<Vec<String>>,
+    body_limit_bytes: Option<NonZeroUsize>,
+    grace_seconds: Option<u32>,
+    shutdown_timeout_seconds: Option<NonZeroU32>,
     engine_binary: Option<PathBuf>,
     model: Option<PathBuf>,
     max_context: Option<u32>,
@@ -235,6 +268,13 @@ impl Layer {
     /// from `lower`.
     fn over(self, lower: Self) -> Self {
         Self {
+            home: self.home.or(lower.home),
+            log: self.log.or(lower.log),
+            body_limit_bytes: self.body_limit_bytes.or(lower.body_limit_bytes),
+            grace_seconds: self.grace_seconds.or(lower.grace_seconds),
+            shutdown_timeout_seconds: self
+                .shutdown_timeout_seconds
+                .or(lower.shutdown_timeout_seconds),
             bind: self.bind.or(lower.bind),
             port: self.port.or(lower.port),
             allowed_hosts: self.allowed_hosts.or(lower.allowed_hosts),
@@ -249,8 +289,13 @@ impl Layer {
     }
 
     /// What the flags set.
-    fn from_flags(flags: Flags) -> Self {
+    fn from_flags(flags: ServeArgs) -> Self {
         Self {
+            home: flags.home.filter(|path| is_set(path)),
+            log: flags.log.filter(|value| !value.trim().is_empty()),
+            body_limit_bytes: flags.body_limit_bytes,
+            grace_seconds: flags.grace_seconds,
+            shutdown_timeout_seconds: flags.shutdown_timeout_seconds,
             bind: flags.bind.filter(|value| !value.trim().is_empty()),
             port: flags.port,
             allowed_hosts: Some(flags.allowed_hosts).filter(|hosts| !hosts.is_empty()),
@@ -267,6 +312,11 @@ impl Layer {
     /// What the `RUSTYSPLASH_` variables set.
     fn from_environment() -> Result<Self, ConfigError> {
         Ok(Self {
+            home: env_path(HOME_VARIABLE),
+            log: env_text(LOG_VARIABLE)?,
+            body_limit_bytes: env_parsed(BODY_LIMIT_VARIABLE, parse_number::<NonZeroUsize>)?,
+            grace_seconds: env_parsed(GRACE_VARIABLE, parse_number::<u32>)?,
+            shutdown_timeout_seconds: env_parsed(SHUTDOWN_VARIABLE, parse_number::<NonZeroU32>)?,
             bind: env_text(BIND_VARIABLE)?,
             port: env_parsed(PORT_VARIABLE, parse_number::<u16>)?,
             allowed_hosts: env_text(ALLOWED_HOSTS_VARIABLE)?
@@ -295,6 +345,11 @@ impl Layer {
             }
         };
         Ok(Self {
+            home: file.home.filter(|path| is_set(path)),
+            log: file.log.filter(|value| !value.trim().is_empty()),
+            body_limit_bytes: server.body_limit_bytes,
+            grace_seconds: server.grace_seconds,
+            shutdown_timeout_seconds: server.shutdown_timeout_seconds,
             bind: server.bind.filter(|value| !value.trim().is_empty()),
             port: server.port,
             allowed_hosts: server.allowed_hosts,
@@ -309,24 +364,17 @@ impl Layer {
     }
 }
 
-/// The flags that have a key in the configuration file.
-struct Flags {
-    bind: Option<String>,
-    port: Option<u16>,
-    allowed_hosts: Vec<String>,
-    engine_binary: Option<PathBuf>,
-    model: Option<PathBuf>,
-    max_context: Option<u32>,
-    pending_limit: Option<NonZeroUsize>,
-    max_memory: Option<u64>,
-    engine_args: Vec<String>,
-    log_content: Option<bool>,
-}
-
-/// What a server is started with, after every source has been read. It holds
-/// no secret and no content, so its `Debug` output may be logged.
+/// Resolved settings. Only the redacted operator view may be printed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Config {
+    /// Logging filter directives.
+    pub log: String,
+    /// Largest permitted request body, in bytes.
+    pub body_limit_bytes: usize,
+    /// HTTP drain time within the shutdown budget.
+    pub grace_seconds: u32,
+    /// Total shutdown budget including forced teardown.
+    pub shutdown_timeout_seconds: u32,
     /// The port to listen on; `None` takes the default of the mode
     /// ([`DEFAULT_PORT`], or a free port for a sidecar). The listener is
     /// always on 127.0.0.1.
@@ -360,36 +408,13 @@ impl Config {
     /// key this server does not know, an environment variable whose value
     /// cannot be read, a bind other than `loopback`, `log_content` set to
     /// true, a missing model directory and a memory size that cannot be read.
-    pub fn load(args: ServeArgs) -> Result<Self, ConfigError> {
-        let ServeArgs {
-            config,
-            home,
-            bind,
-            port,
-            allowed_hosts,
-            engine_binary,
-            model,
-            max_context,
-            pending_limit,
-            max_memory,
-            engine_args,
-            log_content,
-        } = args;
-        let flags = Layer::from_flags(Flags {
-            bind,
-            port,
-            allowed_hosts,
-            engine_binary,
-            model,
-            max_context,
-            pending_limit,
-            max_memory,
-            engine_args,
-            log_content,
-        });
-        let config_path = config
+    pub fn load(mut args: ServeArgs) -> Result<Self, ConfigError> {
+        let config_path = args
+            .config
+            .take()
             .filter(|path| is_set(path))
             .or_else(|| env_path(CONFIG_VARIABLE));
+        let flags = Layer::from_flags(args);
         let file = match config_path.as_deref() {
             Some(path) => read_file(path)?,
             None => Layer::default(),
@@ -403,14 +428,18 @@ impl Config {
             return Err(ConfigError::LogContent);
         }
         Ok(Self {
+            log: resolved.log.unwrap_or_else(|| "info".to_owned()),
+            body_limit_bytes: resolved
+                .body_limit_bytes
+                .map_or(splash_api::DEFAULT_BODY_LIMIT_BYTES, NonZeroUsize::get),
+            grace_seconds: resolved.grace_seconds.unwrap_or(5),
+            shutdown_timeout_seconds: resolved.shutdown_timeout_seconds.map_or(15, NonZeroU32::get),
             port: resolved.port,
             allowed_hosts: match resolved.allowed_hosts {
                 Some(names) => AllowedHosts::from_names(names).ok_or(ConfigError::AllowedHosts)?,
                 None => AllowedHosts::default(),
             },
-            home: home
-                .filter(|path| is_set(path))
-                .or_else(|| env_path(HOME_VARIABLE)),
+            home: resolved.home,
             engine_binary: resolved.engine_binary,
             model: resolved.model.ok_or(ConfigError::MissingModel)?,
             max_context: resolved.max_context,
@@ -419,6 +448,40 @@ impl Config {
                 .unwrap_or(splash_core::DEFAULT_PENDING_LIMIT),
             max_memory_bytes: resolved.max_memory_bytes,
             extra_engine_args: resolved.extra_engine_args.unwrap_or_default(),
+        })
+    }
+
+    pub(crate) fn listen_port(&self, sidecar: bool) -> u16 {
+        self.port.unwrap_or(if sidecar { 0 } else { DEFAULT_PORT })
+    }
+
+    /// Avoid exposing user-supplied engine arguments or log filter values.
+    pub(crate) fn effective(&self, sidecar: bool) -> serde_json::Value {
+        let log = match self.log.as_str() {
+            "off" | "error" | "warn" | "info" | "debug" | "trace" => self.log.as_str(),
+            _ => "<custom filter redacted>",
+        };
+        serde_json::json!({
+            "sidecar": sidecar,
+            "home": self.home.as_deref().map(|path| path.display().to_string()),
+            "log": log,
+            "server": {
+                "bind": LOOPBACK,
+                "port": self.listen_port(sidecar),
+                "allowed_hosts": self.allowed_hosts.names(),
+                "body_limit_bytes": self.body_limit_bytes,
+                "grace_seconds": self.grace_seconds,
+                "shutdown_timeout_seconds": self.shutdown_timeout_seconds,
+            },
+            "engine": {
+                "binary": self.engine_binary.as_deref().map(|path| path.display().to_string()),
+                "model": self.model.display().to_string(),
+                "max_context": self.max_context,
+                "pending_limit": self.pending_limit.get(),
+                "max_memory": self.max_memory_bytes,
+                "extra_args_count": self.extra_engine_args.len(),
+            },
+            "privacy": { "log_content": false },
         })
     }
 }

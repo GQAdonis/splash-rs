@@ -113,16 +113,11 @@ impl Splash {
     ///
     /// [`Error::Unsupported`], [`Error::InvalidRequest`] and
     /// [`Error::ContextLength`] for a request that cannot be served;
-    /// [`Error::NotReady`], [`Error::EngineRecovering`], [`Error::EngineFailed`]
+    /// [`Error::NotReady`], [`Error::EngineBusy`], [`Error::EngineRecovering`], [`Error::EngineFailed`]
     /// and [`Error::Stopped`] for the engine's state; [`Error::EngineRequest`]
     /// when the engine refuses the request; [`Error::Remote`] and [`Error::Io`]
     /// from an attached server.
     pub async fn chat_stream(&self, request: ChatRequest) -> Result<ChatStream, Error> {
-        if let Some(field) = request.unsupported_fields.first() {
-            return Err(Error::Unsupported {
-                field: field.clone(),
-            });
-        }
         let default = self.inner.default_deadline;
         let deadline = request
             .deadline

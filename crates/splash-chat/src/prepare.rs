@@ -72,9 +72,6 @@ pub(crate) fn prepare(
     model: &ModelFiles,
     request: &ChatRequest,
 ) -> Result<PreparedPrompt, ChatError> {
-    if let Some(&field) = request.unsupported.first() {
-        return Err(ChatError::Unsupported { field });
-    }
     let sampling = sampling::resolve(&request.sampling, model.sampling_defaults())?;
     let max_output_tokens = max_output_tokens(request.max_tokens)?;
     let turns = turns(model, &request.messages)?;

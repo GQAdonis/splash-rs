@@ -38,7 +38,7 @@ pub struct ReadyEvent {
 }
 
 /// The start failed. Sent in place of Ready; the engine then exits.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct StartFailedEvent {
     /// Why the start failed.
     pub kind: StartFailureKind,
@@ -52,6 +52,17 @@ pub struct StartFailedEvent {
     pub plan_context_tokens: u32,
     /// The engine's description; invalid UTF-8 is replaced.
     pub message: String,
+}
+
+impl fmt::Debug for StartFailedEvent {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("StartFailedEvent")
+            .field("kind", &self.kind)
+            .field("bound", &self.bound)
+            .field("message_bytes", &self.message.len())
+            .finish_non_exhaustive()
+    }
 }
 
 /// A request started.
@@ -178,7 +189,7 @@ pub struct DoneEvent {
 }
 
 /// A request or the engine failed.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct ErrorEvent {
     /// How far the failure reaches.
     pub failure_class: FailureClass,
@@ -196,6 +207,18 @@ pub struct ErrorEvent {
     pub code: String,
     /// The engine's description; invalid UTF-8 is replaced.
     pub message: String,
+}
+
+impl fmt::Debug for ErrorEvent {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("ErrorEvent")
+            .field("failure_class", &self.failure_class)
+            .field("request_id", &self.request_id)
+            .field("code", &self.code)
+            .field("message_bytes", &self.message.len())
+            .finish_non_exhaustive()
+    }
 }
 
 /// The status document. `Debug` prints the JSON's length, not its bytes.

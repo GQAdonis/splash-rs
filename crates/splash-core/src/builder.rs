@@ -261,6 +261,32 @@ mod start {
         default_deadline: std::time::Duration,
     }
 
+    /// Stop one reserved engine, even while its first launch is in progress.
+    /// A handle cannot affect an engine started by a later reservation.
+    #[cfg(feature = "managed")]
+    #[derive(Clone, Debug)]
+    pub struct ShutdownHandle(splash_engine::Shutdown);
+
+    #[cfg(feature = "managed")]
+    impl ShutdownHandle {
+        /// Request a graceful stop, or prevent an unstarted engine from launching.
+        pub fn request(&self) {
+            self.0.request();
+        }
+
+        /// Escalate to immediate termination.
+        pub fn force(&self) {
+            self.0.force();
+        }
+
+        /// Wait for teardown, or return immediately if launch has not begun.
+        /// If the OS cannot reap a killed child within the stop budget, the
+        /// supervisor retains the engine lock and continues waiting in the background.
+        pub async fn wait(&self) {
+            self.0.wait().await;
+        }
+    }
+
     #[cfg(feature = "managed")]
     impl SplashBuilder {
         /// Claim the engine before binding a listener. Unlike [`Self::build`],
@@ -314,6 +340,7 @@ mod start {
                 max_memory_bytes: self.max_memory_bytes,
                 extra_engine_args: self.extra_engine_args,
                 owner,
+                shutdown: splash_engine::Shutdown::default(),
             };
             Ok(Claim::Reserved(EngineReservation {
                 settings,
@@ -324,6 +351,12 @@ mod start {
 
     #[cfg(feature = "managed")]
     impl EngineReservation {
+        /// Get a control handle before starting a potentially long model load.
+        #[must_use]
+        pub fn shutdown_handle(&self) -> ShutdownHandle {
+            ShutdownHandle(self.settings.shutdown.clone())
+        }
+
         /// Launch the reserved engine and wait for it to be ready.
         ///
         /// # Errors
@@ -369,4 +402,4 @@ mod start {
 }
 
 #[cfg(feature = "managed")]
-pub use start::EngineReservation;
+pub use start::{EngineReservation, ShutdownHandle};

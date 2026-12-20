@@ -61,19 +61,53 @@ pub(crate) struct WireError {
     kind: Option<String>,
     #[serde(default)]
     code: Option<String>,
+    param: Option<String>,
+    prompt_tokens: Option<u32>,
+    limit: Option<u32>,
+    retry_after_seconds: Option<u32>,
+    engine_code: Option<String>,
+    retryable: Option<bool>,
 }
 
 impl WireError {
     /// The error as the library reports it, with the response's status.
     pub(crate) fn into_error(self, status: u16, retry_after: Option<u32>) -> Error {
+        let delay = retry_after.or(self.retry_after_seconds);
+        if let Some(code) = self.engine_code {
+            return Error::EngineRequest {
+                code,
+                message: self.message,
+                retryable: self.retryable.unwrap_or(false),
+                retry_after_seconds: delay.unwrap_or(0),
+            };
+        }
         let code = self
             .code
             .or(self.kind)
             .unwrap_or_else(|| "http_error".to_owned());
-        match code.as_str() {
-            "frontend_overloaded" => Error::EngineBusy {
-                retry_after_seconds: retry_after.unwrap_or(BUSY_RETRY_SECONDS),
+        // Preserve the response if an older server omitted context counts.
+        if let ("context_length_exceeded", Some(prompt_tokens), Some(limit)) =
+            (code.as_str(), self.prompt_tokens, self.limit)
+        {
+            return Error::ContextLength { prompt_tokens, limit };
+        }
+        match (code.as_str(), self.param) {
+            ("frontend_overloaded", _) => Error::EngineBusy {
+                retry_after_seconds: delay.unwrap_or(BUSY_RETRY_SECONDS),
             },
+            ("engine_recovering", _) => Error::EngineRecovering {
+                retry_after_seconds: delay.unwrap_or(1),
+            },
+            ("engine_failed", _) => Error::EngineFailed {
+                reason: "the attached server stopped restarting the engine".to_owned(),
+            },
+            ("not_ready", _) => Error::NotReady,
+            ("server_shutdown", _) => Error::Stopped,
+            ("invalid_request_error", Some(field)) => Error::InvalidRequest {
+                field,
+                message: self.message,
+            },
+            ("unsupported_field", Some(field)) => Error::Unsupported { field },
             _ => Error::Remote {
                 status,
                 code,

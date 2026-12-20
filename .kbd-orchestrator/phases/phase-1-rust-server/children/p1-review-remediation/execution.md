@@ -84,3 +84,54 @@ Added ChatTemplate Send + Sync invariant in template.rs. dependency-evidence.md 
 
 The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
 - crates/splash-chat/src/template.rs
+
+## p1r-lifecycle · 1.1
+
+M1–M8, M10 and M12 confirmed by source. M13 shares A’s lock fix. API error/request and core attach/sse preserve parameters, context counts, engine codes and retry hints. Core types and status are extensible. Protocol event, engine errors, serving and launch restrict engine message text to the requester. API log/stream carry the request ID. Chat request, prepare, lib and error remove duplicate refusal policy. Core stream owns pump tasks. New engine shutdown.rs tracks escalation and supervisor joins, process owns pipes and supervisor keeps the lock through reaping. Core builder and managed expose shutdown during launch. Daemon config, logging, serve and example YAML show layered settings, printable redacted JSON and one 15-second total deadline with a 5-second drain. A second signal forces cleanup. The last tenth (up to 1s) is reserved for forced cleanup. A missed deadline reports failure. CLI handles extensible mode. Harness procs, host, server, world and p1 report forced cleanup, including a 17-second grace for the daemon. Six design files reflect behavior. No acceptance control was changed. OS delays after kill can outlast the caller.
+
+The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
+- bins/rustysplash/src/main.rs
+- bins/rustysplashd/rustysplashd.example.yaml
+- bins/rustysplashd/src/config.rs
+- bins/rustysplashd/src/logging.rs
+- bins/rustysplashd/src/serve.rs
+- crates/splash-api/src/error.rs
+- crates/splash-api/src/log.rs
+- crates/splash-api/src/request.rs
+- crates/splash-api/src/state.rs
+- crates/splash-api/src/stream.rs
+- crates/splash-chat/src/error.rs
+- crates/splash-chat/src/lib.rs
+- crates/splash-chat/src/prepare.rs
+- crates/splash-chat/src/request.rs
+- crates/splash-core/src/attach.rs
+- crates/splash-core/src/builder.rs
+- crates/splash-core/src/error.rs
+- crates/splash-core/src/generate.rs
+- crates/splash-core/src/lib.rs
+- crates/splash-core/src/managed.rs
+- crates/splash-core/src/splash.rs
+- crates/splash-core/src/sse.rs
+- crates/splash-core/src/status.rs
+- crates/splash-core/src/stream.rs
+- crates/splash-core/src/types.rs
+- crates/splash-engine/src/engine.rs
+- crates/splash-engine/src/error.rs
+- crates/splash-engine/src/launch.rs
+- crates/splash-engine/src/lib.rs
+- crates/splash-engine/src/process.rs
+- crates/splash-engine/src/serving.rs
+- crates/splash-engine/src/shutdown.rs
+- crates/splash-engine/src/supervisor.rs
+- crates/splash-protocol/src/event.rs
+- features/src/host.rs
+- features/src/procs.rs
+- features/src/server.rs
+- features/tests/p1.rs
+- features/tests/steps/world.rs
+- openspec/changes/p1-behaviour-scenarios/design.md
+- openspec/changes/p1-chat-minimal/design.md
+- openspec/changes/p1-core-library/design.md
+- openspec/changes/p1-engine-supervisor/design.md
+- openspec/changes/p1-http-api/design.md
+- openspec/changes/p1-server-and-cli/design.md

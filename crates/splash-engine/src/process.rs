@@ -10,11 +10,13 @@ use splash_protocol::{Event, FrameDecoder, ProtocolError};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 use tokio::sync::mpsc;
+use tokio::task::JoinSet;
 use tokio::time::{Instant, timeout};
 
 use crate::budgets::{STOP, WRITE_PROGRESS};
 use crate::config::EngineConfig;
 use crate::error::EngineError;
+use crate::shutdown::Stop;
 
 /// Tells the engine to act on SIGTERM and SIGINT only when its parent sent
 /// them, as upstream's server sets it (`server/runtime.py` `_spawn`).
@@ -84,6 +86,7 @@ enum Waited {
 /// Dropping it kills the child (`kill_on_drop`) and closes its stdin.
 pub(crate) struct EngineProcess {
     child: Child,
+    pipes: JoinSet<()>,
     pid: u32,
     /// Whole encoded frames for the writer task. Dropping it closes stdin.
     pub(crate) frames: mpsc::Sender<Vec<u8>>,
@@ -123,11 +126,13 @@ impl EngineProcess {
         let pid = child.id().unwrap_or_default();
         let (frames, queued_frames) = mpsc::channel(WRITER_QUEUE_FRAMES);
         let (signal_sender, signals) = mpsc::channel(SIGNAL_QUEUE);
-        tokio::spawn(read_events(stdout, signal_sender.clone()));
-        tokio::spawn(write_frames(stdin, queued_frames, signal_sender));
+        let mut pipes = JoinSet::new();
+        pipes.spawn(read_events(stdout, signal_sender.clone()));
+        pipes.spawn(write_frames(stdin, queued_frames, signal_sender));
         tracing::info!(pid, relaunch = relaunch_context.is_some(), "engine spawned");
         Ok(Self {
             child,
+            pipes,
             pid,
             frames,
             signals,
@@ -140,49 +145,59 @@ impl EngineProcess {
         self.pid
     }
 
-    /// Stops a healthy engine: closes stdin, gives it the stop budget to exit
-    /// on that, then SIGTERM, then SIGKILL after the stop budget, then one
-    /// more stop budget for the exit.
-    pub(crate) async fn shutdown(self) -> String {
-        let Self {
-            mut child,
-            frames,
-            mut signals,
-            ..
-        } = self;
-        drop(frames);
-        let status = match wait_exit(&mut child, &mut signals, STOP).await {
-            Waited::Exited(status) => status,
-            Waited::StillRunning => end_child(&mut child, &mut signals, false).await,
-        };
-        describe_exit(status)
+    /// Give the engine time to exit on stdin EOF.
+    pub(crate) async fn shutdown(self, stop: &Stop) -> String {
+        self.finish(stop, true).await
     }
 
-    /// Stops a failed engine: SIGTERM, then SIGKILL after the stop budget, and
-    /// returns only once the process is reaped, so that a relaunch never runs
-    /// beside it.
-    pub(crate) async fn terminate(self) -> String {
+    /// Stop a failed engine without the initial EOF grace period.
+    pub(crate) async fn terminate(self, stop: &Stop) -> String {
+        self.finish(stop, false).await
+    }
+
+    async fn finish(self, stop: &Stop, graceful: bool) -> String {
         let Self {
             mut child,
+            mut pipes,
             frames,
             mut signals,
             ..
         } = self;
         drop(frames);
-        describe_exit(end_child(&mut child, &mut signals, true).await)
+        let status = end_child(&mut child, &mut signals, stop, graceful).await;
+        // No future pipe activity can affect the reaped child. Abort blocked
+        // sends and join both tasks before releasing ownership.
+        pipes.shutdown().await;
+        describe_exit(status)
     }
 }
 
-/// SIGTERM, the stop budget, SIGKILL, then the wait for the exit: one stop
-/// budget, or as long as it takes when `until_reaped` is set.
+/// Escalation cancels only a wait. Keep the same child handle until reaped.
 async fn end_child(
     child: &mut Child,
     signals: &mut mpsc::Receiver<ProcessSignal>,
-    until_reaped: bool,
+    stop: &Stop,
+    graceful: bool,
 ) -> Option<ExitStatus> {
-    send_terminate(child);
-    if let Waited::Exited(status) = wait_exit(child, signals, STOP).await {
-        return status;
+    // Child::wait and the pipe receiver are cancellation-safe. A pending
+    // force takes priority even if the grace timer has already expired.
+    tokio::select! {
+        biased;
+        () = stop.forced() => {}
+        outcome = async {
+            if graceful {
+                let outcome = wait_exit(child, signals, STOP).await;
+                if matches!(outcome, Waited::Exited(_)) {
+                    return outcome;
+                }
+            }
+            send_terminate(child);
+            wait_exit(child, signals, STOP).await
+        } => {
+            if let Waited::Exited(status) = outcome {
+                return status;
+            }
+        }
     }
     if let Err(error) = child.start_kill() {
         tracing::debug!(error = %error.kind(), "SIGKILL was not delivered to the engine");
@@ -195,9 +210,9 @@ async fn end_child(
             waited_seconds = STOP.as_secs(),
             "the engine has not exited after SIGKILL"
         );
-        if !until_reaped {
-            return None;
-        }
+        // Let shutdown callers return at the budget, but retain ownership
+        // here until the OS confirms exit. A relaunch cannot overlap it.
+        stop.overdue();
     }
 }
 

@@ -18,8 +18,8 @@ use crate::error::SupportError;
 const ENGINE_COMMAND: &str = "serve-native";
 /// How often a wait looks at a process again.
 const POLL: Duration = Duration::from_millis(200);
-/// How long a process gets to end after SIGTERM.
-const TERMINATE_GRACE: Duration = Duration::from_secs(15);
+/// The daemon's 15-second shutdown bound plus two seconds to observe its exit.
+const TERMINATE_GRACE: Duration = Duration::from_secs(17);
 /// How long a process gets to disappear after SIGKILL.
 const KILL_GRACE: Duration = Duration::from_secs(10);
 
@@ -249,28 +249,52 @@ pub fn tree_pids(pid: u32) -> Vec<u32> {
         .unwrap_or_else(|_| vec![pid])
 }
 
-/// Stops a process the scenario started and the processes in `tree`, which
-/// were at or below it: SIGTERM and a wait for the process, then SIGKILL for
-/// it and for each of the others. Returns how many of those processes still
-/// exist afterwards.
+/// Only judge exits requested by cleanup. LIB-3 deliberately kills its host,
+/// and a rejected startup can already have ended before cleanup starts.
+async fn terminate(child: &mut Child, pid: u32) -> bool {
+    match child.try_wait() {
+        Ok(Some(_)) => return true,
+        Ok(None) => {}
+        Err(error) => {
+            eprintln!("p1: pid {pid} exit status unavailable ({:?})", error.kind());
+            return false;
+        }
+    }
+    if let Err(error) = send(pid, Signal::SIGTERM, "SIGTERM") {
+        eprintln!("p1: {error}");
+        return false;
+    }
+    // Child::wait is cancellation safe. On timeout the caller retains the
+    // handle for forced cleanup and the failed shutdown stays observable.
+    match tokio::time::timeout(TERMINATE_GRACE, child.wait()).await {
+        Ok(Ok(status)) if status.success() => return true,
+        Ok(Ok(status)) => eprintln!("p1: pid {pid} exited after SIGTERM with {status}"),
+        Ok(Err(error)) => eprintln!("p1: pid {pid} wait failed ({:?})", error.kind()),
+        Err(_) => eprintln!(
+            "p1: pid {pid} did not exit within {} seconds of SIGTERM",
+            TERMINATE_GRACE.as_secs()
+        ),
+    }
+    false
+}
+
+/// Stops a scenario process and its descendants. Count shutdown failures
+/// even when SIGKILL subsequently removes every process.
 pub async fn stop_tree(child: &mut Child, pid: u32, tree: &[u32]) -> usize {
-    let ended = matches!(child.try_wait(), Ok(Some(_)));
-    if !ended {
-        let terminated = send(pid, Signal::SIGTERM, "SIGTERM").is_ok()
-            && tokio::time::timeout(TERMINATE_GRACE, child.wait())
-                .await
-                .is_ok();
-        if !terminated && child.kill().await.is_err() {
-            return tree.len().max(1);
-        }
+    let terminated = terminate(child, pid).await;
+    let mut failures = usize::from(!terminated);
+    if !terminated
+        && child.id().is_some()
+        && !matches!(tokio::time::timeout(KILL_GRACE, child.kill()).await, Ok(Ok(())))
+    {
+        eprintln!("p1: could not confirm forced cleanup of pid {pid}");
     }
-    let mut survivors = usize::from(is_alive(pid));
     for other in tree.iter().copied().filter(|other| *other != pid) {
-        let gone = !is_alive(other)
-            || (kill_process(other).is_ok() && wait_until_gone(other, KILL_GRACE).await);
-        if !gone {
-            survivors += 1;
+        if is_alive(other) {
+            failures += 1;
+            let gone = kill_process(other).is_ok() && wait_until_gone(other, KILL_GRACE).await;
+            eprintln!("p1: descendant pid {other} required forced cleanup, gone={gone}");
         }
     }
-    survivors
+    failures
 }

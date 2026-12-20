@@ -172,13 +172,13 @@ impl Server {
         }
     }
 
-    /// Stops the server and everything below it. Returns how many of those
-    /// processes still exist afterwards.
+    /// Stops the server and its descendants. Returns the number of shutdown
+    /// failures, including any that required forced cleanup.
     pub async fn stop(mut self) -> usize {
         let tree = procs::tree_pids(self.pid);
-        let survivors = procs::stop_tree(&mut self.child, self.pid, &tree).await;
+        let failures = procs::stop_tree(&mut self.child, self.pid, &tree).await;
         drop(self.stdin.take());
-        survivors
+        failures
     }
 }
 

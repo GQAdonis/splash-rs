@@ -9,6 +9,7 @@ use crate::config::EngineConfig;
 use crate::error::EngineError;
 use crate::process::{EngineProcess, ProcessSignal};
 use crate::restart::is_permanent;
+use crate::shutdown::Stop;
 
 /// An engine that reached Ready.
 pub(crate) struct Launched {
@@ -47,7 +48,7 @@ impl LaunchFailure {
 pub(crate) async fn launch<S, W>(
     config: &EngineConfig,
     relaunch_context: Option<u32>,
-    cancelled: impl Future<Output = ()>,
+    stop: &Stop,
     on_spawn: S,
     on_warming: W,
 ) -> Result<Launched, LaunchFailure>
@@ -55,6 +56,9 @@ where
     S: FnOnce(Instant),
     W: Fn(WarmingEvent),
 {
+    if stop.requested() {
+        return Err(LaunchFailure::after_spawn(EngineError::Stopped));
+    }
     let mut process =
         EngineProcess::spawn(config, relaunch_context).map_err(|error| LaunchFailure {
             error,
@@ -65,8 +69,9 @@ where
     // Dropping the read only abandons a pending recv. This task retains the
     // process and the ownership guard until termination has finished.
     let outcome = tokio::select! {
-        () = cancelled => {
-            process.terminate().await;
+        biased;
+        () = stop.stopping() => {
+            process.terminate(stop).await;
             return Err(LaunchFailure::after_spawn(EngineError::Stopped));
         }
         result = timeout(config.ready_timeout, await_ready(&mut process, &on_warming)) => result,
@@ -93,7 +98,7 @@ where
         }),
     };
     let pid = process.pid();
-    let exit = process.terminate().await;
+    let exit = process.terminate(stop).await;
     tracing::warn!(pid, error = %failure.error, exit = %exit, "engine start failed");
     Err(failure)
 }
@@ -120,7 +125,6 @@ where
                 return Err(LaunchFailure {
                     error: EngineError::StartFailed {
                         kind: failed.kind,
-                        message: failed.message,
                         permanent: is_permanent(failed.kind),
                     },
                     start_kind: Some(failed.kind),

@@ -18,7 +18,7 @@ Model directory (installed by upstream tooling): `tokenizer/tokenizer.json`, `to
 - Streaming decode: a per-request decoder that takes token batches and returns only complete UTF-8 text, skipping special tokens, holding back an incomplete character until the next batch.
 - Start-up check against the engine's Ready: the tokenizer's vocabulary size is not greater than Ready's (upstream's rule; the Qwen4 tokenizer holds 248077 ids and the engine declares 248320), and Ready's stop tokens exist in the vocabulary. A violation is a start error. Corrected 2026-12-19 from "equals", which the source contradicts.
 - Sampling: defaults per family come from `install/families.py`; Phase 1 reads the Qwen4-35B-A3B values from that file into a constant table and validates client values with the engine's ranges (`engine-protocol.md` section 4).
-- Fields Phase 1 does not serve (tools, tool_choice, response_format, image content, reasoning controls) are refused with a typed unsupported error, never ignored.
+- `splash-api` owns the list of refused wire fields and rejects unsupported input before chat preparation. The typed chat request carries only supported options. Neither the library nor the chat layer maintains a second list.
 
 ## Risks / Trade-offs
 
