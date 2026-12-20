@@ -24,12 +24,12 @@ Upstream behaviour: `docs/discovery/engine-protocol.md` sections 1, 6, 8, 9 and 
 - Not in Phase 1: re-running a request that had produced no output on the new engine, quarantine of request fingerprints, and the display-stall prefill change. Upstream does all three. They are listed as follow-on work.
 - Normal shutdown closes stdin and allows up to 15 seconds for exit before SIGTERM, then up to 15 more before SIGKILL. A forced stop skips the remaining grace periods. Only the child owner signals the process. A shutdown request persists through launch, recovery and teardown. If the host dies, the kernel closes the pipe and the engine sees EOF.
 - Shutdown and terminal failure publish Stopped or Failed before closing admission. The supervisor refuses queued and in-flight calls before the bounded final stop. Concurrent shutdown callers wait for cleanup. A recoverable fault still answers Recovering while the previous engine is reaped.
-- State is published on a `tokio::sync::watch` channel: Starting (with warm-up steps), Ready (with the Ready values), Recovering (with the next attempt time), Failed, Stopped.
+- State is published on a `tokio::sync::watch` channel. New subscribers can read the current state immediately. Their first change notification waits for a subsequent update, and multiple changes can coalesce.
+- During recovery, compute retry advice when a caller asks. Before relaunch, include the remaining backoff and previous startup duration. After spawn, use the next remaining startup bound. Round up and clamp to 1–59 seconds.
 
 ## Risks / Trade-offs
 
-- The daemon's deadline triggers forced termination. It cannot guarantee immediate OS exit. After the post-kill wait expires, callers may return while the supervisor retains ownership until it can reap the child. No replacement may launch alongside that child.
-
+- The daemon reserves time for forced termination inside its shutdown deadline. The deadline bounds how long the daemon waits for confirmation. If the OS delays reaping, a supervisor on a live runtime retains ownership until it reaps the child.
 - None of the failure paths has been observed against the real engine; they are read from the source.
 - Leaving out re-run means a crash fails more requests than upstream would. NFR-4 asks for queued requests to survive "where the engine supports it".
 - A status probe every 10 s adds frames the engine must answer during generation. Upstream does the same.

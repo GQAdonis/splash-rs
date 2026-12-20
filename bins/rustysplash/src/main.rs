@@ -1,10 +1,11 @@
 //! The RustySplash command line.
 
+use std::io::{self, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
-use rustysplashd::ServeArgs;
+use rustysplashd::{ServeArgs, StatusConfig};
 use splash_core::{EngineMode, Error, LifecycleState, Splash, Status};
 
 /// Runs and inspects a RustySplash server on this Mac.
@@ -26,9 +27,15 @@ enum Command {
 
 #[derive(Debug, Args)]
 struct StatusArgs {
-    /// The directory of the discovery record.
-    #[arg(long, value_name = "DIR", env = "RUSTYSPLASH_HOME")]
+    /// A YAML configuration file. Environment: RUSTYSPLASH_CONFIG.
+    #[arg(long, value_name = "FILE")]
+    config: Option<PathBuf>,
+    /// The directory of the discovery record. File: home. Environment: RUSTYSPLASH_HOME.
+    #[arg(long, value_name = "DIR")]
     home: Option<PathBuf>,
+    /// Print the resolved home without contacting the server.
+    #[arg(long)]
+    print_config: bool,
 }
 
 fn main() -> ExitCode {
@@ -43,12 +50,26 @@ fn serve(args: ServeArgs) -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("rustysplash: {error}");
-            ExitCode::FAILURE
+            error.exit_code()
         }
     }
 }
 
 fn status(args: StatusArgs) -> ExitCode {
+    let config = match StatusConfig::load(args.config, args.home) {
+        Ok(config) => config,
+        Err(error) => {
+            eprintln!("rustysplash: {error}");
+            return ExitCode::from(2);
+        }
+    };
+    if args.print_config {
+        if let Err(error) = writeln!(io::stdout().lock(), "{}", config.effective()) {
+            eprintln!("rustysplash: cannot print the resolved configuration: {error}");
+            return ExitCode::FAILURE;
+        }
+        return ExitCode::SUCCESS;
+    }
     let runtime = match tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
@@ -59,14 +80,14 @@ fn status(args: StatusArgs) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match runtime.block_on(read_status(args.home)) {
+    match runtime.block_on(read_status(config.home)) {
         Ok(status) => {
             print_status(&status);
             ExitCode::SUCCESS
         }
         Err(Error::NoRunningServer { .. }) => {
-            println!("no RustySplash server is running");
-            ExitCode::FAILURE
+            eprintln!("rustysplash: no RustySplash server is running");
+            ExitCode::from(3)
         }
         Err(error) => {
             eprintln!("rustysplash: {error}");
@@ -76,12 +97,14 @@ fn status(args: StatusArgs) -> ExitCode {
 }
 
 /// Reads the discovery record and asks the server it names for its status.
-async fn read_status(home: Option<PathBuf>) -> Result<Status, Error> {
-    let mut builder = Splash::builder().mode(EngineMode::Attach);
-    if let Some(home) = home.filter(|path| !path.as_os_str().is_empty()) {
-        builder = builder.home(home);
-    }
-    builder.build().await?.status().await
+async fn read_status(home: PathBuf) -> Result<Status, Error> {
+    Splash::builder()
+        .mode(EngineMode::Attach)
+        .home(home)
+        .build()
+        .await?
+        .status()
+        .await
 }
 
 fn print_status(status: &Status) {

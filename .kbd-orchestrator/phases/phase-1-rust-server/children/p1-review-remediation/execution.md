@@ -39,6 +39,7 @@ H4 confirmed at the unauthenticated loopback boundary. New authority.rs rejects 
 The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
 - bins/rustysplashd/src/config.rs
 - bins/rustysplashd/src/serve.rs
+- crates/splash-api/src/authority.rs
 - crates/splash-api/src/lib.rs
 - crates/splash-api/src/state.rs
 - openspec/changes/p1-http-api/design.md
@@ -135,3 +136,33 @@ The recall described older Phase 1 work. The signed binding still governs. No un
 - openspec/changes/p1-engine-supervisor/design.md
 - openspec/changes/p1-http-api/design.md
 - openspec/changes/p1-server-and-cli/design.md
+
+## p1r-diagnostics · 1.1
+
+L1, L3–6, L8, L13 and L14. Core status handles unknown variants. Core builder, home, locate and lib expose one resolve_home helper and leave configuration to callers. Managed status and engine clock, state, supervisor and handle use current retry hints. Subscriptions mark the initial state seen. Protocol status Debug omits nested JSON. Cargo.toml drops unused workspace entries only. Daemon config, logging, lib, serve and both main files validate log filters, handle SIGHUP and implement stderr and exit codes. Status shares home selection and supports --print-config without loading a model. Example YAML and designs explain the behavior. A bare tracing target is valid syntax. No new CLI settings for the sidecar launch mode. Source references are in dependency-evidence.md.
+
+The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
+- bins/rustysplash/src/main.rs
+- bins/rustysplashd/rustysplashd.example.yaml
+- bins/rustysplashd/src/config.rs
+- bins/rustysplashd/src/lib.rs
+- bins/rustysplashd/src/logging.rs
+- bins/rustysplashd/src/main.rs
+- bins/rustysplashd/src/serve.rs
+- Cargo.toml
+- crates/splash-core/src/builder.rs
+- crates/splash-core/src/home.rs
+- crates/splash-core/src/lib.rs
+- crates/splash-core/src/locate.rs
+- crates/splash-core/src/managed.rs
+- crates/splash-core/src/status.rs
+- crates/splash-engine/src/clock.rs
+- crates/splash-engine/src/engine.rs
+- crates/splash-engine/src/state.rs
+- crates/splash-engine/src/supervisor.rs
+- crates/splash-protocol/src/status.rs
+- openspec/changes/p1-core-library/design.md
+- openspec/changes/p1-engine-protocol-codec/design.md
+- openspec/changes/p1-engine-supervisor/design.md
+- openspec/changes/p1-server-and-cli/design.md
+- openspec/changes/p1-workspace-scaffold/design.md

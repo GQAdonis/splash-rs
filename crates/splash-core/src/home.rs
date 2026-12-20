@@ -5,25 +5,26 @@ use std::path::{Path, PathBuf};
 
 use crate::error::Error;
 
-/// The environment variable that names the home directory.
-const HOME_VARIABLE: &str = "RUSTYSPLASH_HOME";
-/// The home directory below the user's own, where the variable is unset.
+/// The default directory below the user's own home.
 const DEFAULT_HOME: &str = "Library/Application Support/RustySplash";
 
-/// The home directory: `explicit`, else `RUSTYSPLASH_HOME`, else
-/// `~/Library/Application Support/RustySplash`.
-pub(crate) fn resolve(explicit: Option<&Path>) -> Result<PathBuf, Error> {
+/// Return the host's configured home or `~/Library/Application Support/RustySplash`.
+/// This uses the same default as [`crate::SplashBuilder::home`] without creating
+/// the directory or starting an engine.
+///
+/// # Errors
+///
+/// Returns [`Error::Start`] when no explicit path was provided and `HOME` is
+/// unset or empty.
+pub fn resolve(explicit: Option<&Path>) -> Result<PathBuf, Error> {
     if let Some(path) = explicit {
         return Ok(path.to_path_buf());
-    }
-    if let Some(path) = std::env::var_os(HOME_VARIABLE).filter(|value| !value.is_empty()) {
-        return Ok(PathBuf::from(path));
     }
     let user_home = std::env::var_os("HOME")
         .filter(|value| !value.is_empty())
         .ok_or_else(|| Error::Start {
             message: format!(
-                "no home directory: set {HOME_VARIABLE}, or HOME for ~/{DEFAULT_HOME}"
+                "no home directory: set SplashBuilder::home or HOME for ~/{DEFAULT_HOME}"
             ),
         })?;
     Ok(PathBuf::from(user_home).join(DEFAULT_HOME))

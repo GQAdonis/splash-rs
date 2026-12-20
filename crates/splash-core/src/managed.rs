@@ -138,8 +138,8 @@ impl ManagedBackend {
         match &*self.state.borrow() {
             EngineState::Ready(info) => Ok(info.max_context_tokens),
             EngineState::Starting { .. } => Err(Error::NotReady),
-            EngineState::Recovering { retry_in, .. } => Err(Error::EngineRecovering {
-                retry_after_seconds: retry_seconds(*retry_in),
+            EngineState::Recovering { .. } => Err(Error::EngineRecovering {
+                retry_after_seconds: self.engine.retry_after_seconds(),
             }),
             EngineState::Failed { reason } => Err(Error::EngineFailed {
                 reason: reason.clone(),
@@ -165,7 +165,7 @@ impl ManagedBackend {
             max_context_tokens: ready.map(|info| info.max_context_tokens),
             active_requests: None,
             retry_after_seconds: match &*state {
-                EngineState::Recovering { retry_in, .. } => Some(retry_seconds(*retry_in)),
+                EngineState::Recovering { .. } => Some(self.engine.retry_after_seconds()),
                 _ => None,
             },
             engine: None,
@@ -197,12 +197,6 @@ fn lifecycle(state: &EngineState) -> LifecycleState {
         EngineState::Failed { .. } => LifecycleState::Failed,
         EngineState::Stopped => LifecycleState::Stopped,
     }
-}
-
-/// A backoff as whole seconds, rounded up and at least one.
-fn retry_seconds(retry_in: Duration) -> u32 {
-    let seconds = retry_in.as_secs() + u64::from(retry_in.subsec_nanos() > 0);
-    u32::try_from(seconds.max(1)).unwrap_or(u32::MAX)
 }
 
 /// The address other hosts on this Mac reach a server at: a loopback address

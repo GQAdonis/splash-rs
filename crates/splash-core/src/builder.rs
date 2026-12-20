@@ -66,9 +66,8 @@ impl SplashBuilder {
         self
     }
 
-    /// The engine binary. Without it the library reads the environment
-    /// variable `RUSTYSPLASH_ENGINE` and then looks for a file named `splash`
-    /// beside the host executable. `splash.metallib` must be beside the binary.
+    /// The engine binary. If omitted, the library looks for `splash` beside
+    /// the host executable. `splash.metallib` must be beside the binary.
     #[must_use]
     pub fn engine_binary(mut self, engine_binary: impl Into<PathBuf>) -> Self {
         self.engine_binary = Some(engine_binary.into());
@@ -113,9 +112,7 @@ impl SplashBuilder {
     }
 
     /// The directory that holds the discovery record and the install salt.
-    /// Without it the library reads the environment variable
-    /// `RUSTYSPLASH_HOME` and then uses
-    /// `~/Library/Application Support/RustySplash`.
+    /// Defaults to `~/Library/Application Support/RustySplash`.
     #[must_use]
     pub fn home(mut self, home: impl Into<PathBuf>) -> Self {
         self.home = Some(home.into());

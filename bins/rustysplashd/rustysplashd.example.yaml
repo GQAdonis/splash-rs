@@ -6,17 +6,19 @@
 #
 # Order, lowest to highest: built-in defaults, this file, RUSTYSPLASH_*
 # environment variables, command-line flags. An environment variable that is
-# set but empty sets nothing. A key that is not listed below is an error.
+# set but empty sets nothing except for an empty log filter, which is invalid.
+# A key that is not listed below is an error.
 #
 # Every key is commented out here; uncomment the ones you set. Each key is
 # followed by its environment variable and its flag (the flag in parentheses
 # is a shorter alias).
 
 # Directory for discovery and the install salt.
+# rustysplash status --print-config shows this setting without requiring a model.
 #   RUSTYSPLASH_HOME    --home
 # home: /opt/rustysplash
 
-# Log level or filter.
+# Nonempty log level or tracing filter.
 #   RUSTYSPLASH_LOG    --log
 # log: info
 
@@ -48,9 +50,10 @@ server:
   # shutdown_timeout_seconds: 15
 
 engine:
-  # The engine binary; splash.metallib must be beside it. Without it the
-  # variable RUSTYSPLASH_ENGINE is read, then splash-core looks for the
-  # engine itself. A leading ~ is not expanded.
+  # The engine binary must be beside splash.metallib. RUSTYSPLASH_ENGINE
+  # is an alias below RUSTYSPLASH_ENGINE_BINARY and above YAML. Without a
+  # configured path, the engine is located beside the host executable.
+  # A leading ~ is not expanded.
   #   RUSTYSPLASH_ENGINE_BINARY    --engine-binary
   # binary: /opt/rustysplash/splash
 

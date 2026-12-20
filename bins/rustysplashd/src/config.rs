@@ -5,7 +5,8 @@
 //! `engine.max_context`, the variable `RUSTYSPLASH_ENGINE_MAX_CONTEXT` and the
 //! flag `--engine-max-context`. No flag has a parser default, so a flag that
 //! is not given never hides what the environment or the file sets, and an
-//! environment variable that is set but empty sets nothing.
+//! environment variable that is set but empty sets nothing except for an
+//! explicitly empty log filter, which is invalid.
 
 use std::ffi::OsString;
 use std::num::{NonZeroU32, NonZeroUsize};
@@ -14,6 +15,7 @@ use std::str::FromStr;
 
 use serde::Deserialize;
 use splash_api::AllowedHosts;
+use tracing_subscriber::EnvFilter;
 
 /// The port a server listens on where nothing sets one.
 pub const DEFAULT_PORT: u16 = 8080;
@@ -30,9 +32,7 @@ const BIND_VARIABLE: &str = "RUSTYSPLASH_SERVER_BIND";
 const PORT_VARIABLE: &str = "RUSTYSPLASH_SERVER_PORT";
 const ALLOWED_HOSTS_VARIABLE: &str = "RUSTYSPLASH_SERVER_ALLOWED_HOSTS";
 const ENGINE_BINARY_VARIABLE: &str = "RUSTYSPLASH_ENGINE_BINARY";
-/// The variable `splash-core` reads for the engine binary. It is read here
-/// after `RUSTYSPLASH_ENGINE_BINARY` so that it outranks the configuration
-/// file, as every environment variable does.
+/// Legacy alias, below RUSTYSPLASH_ENGINE_BINARY and above the YAML file.
 const ENGINE_VARIABLE: &str = "RUSTYSPLASH_ENGINE";
 const MODEL_VARIABLE: &str = "RUSTYSPLASH_ENGINE_MODEL";
 const MAX_CONTEXT_VARIABLE: &str = "RUSTYSPLASH_ENGINE_MAX_CONTEXT";
@@ -52,7 +52,7 @@ pub struct ServeArgs {
     /// Print the resolved settings without starting the service.
     #[arg(long)]
     pub print_config: bool,
-    /// Log level or filter. File: log. Environment: RUSTYSPLASH_LOG.
+    /// Nonempty log level or filter. File: log. Environment: RUSTYSPLASH_LOG.
     #[arg(long, value_name = "FILTER")]
     pub log: Option<String>,
     /// The discovery record and install salt directory. File: home.
@@ -197,7 +197,7 @@ pub enum ConfigError {
         source: std::io::Error,
     },
     /// The configuration file is not the YAML this server reads.
-    #[error("the configuration file {} is not valid YAML for this server: {source}", .path.display())]
+    #[error("the configuration file {} is not valid YAML for this server", .path.display())]
     Parse {
         /// The file named by `--config` or `RUSTYSPLASH_CONFIG`.
         path: PathBuf,
@@ -224,6 +224,12 @@ pub enum ConfigError {
     /// An empty list or a name outside Phase 1 loopback policy.
     #[error("server.allowed_hosts must be a nonempty subset of 127.0.0.1, localhost and [::1]")]
     AllowedHosts,
+    /// The resolved log directive is malformed or empty.
+    #[error("invalid log filter: use a log level or tracing filter directives")]
+    InvalidLog,
+    /// Neither a configured directory nor the user's home was available.
+    #[error("cannot resolve the RustySplash home: {0}")]
+    Home(#[source] splash_core::Error),
     /// `privacy.log_content` is true.
     #[error(
         "privacy.log_content = true is refused: prompt and completion content is never logged"
@@ -246,7 +252,6 @@ pub enum ConfigError {
 /// What one source sets. A setting the source leaves alone is `None`.
 #[derive(Debug, Default)]
 struct Layer {
-    home: Option<PathBuf>,
     log: Option<String>,
     bind: Option<String>,
     port: Option<u16>,
@@ -268,7 +273,6 @@ impl Layer {
     /// from `lower`.
     fn over(self, lower: Self) -> Self {
         Self {
-            home: self.home.or(lower.home),
             log: self.log.or(lower.log),
             body_limit_bytes: self.body_limit_bytes.or(lower.body_limit_bytes),
             grace_seconds: self.grace_seconds.or(lower.grace_seconds),
@@ -291,8 +295,7 @@ impl Layer {
     /// What the flags set.
     fn from_flags(flags: ServeArgs) -> Self {
         Self {
-            home: flags.home.filter(|path| is_set(path)),
-            log: flags.log.filter(|value| !value.trim().is_empty()),
+            log: flags.log,
             body_limit_bytes: flags.body_limit_bytes,
             grace_seconds: flags.grace_seconds,
             shutdown_timeout_seconds: flags.shutdown_timeout_seconds,
@@ -312,8 +315,9 @@ impl Layer {
     /// What the `RUSTYSPLASH_` variables set.
     fn from_environment() -> Result<Self, ConfigError> {
         Ok(Self {
-            home: env_path(HOME_VARIABLE),
-            log: env_text(LOG_VARIABLE)?,
+            log: std::env::var_os(LOG_VARIABLE)
+                .map(|value| value.into_string().map_err(|_| ConfigError::InvalidLog))
+                .transpose()?,
             body_limit_bytes: env_parsed(BODY_LIMIT_VARIABLE, parse_number::<NonZeroUsize>)?,
             grace_seconds: env_parsed(GRACE_VARIABLE, parse_number::<u32>)?,
             shutdown_timeout_seconds: env_parsed(SHUTDOWN_VARIABLE, parse_number::<NonZeroU32>)?,
@@ -345,8 +349,7 @@ impl Layer {
             }
         };
         Ok(Self {
-            home: file.home.filter(|path| is_set(path)),
-            log: file.log.filter(|value| !value.trim().is_empty()),
+            log: file.log,
             body_limit_bytes: server.body_limit_bytes,
             grace_seconds: server.grace_seconds,
             shutdown_timeout_seconds: server.shutdown_timeout_seconds,
@@ -361,6 +364,50 @@ impl Layer {
             extra_engine_args: engine.extra_args,
             log_content: privacy.log_content,
         })
+    }
+}
+
+/// Settings shared by the server and the status client.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StatusConfig {
+    /// The directory containing the discovery record.
+    pub home: PathBuf,
+}
+
+impl StatusConfig {
+    /// Resolve the discovery directory without requiring a model.
+    ///
+    /// # Errors
+    ///
+    /// Returns a configuration error for an unreadable or malformed file
+    /// or a missing home directory.
+    pub fn load(config: Option<PathBuf>, home: Option<PathBuf>) -> Result<Self, ConfigError> {
+        Self::load_with_file(config, home).map(|(settings, _)| settings)
+    }
+
+    fn load_with_file(
+        config: Option<PathBuf>,
+        home: Option<PathBuf>,
+    ) -> Result<(Self, FileConfig), ConfigError> {
+        let path = config
+            .filter(|path| is_set(path))
+            .or_else(|| env_path(CONFIG_VARIABLE));
+        let mut file = match path.as_deref() {
+            Some(path) => read_file(path)?,
+            None => FileConfig::default(),
+        };
+        let explicit = home
+            .filter(|path| is_set(path))
+            .or_else(|| env_path(HOME_VARIABLE))
+            .or_else(|| file.home.take().filter(|path| is_set(path)));
+        let home = splash_core::resolve_home(explicit.as_deref()).map_err(ConfigError::Home)?;
+        Ok((Self { home }, file))
+    }
+
+    /// Only the discovery home is relevant to the status client.
+    #[must_use]
+    pub fn effective(&self) -> serde_json::Value {
+        serde_json::json!({ "home": self.home.display().to_string() })
     }
 }
 
@@ -381,8 +428,8 @@ pub struct Config {
     pub port: Option<u16>,
     /// Approved HTTP names, all restricted to loopback.
     pub allowed_hosts: AllowedHosts,
-    /// The RustySplash home directory; `None` leaves it to `splash-core`.
-    pub home: Option<PathBuf>,
+    /// The resolved directory for discovery and the install salt.
+    pub home: PathBuf,
     /// The engine binary; `None` leaves it to `splash-core`.
     pub engine_binary: Option<PathBuf>,
     /// The installed model directory.
@@ -407,18 +454,20 @@ impl Config {
     /// [`ConfigError`] for a file that cannot be read or parsed or holds a
     /// key this server does not know, an environment variable whose value
     /// cannot be read, a bind other than `loopback`, `log_content` set to
-    /// true, a missing model directory and a memory size that cannot be read.
-    pub fn load(mut args: ServeArgs) -> Result<Self, ConfigError> {
-        let config_path = args
-            .config
-            .take()
-            .filter(|path| is_set(path))
-            .or_else(|| env_path(CONFIG_VARIABLE));
+    /// true, an invalid log filter, a missing model directory and a memory
+    /// size that cannot be read.
+    pub fn load(args: ServeArgs) -> Result<Self, ConfigError> {
+        Self::load_with_filter(args).map(|(config, _)| config)
+    }
+
+    /// Validate once, including when the caller only prints the configuration.
+    pub(crate) fn load_with_filter(
+        mut args: ServeArgs,
+    ) -> Result<(Self, EnvFilter), ConfigError> {
+        let (discovery, file) =
+            StatusConfig::load_with_file(args.config.take(), args.home.take())?;
         let flags = Layer::from_flags(args);
-        let file = match config_path.as_deref() {
-            Some(path) => read_file(path)?,
-            None => Layer::default(),
-        };
+        let file = Layer::from_file(file)?;
         let resolved = flags.over(Layer::from_environment()?).over(file);
 
         if let Some(value) = resolved.bind.filter(|value| value != LOOPBACK) {
@@ -427,8 +476,13 @@ impl Config {
         if resolved.log_content == Some(true) {
             return Err(ConfigError::LogContent);
         }
-        Ok(Self {
-            log: resolved.log.unwrap_or_else(|| "info".to_owned()),
+        let log = resolved.log.unwrap_or_else(|| "info".to_owned());
+        if log.split(',').all(|directive| directive.trim().is_empty()) {
+            return Err(ConfigError::InvalidLog);
+        }
+        let filter = EnvFilter::try_new(log.trim()).map_err(|_| ConfigError::InvalidLog)?;
+        let config = Self {
+            log,
             body_limit_bytes: resolved
                 .body_limit_bytes
                 .map_or(splash_api::DEFAULT_BODY_LIMIT_BYTES, NonZeroUsize::get),
@@ -439,7 +493,7 @@ impl Config {
                 Some(names) => AllowedHosts::from_names(names).ok_or(ConfigError::AllowedHosts)?,
                 None => AllowedHosts::default(),
             },
-            home: resolved.home,
+            home: discovery.home,
             engine_binary: resolved.engine_binary,
             model: resolved.model.ok_or(ConfigError::MissingModel)?,
             max_context: resolved.max_context,
@@ -448,7 +502,8 @@ impl Config {
                 .unwrap_or(splash_core::DEFAULT_PENDING_LIMIT),
             max_memory_bytes: resolved.max_memory_bytes,
             extra_engine_args: resolved.extra_engine_args.unwrap_or_default(),
-        })
+        };
+        Ok((config, filter))
     }
 
     pub(crate) fn listen_port(&self, sidecar: bool) -> u16 {
@@ -463,7 +518,7 @@ impl Config {
         };
         serde_json::json!({
             "sidecar": sidecar,
-            "home": self.home.as_deref().map(|path| path.display().to_string()),
+            "home": self.home.display().to_string(),
             "log": log,
             "server": {
                 "bind": LOOPBACK,
@@ -550,20 +605,18 @@ fn parse_bool(text: &str) -> Result<bool, String> {
 
 /// Reads the YAML file at `path`. A file of blank lines and comments alone
 /// sets nothing.
-fn read_file(path: &Path) -> Result<Layer, ConfigError> {
+fn read_file(path: &Path) -> Result<FileConfig, ConfigError> {
     let text = std::fs::read_to_string(path).map_err(|source| ConfigError::Read {
         path: path.to_path_buf(),
         source,
     })?;
     if is_blank(&text) {
-        return Ok(Layer::default());
+        return Ok(FileConfig::default());
     }
-    let file: FileConfig =
-        serde_saphyr::from_str(&text).map_err(|source| ConfigError::Parse {
-            path: path.to_path_buf(),
-            source: Box::new(source),
-        })?;
-    Layer::from_file(file)
+    serde_saphyr::from_str(&text).map_err(|source| ConfigError::Parse {
+        path: path.to_path_buf(),
+        source: Box::new(source),
+    })
 }
 
 /// Whether YAML text holds no document: only blank lines and comments.

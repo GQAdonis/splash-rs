@@ -1,7 +1,6 @@
 //! The supervisor task: serves on one engine, and when it fails stops it,
 //! waits out the restart policy's backoff and starts the next one.
 
-use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use tokio::sync::{mpsc, watch};
@@ -48,11 +47,6 @@ pub(crate) fn publish(state: &watch::Sender<EngineState>, next: EngineState) {
     state.send_replace(next);
 }
 
-/// The clock holds plain data, so a poisoned lock is taken as it is.
-fn lock(clock: &Mutex<RecoveryClock>) -> MutexGuard<'_, RecoveryClock> {
-    clock.lock().unwrap_or_else(PoisonError::into_inner)
-}
-
 /// Sleeps until `wake`, or for ever when nothing is due.
 async fn sleep_until_due(wake: Option<Instant>) {
     match wake {
@@ -70,7 +64,7 @@ pub(crate) struct Supervisor {
     controls: mpsc::UnboundedSender<Control>,
     ids: Ids,
     policy: RestartPolicy,
-    clock: Mutex<RecoveryClock>,
+    clock: RecoveryClock,
     /// The context the first engine served; every relaunch is planned for it.
     first_context: u32,
 }
@@ -83,7 +77,7 @@ impl Supervisor {
         inbox: Inbox,
         controls: mpsc::UnboundedSender<Control>,
         first_context: u32,
-        first_start: Duration,
+        clock: RecoveryClock,
     ) -> Self {
         Self {
             config,
@@ -92,7 +86,7 @@ impl Supervisor {
             controls,
             ids: Ids::new(),
             policy: RestartPolicy::default(),
-            clock: Mutex::new(RecoveryClock::new(first_start)),
+            clock,
             first_context,
         }
     }
@@ -131,9 +125,9 @@ impl Supervisor {
                 self.stop(Some(process), serving, Some(reason)).await;
                 return;
             };
-            lock(&self.clock).relaunch_due(failed_at + delay);
+            self.clock.relaunch_due(failed_at + delay);
             serving.fail_all(&EngineError::Recovering {
-                retry_after_seconds: self.retry_after_seconds(),
+                retry_after_seconds: self.clock.retry_after_seconds(),
             });
             match self.recover(process, delay, failed_at).await {
                 RecoverEnd::Ready(launched) => {
@@ -142,7 +136,7 @@ impl Supervisor {
                         ready,
                         start_duration,
                     } = *launched;
-                    lock(&self.clock).ready(start_duration);
+                    self.clock.ready(start_duration);
                     let info = ReadyInfo::new(&ready, relaunched.pid());
                     publish(&self.state, EngineState::Ready(info));
                     process = relaunched;
@@ -188,10 +182,6 @@ impl Supervisor {
             let exit = process.shutdown(&self.inbox.stop).await;
             tracing::info!(pid, exit = %exit, "engine stopped");
         }
-    }
-
-    fn retry_after_seconds(&self) -> u32 {
-        lock(&self.clock).retry_after_seconds(Instant::now(), self.config.ready_timeout)
     }
 
     /// Serves on `process` until it fails or a stop is asked for.
@@ -267,7 +257,7 @@ impl Supervisor {
         } = self;
         let config: &EngineConfig = config;
         let state: &watch::Sender<EngineState> = state;
-        let clock: &Mutex<RecoveryClock> = clock;
+        let clock: &RecoveryClock = clock;
         let relaunch = Relaunch {
             config,
             state,
@@ -287,9 +277,9 @@ impl Supervisor {
                     if inbox.stop.requested() {
                         call.refuse(EngineError::Stopped);
                     } else {
-                        let retry_after_seconds =
-                            lock(clock).retry_after_seconds(Instant::now(), config.ready_timeout);
-                        call.refuse(EngineError::Recovering { retry_after_seconds });
+                        call.refuse(EngineError::Recovering {
+                            retry_after_seconds: clock.retry_after_seconds(),
+                        });
                     }
                 }
                 // Every request of the failed engine has ended already.
@@ -305,7 +295,7 @@ struct Relaunch<'a> {
     config: &'a EngineConfig,
     state: &'a watch::Sender<EngineState>,
     policy: &'a mut RestartPolicy,
-    clock: &'a Mutex<RecoveryClock>,
+    clock: &'a RecoveryClock,
     stop: &'a Stop,
     relaunch_context: u32,
 }
@@ -328,13 +318,7 @@ impl Relaunch<'_> {
         } = self;
         let mut attempt: u32 = 1;
         let mut due = failed_at + first_delay;
-        publish(
-            state,
-            EngineState::Recovering {
-                attempt,
-                retry_in: first_delay,
-            },
-        );
+        publish(state, EngineState::Recovering { attempt });
         // The old engine is reaped before a new one is spawned. The backoff
         // delays the next start, never the previous stop.
         let pid = failed.pid();
@@ -350,7 +334,7 @@ impl Relaunch<'_> {
                 config,
                 Some(relaunch_context),
                 stop,
-                |spawned_at| lock(clock).spawned(spawned_at),
+                |spawned_at| clock.spawned(spawned_at),
                 |_| {},
             )
             .await;
@@ -372,14 +356,8 @@ impl Relaunch<'_> {
             };
             attempt = attempt.saturating_add(1);
             due = Instant::now() + delay;
-            lock(clock).relaunch_due(due);
-            publish(
-                state,
-                EngineState::Recovering {
-                    attempt,
-                    retry_in: delay,
-                },
-            );
+            clock.relaunch_due(due);
+            publish(state, EngineState::Recovering { attempt });
         }
     }
 }

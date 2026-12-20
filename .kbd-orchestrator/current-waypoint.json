@@ -2,10 +2,10 @@
   "schemaVersion": "5",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 385,
-  "derivedRevision": 385,
+  "sourceRevision": 391,
+  "derivedRevision": 391,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 385
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 391
   },
   "conflictCount": 0,
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
@@ -23,19 +23,19 @@
   "phase": "phase-1-rust-server",
   "parentPhase": "phase-1-rust-server",
   "childPointer": "p1-review-remediation",
-  "change": "p1r-diagnostics",
-  "currentTask": "1.1",
+  "change": null,
+  "currentTask": null,
   "status": "ready",
   "lifecycle": "ready",
   "stageId": null,
   "stageStatus": null,
   "completionMetric": "implementation",
-  "implementationCompleted": 19,
+  "implementationCompleted": 20,
   "implementationTotal": 23,
   "planRevision": 1,
-  "revision": 385,
+  "revision": 391,
   "exactNextCommand": "/kbd-status",
-  "nextChange": "p1r-diagnostics",
-  "nextTask": "1.1",
-  "updatedAt": "2026-12-20T12:05:41.500620Z"
+  "nextChange": null,
+  "nextTask": null,
+  "updatedAt": "2026-12-20T12:11:07.572737Z"
 }

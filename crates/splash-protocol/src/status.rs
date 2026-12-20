@@ -19,7 +19,7 @@ use crate::limits::STATUS_SCHEMA_VERSION;
 
 /// The top-level keys Phase 1 reads. Every one is optional; every other
 /// top-level key is kept in `other`.
-#[derive(Debug, Clone, PartialEq, Default, Deserialize)]
+#[derive(Clone, PartialEq, Default, Deserialize)]
 pub struct StatusView {
     /// The document's schema version; the engine at the pin writes 8.
     #[serde(default)]
@@ -45,6 +45,17 @@ pub struct StatusView {
     /// Every other top-level key, unchanged.
     #[serde(flatten)]
     pub other: BTreeMap<String, Value>,
+}
+
+impl fmt::Debug for StatusView {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("StatusView")
+            .field("schema_version", &self.schema_version)
+            .field("ready", &self.ready)
+            .field("maximum_context_tokens", &self.maximum_context_tokens)
+            .finish_non_exhaustive()
+    }
 }
 
 /// A status document: the raw JSON and the typed view of it.

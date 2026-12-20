@@ -4,17 +4,13 @@ use std::path::{Path, PathBuf};
 
 use crate::error::Error;
 
-/// The environment variable that names the engine binary.
-const ENGINE_VARIABLE: &str = "RUSTYSPLASH_ENGINE";
 /// The engine binary's name beside the host executable.
 const ENGINE_FILE: &str = "splash";
 /// The Metal library the engine loads from beside itself.
 const METALLIB_FILE: &str = "splash.metallib";
 
-/// The engine binary: `explicit`, else `RUSTYSPLASH_ENGINE`, else a file
-/// named `splash` beside the host executable. The first source that is set
-/// decides; a path it names that is not a file is an error, not a reason to
-/// look further. `splash.metallib` must be beside the binary.
+/// Use the host's resolved path or `splash` beside the host executable.
+/// An invalid explicit path is an error. Require `splash.metallib` beside the binary.
 pub(crate) fn engine_binary(explicit: Option<&Path>) -> Result<PathBuf, Error> {
     let binary = find_binary(explicit)?;
     let metallib = binary
@@ -34,41 +30,23 @@ pub(crate) fn engine_binary(explicit: Option<&Path>) -> Result<PathBuf, Error> {
 
 fn find_binary(explicit: Option<&Path>) -> Result<PathBuf, Error> {
     if let Some(path) = explicit {
-        return existing(path.to_path_buf(), "the configured engine path");
-    }
-    if let Some(path) = std::env::var_os(ENGINE_VARIABLE).filter(|value| !value.is_empty()) {
-        return existing(PathBuf::from(path), ENGINE_VARIABLE);
+        return existing(path.to_path_buf());
     }
     let beside = std::env::current_exe()
         .ok()
         .and_then(|executable| executable.parent().map(|dir| dir.join(ENGINE_FILE)));
-    match beside {
-        Some(path) if path.is_file() => Ok(path),
-        Some(path) => Err(Error::Start {
-            message: format!(
-                "no engine binary: no engine path was configured, {ENGINE_VARIABLE} is not set \
-                 and {} does not exist",
-                path.display()
-            ),
-        }),
-        None => Err(Error::Start {
-            message: format!(
-                "no engine binary: no engine path was configured, {ENGINE_VARIABLE} is not set \
-                 and the host executable's directory is unknown"
-            ),
-        }),
-    }
+    existing(beside.ok_or_else(|| Error::Start {
+        message: "no engine path was configured and the host executable's directory is unknown"
+            .to_owned(),
+    })?)
 }
 
-fn existing(path: PathBuf, source: &str) -> Result<PathBuf, Error> {
+fn existing(path: PathBuf) -> Result<PathBuf, Error> {
     if path.is_file() {
         Ok(path)
     } else {
         Err(Error::Start {
-            message: format!(
-                "the engine binary was not found at {} (from {source})",
-                path.display()
-            ),
+            message: format!("the engine binary was not found at {}", path.display()),
         })
     }
 }

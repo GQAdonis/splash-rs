@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-1-rust-server::p1-review-remediation; revision: 355; status: RESOLVED_REFERENCES.
+Method: VLBV (project-pin); phase: phase-1-rust-server::p1-review-remediation; revision: 391; status: RESOLVED_REFERENCES.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,12 +8,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-20T11:49:34.324Z",
+  "generatedAt": "2026-12-20T12:11:13.891Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-1-rust-server::p1-review-remediation",
-  "sourceRevision": 355,
+  "sourceRevision": 391,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/adopted-contract.json",
@@ -76,7 +76,7 @@ This is a recovery index, not execution permission. Resolve current canonical de
     "operations": [
       "discover/define/plan within governing policy"
     ],
-    "implementationComplete": false,
+    "implementationComplete": true,
     "verificationAuthority": "separately authorized whole-value-phase boundary required; this index grants none",
     "executableTestAuthoring": "governed by host policy; where that policy is production-first, defer until the complete agreed production work"
   },

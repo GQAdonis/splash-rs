@@ -24,7 +24,7 @@ fn main() -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             eprintln!("rustysplashd: {error}");
-            ExitCode::FAILURE
+            error.exit_code()
         }
     }
 }

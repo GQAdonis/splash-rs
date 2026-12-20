@@ -6,6 +6,7 @@ use futures::future::BoxFuture;
 use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::Instant;
 
+use crate::clock::RecoveryClock;
 use crate::config::EngineConfig;
 use crate::error::EngineError;
 use crate::launch::launch;
@@ -47,7 +48,8 @@ pub trait Engine: Send + Sync {
     /// The current state.
     fn state(&self) -> EngineState;
 
-    /// A receiver that sees every later state.
+    /// A receiver with the current state marked seen. Subsequent changes
+    /// wake the receiver and may coalesce into the latest state.
     fn subscribe(&self) -> watch::Receiver<EngineState>;
 
     /// Ends every pending request with [`EngineError::Stopped`], stops the
@@ -66,6 +68,7 @@ pub struct ProcessEngine {
     commands: mpsc::Sender<Call>,
     state: watch::Receiver<EngineState>,
     shutdown: Shutdown,
+    clock: RecoveryClock,
 }
 
 impl Drop for ProcessEngine {
@@ -138,10 +141,12 @@ impl ProcessEngine {
             steps: 0,
         });
         let (commands, command_receiver) = mpsc::channel(COMMAND_QUEUE);
+        let clock = RecoveryClock::new(config.ready_timeout);
+        let supervisor_clock = clock.clone();
         shutdown.start(move |stop| async move {
             let _guard = guard;
             let _published = PublishedState(state.clone());
-            Self::supervise(config, state, command_receiver, started, stop).await;
+            Self::supervise(config, state, command_receiver, started, stop, supervisor_clock).await;
         })?;
         // Construct the owner before awaiting Ready. Dropping the startup
         // future now signals the same stop as dropping a running engine.
@@ -149,6 +154,7 @@ impl ProcessEngine {
             commands,
             state: state_receiver,
             shutdown,
+            clock,
         };
         // A stop can interrupt a launch stuck reaping its failed child. Only
         // the oneshot wait is cancelled here, never the supervisor itself.
@@ -164,12 +170,20 @@ impl ProcessEngine {
         Ok(engine)
     }
 
+    /// While recovering, estimate seconds until the next startup bound using
+    /// the previous load time, remaining backoff and elapsed launch time.
+    #[must_use]
+    pub fn retry_after_seconds(&self) -> u32 {
+        self.clock.retry_after_seconds()
+    }
+
     async fn supervise(
         config: EngineConfig,
         state: watch::Sender<EngineState>,
         commands: mpsc::Receiver<Call>,
         started: oneshot::Sender<Result<(), EngineError>>,
         stop: Stop,
+        clock: RecoveryClock,
     ) {
         let launched = launch(
             &config,
@@ -196,6 +210,7 @@ impl ProcessEngine {
         };
         let info = ReadyInfo::new(&launched.ready, launched.process.pid());
         let first_context = info.max_context_tokens;
+        clock.ready(launched.start_duration);
         publish(&state, EngineState::Ready(info));
         let (controls, control_receiver) = mpsc::unbounded_channel();
         let inbox = Inbox {
@@ -203,14 +218,7 @@ impl ProcessEngine {
             controls: control_receiver,
             stop,
         };
-        let supervisor = Supervisor::new(
-            config,
-            state,
-            inbox,
-            controls,
-            first_context,
-            launched.start_duration,
-        );
+        let supervisor = Supervisor::new(config, state, inbox, controls, first_context, clock);
         let _ = started.send(Ok(()));
         supervisor.run(launched.process).await;
     }
@@ -268,7 +276,9 @@ impl Engine for ProcessEngine {
     }
 
     fn subscribe(&self) -> watch::Receiver<EngineState> {
-        self.state.clone()
+        let mut receiver = self.state.clone();
+        receiver.mark_unchanged();
+        receiver
     }
 
     fn shutdown(&self) -> BoxFuture<'_, ()> {

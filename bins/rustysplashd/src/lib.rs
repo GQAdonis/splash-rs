@@ -9,6 +9,6 @@ mod config;
 mod logging;
 mod serve;
 
-pub use config::{Config, ConfigError, DEFAULT_PORT, ServeArgs};
+pub use config::{Config, ConfigError, DEFAULT_PORT, ServeArgs, StatusConfig};
 pub use logging::init_logging;
 pub use serve::{ServeError, run, serve_blocking};

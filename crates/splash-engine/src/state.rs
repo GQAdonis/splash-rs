@@ -1,7 +1,5 @@
 //! What the supervisor publishes about the engine.
 
-use std::time::Duration;
-
 use bytes::Bytes;
 use splash_protocol::{ReadyEvent, StatusDocument, StatusView};
 
@@ -53,8 +51,6 @@ pub enum EngineState {
     Recovering {
         /// The relaunch attempt since the failure, counted from 1.
         attempt: u32,
-        /// The backoff this attempt waits before it spawns.
-        retry_in: Duration,
     },
     /// The engine failed and is not relaunched.
     Failed {

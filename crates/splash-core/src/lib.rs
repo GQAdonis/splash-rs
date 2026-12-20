@@ -56,6 +56,8 @@ mod types;
 pub use builder::{DEFAULT_PENDING_LIMIT, EngineReservation, ShutdownHandle};
 pub use builder::SplashBuilder;
 pub use error::Error;
+#[cfg(any(feature = "managed", feature = "attach"))]
+pub use home::resolve as resolve_home;
 pub use splash::Splash;
 pub use status::{LifecycleState, Status};
 pub use stream::ChatStream;

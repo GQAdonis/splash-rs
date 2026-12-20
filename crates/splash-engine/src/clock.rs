@@ -2,15 +2,22 @@
 //!
 //! A port of `_recovery_retry_after_locked` in upstream's `server/backend.py`.
 
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
 use tokio::time::Instant;
 
 use crate::budgets::{RETRY_AFTER_LIMIT_SECONDS, START_RETRY_WINDOW};
 
-/// What is known about the relaunch under way.
-#[derive(Debug, Default)]
+/// The handle and supervisor consult the same timing data while recovering.
+#[derive(Clone)]
 pub(crate) struct RecoveryClock {
+    timing: Arc<Mutex<Timing>>,
+    ready_timeout: Duration,
+}
+
+#[derive(Default)]
+struct Timing {
     /// When the next spawn is due, while it waits for its backoff.
     due: Option<Instant>,
     /// When the engine being started was spawned.
@@ -20,31 +27,36 @@ pub(crate) struct RecoveryClock {
 }
 
 impl RecoveryClock {
-    /// A clock for an engine whose first start took `last_start`.
-    pub(crate) fn new(last_start: Duration) -> Self {
+    pub(crate) fn new(ready_timeout: Duration) -> Self {
         Self {
-            due: None,
-            spawned_at: None,
-            last_start,
+            timing: Arc::default(),
+            ready_timeout,
         }
     }
 
+    /// The clock holds plain data. No guard crosses an await or publication.
+    fn timing(&self) -> MutexGuard<'_, Timing> {
+        self.timing.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
     /// A relaunch is owed at `due` and nothing is spawned yet.
-    pub(crate) fn relaunch_due(&mut self, due: Instant) {
-        self.due = Some(due);
-        self.spawned_at = None;
+    pub(crate) fn relaunch_due(&self, due: Instant) {
+        let mut timing = self.timing();
+        timing.due = Some(due);
+        timing.spawned_at = None;
     }
 
     /// The relaunched engine was spawned.
-    pub(crate) fn spawned(&mut self, at: Instant) {
-        self.spawned_at = Some(at);
+    pub(crate) fn spawned(&self, at: Instant) {
+        self.timing().spawned_at = Some(at);
     }
 
     /// The relaunched engine is Ready after `took`.
-    pub(crate) fn ready(&mut self, took: Duration) {
-        self.due = None;
-        self.spawned_at = None;
-        self.last_start = took;
+    pub(crate) fn ready(&self, took: Duration) {
+        *self.timing() = Timing {
+            last_start: took,
+            ..Timing::default()
+        };
     }
 
     /// Seconds until the next bound on the relaunched engine's start still
@@ -54,20 +66,22 @@ impl RecoveryClock {
     /// took; past that it may wait for memory, up to the start retry window
     /// more; past that the ready timeout ends it. Before the spawn the wait is
     /// the rest of the backoff plus the last start's duration.
-    pub(crate) fn retry_after_seconds(&self, now: Instant, ready_timeout: Duration) -> u32 {
-        let wait = match self.spawned_at {
+    pub(crate) fn retry_after_seconds(&self) -> u32 {
+        let timing = self.timing();
+        let now = Instant::now();
+        let wait = match timing.spawned_at {
             None => {
-                let backoff = self
+                let backoff = timing
                     .due
                     .map_or(Duration::ZERO, |due| due.saturating_duration_since(now));
-                backoff.saturating_add(self.last_start)
+                backoff.saturating_add(timing.last_start)
             }
             Some(spawned_at) => {
                 let since = now.saturating_duration_since(spawned_at);
                 let bounds = [
-                    self.last_start,
-                    self.last_start.saturating_add(START_RETRY_WINDOW),
-                    ready_timeout,
+                    timing.last_start,
+                    timing.last_start.saturating_add(START_RETRY_WINDOW),
+                    self.ready_timeout,
                 ];
                 bounds
                     .into_iter()

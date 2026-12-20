@@ -20,6 +20,9 @@ pub enum LifecycleState {
     Failed,
     /// The handle was shut down.
     Stopped,
+    /// An attached server reported a state this library does not recognize.
+    #[serde(other)]
+    Unknown,
 }
 
 /// The engine's state as [`crate::Splash::status`] reports it.

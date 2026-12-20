@@ -1,6 +1,6 @@
 ## Context
 
-Toolchain: cargo and rustc 1.100.1, edition 2024. Layout: plan Section 5.3. Pins: `docs/decisions/0002-phase-1-dependencies.md`, in force only once in `versions.toml`.
+Toolchain: cargo and rustc 1.100.1, edition 2024. Layout: plan Section 5.3. `versions.toml` holds the pins documented in `docs/decisions/0002-phase-1-dependencies.md`.
 
 ## Goals / Non-Goals
 
@@ -18,4 +18,4 @@ Toolchain: cargo and rustc 1.100.1, edition 2024. Layout: plan Section 5.3. Pins
 
 ## Risks / Trade-offs
 
-- `versions.toml` cannot be edited by an agent. If the pins are not pasted, the workspace declares versions that the authority file does not carry.
+- The workspace declares dependencies used by its members. The existing pins for `tokio-util`, `tokio-stream` and `tower` remain in `versions.toml` even though no member uses them directly. Removing unused declarations does not eliminate transitive dependencies.

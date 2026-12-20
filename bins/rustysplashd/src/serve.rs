@@ -2,6 +2,7 @@
 
 use std::io::{self, Write};
 use std::net::{Ipv4Addr, SocketAddr};
+use std::process::ExitCode;
 use std::time::Duration;
 
 use splash_api::ApiConfig;
@@ -63,6 +64,17 @@ pub enum ServeError {
     ServerEnded,
 }
 
+impl ServeError {
+    /// Both server entry points use 2 for configuration and 1 for runtime failures.
+    #[must_use]
+    pub fn exit_code(&self) -> ExitCode {
+        match self {
+            Self::Config(_) => ExitCode::from(2),
+            _ => ExitCode::FAILURE,
+        }
+    }
+}
+
 /// Loads the configuration, starts logging and a multi-thread runtime, and
 /// serves until the process is told to stop.
 ///
@@ -72,12 +84,12 @@ pub enum ServeError {
 /// [`ServeError::Runtime`] where the runtime cannot be built.
 pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> {
     let print_config = args.print_config;
-    let config = Config::load(args)?;
+    let (config, filter) = Config::load_with_filter(args)?;
     if print_config {
         return writeln!(io::stdout().lock(), "{}", config.effective(sidecar))
             .map_err(ServeError::PrintConfig);
     }
-    init_logging(&config.log);
+    init_logging(filter);
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
         .build()
@@ -89,8 +101,8 @@ pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> 
     outcome
 }
 
-/// Serves the HTTP API on 127.0.0.1 until SIGTERM or SIGINT, or, for a
-/// sidecar, until stdin reaches its end.
+/// Serves the HTTP API on 127.0.0.1 until SIGTERM, SIGINT or SIGHUP.
+/// A sidecar also stops when stdin reaches its end.
 ///
 /// The server reserves the engine before binding. During model loading
 /// `/health` answers 200 and `/ready` 503. Once the engine is ready the server
@@ -202,7 +214,7 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
         shutdown.request();
         shutdown.wait().await;
     };
-    // Both signal streams remain installed across startup and shutdown.
+    // The signal streams remain installed across startup and shutdown.
     // Dropping the graceful future also drops an unfinished HTTP drain.
     let force = tokio::select! {
         biased;
@@ -231,13 +243,11 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
 fn splash_builder(config: Config) -> SplashBuilder {
     let mut builder = Splash::builder()
         .mode(EngineMode::Managed)
+        .home(config.home)
         .exclusive_engine(true)
         .pending_limit(config.pending_limit)
         .model_dir(config.model)
         .extra_engine_args(config.extra_engine_args);
-    if let Some(home) = config.home {
-        builder = builder.home(home);
-    }
     if let Some(binary) = config.engine_binary {
         builder = builder.engine_binary(binary);
     }
@@ -276,6 +286,7 @@ async fn stop_sent(mut stop: watch::Receiver<bool>) {
 struct StopSignals {
     terminate: Signal,
     interrupt: Signal,
+    hangup: Signal,
 }
 
 impl StopSignals {
@@ -283,6 +294,7 @@ impl StopSignals {
         Ok(Self {
             terminate: signal(SignalKind::terminate()).map_err(ServeError::Signal)?,
             interrupt: signal(SignalKind::interrupt()).map_err(ServeError::Signal)?,
+            hangup: signal(SignalKind::hangup()).map_err(ServeError::Signal)?,
         })
     }
 
@@ -291,6 +303,7 @@ impl StopSignals {
         tokio::select! {
             _ = self.terminate.recv() => "SIGTERM",
             _ = self.interrupt.recv() => "SIGINT",
+            _ = self.hangup.recv() => "SIGHUP",
         }
     }
 }
