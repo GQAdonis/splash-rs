@@ -90,3 +90,28 @@ Travis authorized one repair and resumption at Clippy. KBD recorded KBD-B5-phase
 Candidate 137012f resumed at command 5. Clippy exited 0. PROTO-1, CHAT-1 and ENG-1 each passed with one positive observation and one intended rejection after cleanup. The 128-token streaming request produced 44 chunks and one done marker. Engine recovery used a different PID and the follow-up returned HTTP 200. See boundary-results-b5-2.json and the corresponding dated command directories.
 
 At command 12, KBD blocked scn-lib-1 before launch because other Cargo and rustc processes were active. It recorded no child exit. The original local gate output includes unrelated process arguments. Only its digest and redacted blocked.json are suitable for this public repository. No retry or additional source change. Two of three repairs used. The next unexecuted command is scn-lib-1. No baseline task completion or closure is claimed.
+
+## 2026-12-20 · B5 attempt 2 resumed at LIB-1
+
+The earlier block was pre-launch. KBD-RESUME-phase-1-rust-server-b5-2-lib-1 at revision 485 authorized commands 12–23 after resource contention cleared. The candidate retained all 111 recorded digests. Each remaining command ran once. No earlier success was repeated. The task recall on authorized execution applies to the recorded boundary only.
+
+[Combined verdicts](boundary-results-b5-2-resumed.json) and [command evidence](../../../docs/discovery/evidence/2026-12-20-p1-boundary/b5-2-016f4a8f-resume-lib-1/) cover the continuation. The results files share digest dcf5739a35932e3ddee09b71de093ed5b82d210b7d8b7f32a06db1e23cff0401. The original B4 and both B5 records remain intact.
+
+| Scenario | Verdict | Observation |
+|---|---|---|
+| PROTO-1 | PASS | 9 client frames and 22 events |
+| CHAT-1 | PASS | HTTP 200, 44 content chunks, 128 tokens, one done marker |
+| ENG-1 | PASS | Replacement PID and successful follow-up |
+| LIB-1 | PASS | 64 tokens with no host or engine listener |
+| LIB-2 | PASS | Same PID, one cancellation, idle in 254 ms |
+| LIB-3 | PASS | Both processes gone by 30 seconds |
+| SIDE-1 | PASS | Attached with one engine |
+| SIDE-2 | PASS | Ready sidecar refused the non-loopback connection |
+
+Each positive case exited 0. Each control exited 101 on its intended assertion with zero cleanup failures. Both repository checks exited 0 with empty output. KBD recorded the five remaining verdicts at revisions 511–515. The lead copied the existing CHAT-1 measurement into the baseline after the verification engineer confirmed its meaning. No additional measurement. Task 1.4 completed at change 8 of 8. Reconciliation returned clean with 32/32 in all three views. Two progress memory records queued after pk exited 1.
+
+### Review and signature hold
+
+[Independent findings](../../../.agent-team/rustysplash-core/reviews/2026-12-20-phase-1-boundary.md) cover the missing end-to-end deadline and the Host configuration mismatch. Revision 521 records the unresolved phase-1-boundary-review blocker. No new repair, execution, closure or successor was authorized. Two repairs of three consumed. The derived method context still reads the original adopted-contract.json. Binding 3 and its frozen snapshot 016f4a8f govern.
+
+The unsigned amendments/phase-1-closure.json passed read-only KBD phase validate-exit. It proposes CLOSED_SUPERSEDED with eight PASS entries and zero withdrawals because cumulative budget accounting is incomplete. Ordinary PASS closure cannot establish those limits. The owner has not accepted that proposal. The unsigned amendments/start-phase-2a.json uses the projected closure key for those exact exit bytes and the proposed phase-2a-chat-completions-parity identifier. Confirm the key against the canonical closure before using the successor. Any evidence or decision change requires fresh drafts. Hold both signatures pending review disposition.

@@ -1,0 +1,21 @@
+{
+  "assertion": "the connection is refused",
+  "cause": "assertion_satisfied",
+  "cleanup_failures": 0,
+  "command": "scn-side-2",
+  "exit": 0,
+  "failed_steps": 0,
+  "observations": {
+    "connected": false,
+    "loopback": false,
+    "port": 49819,
+    "ready": true,
+    "refused": true,
+    "sidecar_pid": 34923
+  },
+  "outcome": "passed",
+  "passed_steps": 3,
+  "run": "b5-2-016f4a8f-137012f70786-resume-lib-1",
+  "scenario": "SIDE-2",
+  "selected": 1
+}

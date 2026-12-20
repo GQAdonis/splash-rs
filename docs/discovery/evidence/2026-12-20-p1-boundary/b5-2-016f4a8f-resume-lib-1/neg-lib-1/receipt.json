@@ -1,0 +1,23 @@
+{
+  "assertion": "neither the host nor the engine listens on a TCP port",
+  "cause": "host_listener",
+  "cleanup_failures": 0,
+  "command": "neg-lib-1",
+  "exit": 101,
+  "failed_steps": 1,
+  "observations": {
+    "completion_tokens": 64,
+    "content_events": 21,
+    "done_events": 1,
+    "engine_listeners": 0,
+    "engine_pid": 39890,
+    "host_listeners": 1,
+    "host_pid": 39881,
+    "listener_opened": true
+  },
+  "outcome": "rejected",
+  "passed_steps": 4,
+  "run": "b5-2-016f4a8f-137012f70786-resume-lib-1",
+  "scenario": "LIB-1",
+  "selected": 1
+}

@@ -1,0 +1,21 @@
+Feature: A Rust application embeds the engine
+  Scenario: A managed engine does not outlive its host
+   ✔  Given a Rust host program that asks for a managed engine
+   ✔  When the host process is killed
+   ✘  Then the engine process is gone within 30 seconds
+      Step failed:
+      Defined: features/library.feature:24:5
+      Matched: features/tests/steps/library.rs:261:1
+      Step panicked. Captured output: host_retained
+[Summary]
+1 feature
+1 scenario (1 failed)
+3 steps (2 passed, 1 failed)
+{
+  "gateId": "b3c6c5d463d04a7416d257548b0c24cd0bef000f0a9f75e07512312482ad6865",
+  "outcome": "failed",
+  "exitCode": 101,
+  "durationMs": 78969,
+  "summary": "command exited with 101",
+  "revision": 498
+}

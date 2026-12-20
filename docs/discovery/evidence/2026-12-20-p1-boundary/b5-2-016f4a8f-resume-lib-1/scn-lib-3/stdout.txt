@@ -1,0 +1,17 @@
+Feature: A Rust application embeds the engine
+  Scenario: A managed engine does not outlive its host
+   ✔  Given a Rust host program that asks for a managed engine
+   ✔  When the host process is killed
+   ✔  Then the engine process is gone within 30 seconds
+[Summary]
+1 feature
+1 scenario (1 passed)
+3 steps (3 passed)
+{
+  "gateId": "4d019806498ed037a7e06f1c40771a17dd407fea61c9620dd219b625b12947fc",
+  "outcome": "passed",
+  "exitCode": 0,
+  "durationMs": 50428,
+  "summary": "integration gate passed",
+  "revision": 496
+}

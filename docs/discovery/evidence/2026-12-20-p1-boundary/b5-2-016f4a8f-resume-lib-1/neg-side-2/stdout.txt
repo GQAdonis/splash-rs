@@ -1,0 +1,21 @@
+Feature: A sidecar shares one engine on this Mac
+  Scenario: A sidecar is local only
+   ✔  Given a rustysplashd sidecar that is listening
+   ✔  When a client connects to the sidecar's port on a non-loopback address of this Mac
+   ✘  Then the connection is refused
+      Step failed:
+      Defined: features/sidecar.feature:18:5
+      Matched: features/tests/steps/sidecar.rs:101:1
+      Step panicked. Captured output: loopback_connected
+[Summary]
+1 feature
+1 scenario (1 failed)
+3 steps (2 passed, 1 failed)
+{
+  "gateId": "d460d0e95a9bd02da6bfb946e88a59c0522e88739025f26b8110d8c6e46ec3c2",
+  "outcome": "failed",
+  "exitCode": 101,
+  "durationMs": 50255,
+  "summary": "command exited with 101",
+  "revision": 506
+}

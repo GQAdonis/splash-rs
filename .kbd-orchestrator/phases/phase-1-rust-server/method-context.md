@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-1-rust-server; revision: 484; status: BLOCKED.
+Method: VLBV (project-pin); phase: phase-1-rust-server; revision: 521; status: BLOCKED.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,12 +8,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-20T14:13:46.455Z",
+  "generatedAt": "2026-12-20T15:58:08.023Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-1-rust-server",
-  "sourceRevision": 484,
+  "sourceRevision": 521,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-1-rust-server",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-1-rust-server/adopted-contract.json",
@@ -92,7 +92,7 @@ This is a recovery index, not execution permission. Resolve current canonical de
     "operations": [
       "discover/define/plan within governing policy"
     ],
-    "implementationComplete": false,
+    "implementationComplete": true,
     "verificationAuthority": "separately authorized whole-value-phase boundary required; this index grants none",
     "executableTestAuthoring": "governed by host policy; where that policy is production-first, defer until the complete agreed production work"
   },
@@ -154,14 +154,6 @@ This is a recovery index, not execution permission. Resolve current canonical de
         "sourceRevision": 118,
         "exactSignal": "Starting change 5 out of 7: Record the upstream baseline on the target Mac"
       },
-      "change:p1-behaviour-scenarios": {
-        "key": "change:p1-behaviour-scenarios",
-        "receiptId": "4baeec219956a4dcb80c62316575a036425a2bcfd9baecd1da25a18a6e98562a",
-        "boundary": "change",
-        "subject": "p1-behaviour-scenarios",
-        "sourceRevision": 298,
-        "exactSignal": "Starting change 8 out of 8: Write the Phase 1 behaviour scenarios and take the first baseline"
-      },
       "phase:phase-1-rust-server": {
         "key": "phase:phase-1-rust-server",
         "receiptId": "2fcc34daca3d52fe83eec9975a03dcf632bdbd226a97f9a7e10834445aed3108",
@@ -181,12 +173,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
     },
     "blockers": [
       {
-        "id": "p1-lib-1-resource",
-        "summary": "KBD blocked LIB-1 before dispatch due to concurrent Cargo/rustc processes. No scenario failure or product repair. Resume at packet command 12 only after owner approval and resource availability. Preserve Clippy and three successful pairs.",
+        "id": "phase-1-boundary-review",
+        "summary": "All eight scenarios PASS. Owner decision pending on two independent review findings, deadline handling and loopback Host configuration. Hold closure and successor. No repair or execution authorized.",
         "resolved": false,
         "resolution": null,
-        "class": "resource-wait",
-        "evidenceRef": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-2-016f4a8f/scn-lib-1/blocked.json"
+        "class": "approval-wait",
+        "evidenceRef": ".agent-team/rustysplash-core/reviews/2026-12-20-phase-1-boundary.md"
       }
     ],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."

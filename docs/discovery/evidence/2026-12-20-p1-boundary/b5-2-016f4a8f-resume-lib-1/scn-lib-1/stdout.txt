@@ -1,0 +1,19 @@
+Feature: A Rust application embeds the engine
+  Scenario: A Rust host generates text with no HTTP listener
+   ✔  Given a Rust host program that asks for a managed engine
+   ✔  When the host streams a chat completion through the library
+   ✔  Then the host received at least one content event and then one done event
+   ✔  And the done event reports more than one completion token
+   ✔  And neither the host nor the engine listens on a TCP port
+[Summary]
+1 feature
+1 scenario (1 passed)
+5 steps (5 passed)
+{
+  "gateId": "2a0c7656b8ad26ee8a8c398e6e426abe6dfe615e371eb6dc0767a07815ba79cb",
+  "outcome": "passed",
+  "exitCode": 0,
+  "durationMs": 57750,
+  "summary": "integration gate passed",
+  "revision": 488
+}

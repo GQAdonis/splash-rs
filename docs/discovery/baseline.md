@@ -60,3 +60,19 @@ The third oracle run passed 42 checks before its one failure. The passing checks
 Upstream's own oracle still fails on this Mac. Its "production B4 replay" section stops because the model ends the sequence straight from prefill on the test's prompt, and the decode benchmark fails three times in a way consistent with the same early stop. Whether this is the 4-bit file, the test's prompt, or the fork's M1 path is unverified. No decode speed was measured, so the Rust server in Phase 1 has no speed figure to be compared with, and it may meet the same early stop on some prompts.
 
 The 6-bit file loads but reported memory shortfalls on a 64 GB Mac with other applications open. Whether it can serve as the baseline on this machine is unverified.
+
+## Phase 1 streaming baseline · 2026-12-20
+
+One CHAT-1 request through `rustysplashd` returned HTTP 200, 44 content chunks and one done marker. Qwen4-35B-A3B 4-bit reached the requested 128-token limit. These are the engine timings carried by the stream on candidate `137012f`.
+
+| Interval | Count | Time | Rate |
+|---|---:|---:|---:|
+| Start to first token | 50 prompt tokens | 301,998 µs | 165.56 prompt tokens/s |
+| First token to completion | 127 more tokens | 2,169,806 µs | 58.53 subsequent tokens/s |
+| Engine arrival to completion | 128 output tokens | 2,472,819 µs | 51.76 output tokens/s |
+
+The first output token ends prefill. Dividing the full completion count by the decode interval instead gives 58.99 tokens/s. Neither timing measures client time to first token.
+
+The Apple M1 Max had 64 GB of unified memory. The operator reported closing other applications before acceptance. The run recorded no memory pressure, swap or resident size measurements. A single request cannot establish sustained speed, concurrency or parity with upstream. The native reference above still lacks a comparable decode measurement.
+
+See the [timing record](evidence/2026-12-20-p1-boundary/b5-2-016f4a8f/scn-chat-1/chat-1.json), [scenario receipt](evidence/2026-12-20-p1-boundary/b5-2-016f4a8f/scn-chat-1/receipt.json) and [engine timing fields](../../crates/splash-protocol/src/event.rs).

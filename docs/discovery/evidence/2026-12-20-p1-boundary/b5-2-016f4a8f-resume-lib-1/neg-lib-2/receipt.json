@@ -1,0 +1,37 @@
+{
+  "assertion": "the generation did not finish by itself",
+  "cause": "normal_completion",
+  "cleanup_failures": 0,
+  "command": "neg-lib-2",
+  "exit": 101,
+  "failed_steps": 1,
+  "observations": {
+    "after": {
+      "active": 0,
+      "cancelled": 0,
+      "completed": 1,
+      "failed": 0,
+      "pid": 42443,
+      "submitted": 1,
+      "timed_out": 0
+    },
+    "before": {
+      "active": 1,
+      "cancelled": 0,
+      "completed": 0,
+      "failed": 0,
+      "pid": 42443,
+      "submitted": 1,
+      "timed_out": 0
+    },
+    "dropped": false,
+    "first_content": true,
+    "idle_after_millis": 3633,
+    "normal_done": true
+  },
+  "outcome": "rejected",
+  "passed_steps": 3,
+  "run": "b5-2-016f4a8f-137012f70786-resume-lib-1",
+  "scenario": "LIB-2",
+  "selected": 1
+}

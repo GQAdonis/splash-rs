@@ -2,27 +2,27 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 475,
-  "derivedRevision": 475,
+  "sourceRevision": 520,
+  "derivedRevision": 520,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 475
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 520
   },
   "conflictCount": 0,
   "phase": "phase-1-rust-server",
   "phaseId": "phase-1-rust-server",
   "parentPhase": null,
-  "last_updated": "2026-12-20T14:12:53.205964Z",
+  "last_updated": "2026-12-20T15:55:07.925424Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 8,
-  "changes_completed": 7,
+  "changes_completed": 8,
   "implementation_total": 8,
-  "implementation_completed": 7,
+  "implementation_completed": 8,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 7,
+      "completed": 8,
       "total": 8,
-      "status": "IN_PROGRESS"
+      "status": "COMPLETE"
     },
     "evidence": {
       "status": "NOT_TRACKED",
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 20,
+      "completed": 21,
       "total": 23,
       "status": "IN_PROGRESS"
     },
@@ -150,12 +150,12 @@
     {
       "id": "p1-behaviour-scenarios",
       "title": "Write the Phase 1 behaviour scenarios and take the first baseline",
-      "status": "PENDING",
-      "implementation_status": "PENDING",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
       "tasks_total": 5,
-      "tasks_done": 4,
+      "tasks_done": 5,
       "last_task_completed": "Implement signed S1–S3 acceptance observations before the first baseline",
-      "next_task_pending": "Record the first baseline in docs/discovery/baseline.md after the boundary run",
+      "next_task_pending": null,
       "blockers": []
     }
   ],

@@ -47,3 +47,11 @@ The daemon exit_code method duplicates the must_use annotation on its return typ
 ## 2026-12-20 — B5 attempt 2
 
 KBD checks concurrent Cargo and rustc processes before launching a Cargo gate. It can block even when the other jobs use different targets. The wrapper can exit with a blocked receipt while the actual child has no exit code. Keep the raw process listing private and distinguish this from a product failure.
+
+## 2026-12-20 · Phase 1 acceptance and review
+
+A failed negative-control gate counts only when the receipt matches the adopted assertion, cause and cleanup requirements. A pre-launch resource block has no child exit. Preserve the prior successful receipts and resume only with owner authority.
+
+The Attach timer starts after headers and Managed timing starts after preparation. The daemon can publish a loopback IP excluded by its own allowed host list. Both issues were identified by source review outside the eight exercised cases. No runtime reproduction was authorized.
+
+The method index reads the historical adopted-contract.json after an amendment. Use the canonical binding and its frozen snapshot. The ordinary closure evaluator requires cumulative accounting. Keep unknown totals explicit and distinguish a signed operator exit from ordinary PASS closure.
