@@ -107,3 +107,7 @@ About 25 tasks of Rust across seven crates will be written without one compile, 
 ## Binding 3 acceptance amendment
 
 The signed amendment 016f4a8f extends the implementation of p1-behaviour-scenarios/1.3. Task 1.5 records the additional harness work under the same change. Execute 1.5 before the one B4 packet and reserve 1.4 for the measured baseline after it. The native Codex verification_engineer owns features/ under the signed Codex route. The lead records KBD and B4 evidence. The exact comparisons, control switches and pin values are in the bound contract. No retry or repair is part of this task.
+
+## B5 attempt 1 — shared lint prerequisite
+
+The owner authorized only the two diagnostics from B4 gate 19828b6c. Native Codex engine_integration_engineer owns p1-engine-protocol-codec/1.5. Preserve the thinking-budget sentinel, checked size, bounds and little-endian conversion. The lead resumes once at command 5, then the unexercised portion of the signed packet in order. Stop on any new failure.

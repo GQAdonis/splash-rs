@@ -6,3 +6,5 @@ Model and worker assignments for these tasks are in `.kbd-orchestrator/phases/ph
 - [x] 1.2 Write the typed text Request and the Cancel, Stop, StatusRequest and ReleaseRequest encoders
 - [x] 1.3 Write the decoders for all eleven engine events and the incremental frame decoder with payload bounds
 - [x] 1.4 Write the status document view with raw JSON preserved
+
+- [x] 1.5 Resolve the two Phase 1 B4 protocol Clippy diagnostics

@@ -2,16 +2,16 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 421,
-  "derivedRevision": 421,
+  "sourceRevision": 439,
+  "derivedRevision": 439,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 421
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 439
   },
   "conflictCount": 0,
   "phase": "phase-1-rust-server",
   "phaseId": "phase-1-rust-server",
   "parentPhase": null,
-  "last_updated": "2026-12-20T13:25:55.727136Z",
+  "last_updated": "2026-12-20T14:02:12.366192Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 8,
   "changes_completed": 7,
@@ -86,9 +86,9 @@
       "title": "Encode and decode the engine frame protocol",
       "status": "DONE",
       "implementation_status": "COMPLETE",
-      "tasks_total": 4,
-      "tasks_done": 4,
-      "last_task_completed": "Write the status document view with raw JSON preserved",
+      "tasks_total": 5,
+      "tasks_done": 5,
+      "last_task_completed": "Resolve the two Phase 1 B4 protocol Clippy diagnostics",
       "next_task_pending": null,
       "blockers": []
     },

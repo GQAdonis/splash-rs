@@ -306,7 +306,7 @@ impl RequestFrame {
         let score_tokens = reader.words(head.score_count)?;
         let end = reader.words(head.end_count)?;
         let start = reader.words(head.start_count)?;
-        let thinking_budget = (head.budget_tokens != NO_THINKING_BUDGET).then(|| ThinkingBudget {
+        let thinking_budget = (head.budget_tokens != NO_THINKING_BUDGET).then_some(ThinkingBudget {
             tokens: head.budget_tokens,
             end,
             also_ends: head.also_ends,

@@ -2,13 +2,13 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 430,
-  "derivedRevision": 430,
+  "sourceRevision": 439,
+  "derivedRevision": 439,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 430
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 439
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-20T13:26:36.941932Z",
+  "updatedAt": "2026-12-20T14:02:12.366192Z",
   "cursor": [
     "phase-1-rust-server",
     "p1-behaviour-scenarios",
@@ -208,8 +208,8 @@
             "id": "p1-engine-protocol-codec",
             "status": "COMPLETE",
             "progress": {
-              "done": 4,
-              "total": 4
+              "done": 5,
+              "total": 5
             }
           },
           {
