@@ -34,6 +34,8 @@ server:
   # port: 8080
 
   # Approved HTTP names. The variable and flag use a comma-separated list.
+  # Keep 127.0.0.1 for Attach and rustysplash status. Both use the address
+  # published by the server, so removing 127.0.0.1 blocks their requests.
   #   RUSTYSPLASH_SERVER_ALLOWED_HOSTS    --server-allowed-hosts
   # allowed_hosts: ["127.0.0.1", "localhost", "[::1]"]
 

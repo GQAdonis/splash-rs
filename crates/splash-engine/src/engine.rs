@@ -38,11 +38,13 @@ pub trait Engine: Send + Sync {
     ) -> BoxFuture<'_, Result<RequestStream, EngineError>>;
 
     /// Asks the engine for its status document and waits for the answer.
+    /// Returns [`EngineError::Busy`] when control admission is full.
     fn status(&self) -> BoxFuture<'_, Result<EngineStatus, EngineError>>;
 
     /// Asks the engine to release its weights. The engine does so only while
     /// it holds no request and no restore is under way; otherwise this fails
     /// with a retryable [`EngineError::Request`] whose code is `engine_busy`.
+    /// Returns [`EngineError::Busy`] when control admission is full.
     fn release_memory(&self) -> BoxFuture<'_, Result<(), EngineError>>;
 
     /// The current state.
@@ -61,7 +63,7 @@ pub trait Engine: Send + Sync {
 ///
 /// Dropping the handle stops the engine: the supervisor closes its stdin, on
 /// which the engine exits, and escalates to SIGTERM and SIGKILL. If the
-/// runtime itself goes away first, the child is killed (`kill_on_drop`). If the
+/// runtime goes away first, drop requests a kill only for a confirmed live child. If the
 /// host process dies, the kernel closes the pipe and the engine exits on the
 /// end of its input.
 pub struct ProcessEngine {
@@ -177,6 +179,12 @@ impl ProcessEngine {
         self.clock.retry_after_seconds()
     }
 
+    /// Request shutdown and return whether cleanup was confirmed.
+    pub async fn shutdown_confirmed(&self) -> bool {
+        self.shutdown.request();
+        self.shutdown.wait_confirmed().await
+    }
+
     async fn supervise(
         config: EngineConfig,
         state: watch::Sender<EngineState>,
@@ -283,8 +291,7 @@ impl Engine for ProcessEngine {
 
     fn shutdown(&self) -> BoxFuture<'_, ()> {
         Box::pin(async move {
-            self.shutdown.request();
-            self.shutdown.wait().await;
+            let _ = self.shutdown_confirmed().await;
         })
     }
 }

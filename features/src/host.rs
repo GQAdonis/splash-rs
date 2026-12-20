@@ -168,17 +168,35 @@ impl Host {
         })
     }
 
-    /// Stops the host and everything seen below it: its standard input is
-    /// closed so that it shuts its engine down, and what is left is killed.
-    /// Returns the number of shutdown failures during process tree cleanup.
-    pub async fn stop(mut self) -> usize {
-        if matches!(self.child.try_wait(), Ok(None)) {
-            self.tree = procs::tree_pids(self.pid);
-            drop(self.stdin.take());
-            // A host that does not end in time is stopped by the call below.
-            let _ended = tokio::time::timeout(EXIT_GRACE, self.child.wait()).await;
+    async fn close_input_and_wait(&mut self) -> bool {
+        // Only LIB-3's explicit Host::kill reaps the child before stop. An
+        // exited but unreaped host still has an id and must report its status.
+        if self.child.id().is_none() {
+            return true;
         }
-        procs::stop_tree(&mut self.child, self.pid, &self.tree).await
+        self.tree = procs::tree_pids(self.pid);
+        drop(self.stdin.take());
+        // Child::wait is cancellation safe. Keep the handle for stop_tree.
+        match tokio::time::timeout(EXIT_GRACE, self.child.wait()).await {
+            Ok(Ok(status)) if status.success() => return true,
+            Ok(Ok(status)) => eprintln!("p1: host pid {} exited with {status}", self.pid),
+            Ok(Err(error)) => {
+                eprintln!("p1: host pid {} wait failed ({:?})", self.pid, error.kind());
+            }
+            Err(_) => eprintln!(
+                "p1: host pid {} did not exit within {} seconds of EOF",
+                self.pid,
+                EXIT_GRACE.as_secs()
+            ),
+        }
+        false
+    }
+
+    /// Close the host's input and stop its process tree. Count failed EOF
+    /// shutdowns even when the fallback termination succeeds.
+    pub async fn stop(mut self) -> usize {
+        let failed = !self.close_input_and_wait().await;
+        usize::from(failed) + procs::stop_tree(&mut self.child, self.pid, &self.tree).await
     }
 }
 

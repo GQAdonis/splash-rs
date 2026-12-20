@@ -59,7 +59,6 @@ pub async fn serve(
 }
 
 /// The API over a running `splash`, with the default [`ApiConfig`].
-#[must_use]
 pub fn router(splash: Splash) -> Router {
     // The receiver keeps the last value after its sender is dropped.
     let (_sender, receiver) = watch::channel(Some(splash));
@@ -72,7 +71,6 @@ pub fn router(splash: Splash) -> Router {
 /// answers 503 and every other route answers 503 `not_ready`. Once a handle
 /// is sent, every route serves it. A server uses this to listen before its
 /// engine has loaded.
-#[must_use]
 pub fn router_with_state(splash: watch::Receiver<Option<Splash>>, config: ApiConfig) -> Router {
     Router::new()
         .route("/v1/chat/completions", post(chat::chat_completions))

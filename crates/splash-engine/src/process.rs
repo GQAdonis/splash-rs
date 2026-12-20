@@ -11,7 +11,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 use tokio::sync::mpsc;
 use tokio::task::JoinSet;
-use tokio::time::{Instant, timeout};
+use tokio::time::{Instant, sleep, timeout};
 
 use crate::budgets::{STOP, WRITE_PROGRESS};
 use crate::config::EngineConfig;
@@ -75,17 +75,29 @@ impl ProcessSignal {
 
 /// Whether the child exited within a wait.
 enum Waited {
-    /// It exited; the status is missing when the system no longer had it.
-    Exited(Option<ExitStatus>),
-    StillRunning,
+    Exited(ExitStatus),
+    TimedOut,
+    Failed,
+}
+
+/// Tokio's kill-on-drop guard stays armed after a wait error. In that case
+/// the PID might no longer identify our child, so check before signalling.
+struct OwnedChild(Child);
+
+impl Drop for OwnedChild {
+    fn drop(&mut self) {
+        if matches!(self.0.try_wait(), Ok(None)) {
+            let _ = self.0.start_kill();
+        }
+    }
 }
 
 /// A running engine: the child, the queue to its stdin and the events from
 /// its stdout.
 ///
-/// Dropping it kills the child (`kill_on_drop`) and closes its stdin.
+/// Dropping it closes stdin and requests a kill for a confirmed live child.
 pub(crate) struct EngineProcess {
-    child: Child,
+    child: OwnedChild,
     pipes: JoinSet<()>,
     pid: u32,
     /// Whole encoded frames for the writer task. Dropping it closes stdin.
@@ -112,18 +124,17 @@ impl EngineProcess {
             .stdout(Stdio::piped())
             // Discarded: nobody has confirmed that no engine log line carries
             // token ids, and content never reaches a log.
-            .stderr(Stdio::null())
-            .kill_on_drop(true);
-        let mut child = command.spawn().map_err(|error| EngineError::Spawn {
+            .stderr(Stdio::null());
+        let mut child = OwnedChild(command.spawn().map_err(|error| EngineError::Spawn {
             message: format!("{}: {error}", config.binary.display()),
-        })?;
+        })?);
         let spawned_at = Instant::now();
-        let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
+        let (Some(stdin), Some(stdout)) = (child.0.stdin.take(), child.0.stdout.take()) else {
             return Err(EngineError::Spawn {
                 message: "the engine's pipes were not created".to_owned(),
             });
         };
-        let pid = child.id().unwrap_or_default();
+        let pid = child.0.id().unwrap_or_default();
         let (frames, queued_frames) = mpsc::channel(WRITER_QUEUE_FRAMES);
         let (signal_sender, signals) = mpsc::channel(SIGNAL_QUEUE);
         let mut pipes = JoinSet::new();
@@ -164,7 +175,7 @@ impl EngineProcess {
             ..
         } = self;
         drop(frames);
-        let status = end_child(&mut child, &mut signals, stop, graceful).await;
+        let status = end_child(&mut child.0, &mut signals, stop, graceful).await;
         // No future pipe activity can affect the reaped child. Abort blocked
         // sends and join both tasks before releasing ownership.
         pipes.shutdown().await;
@@ -178,7 +189,7 @@ async fn end_child(
     signals: &mut mpsc::Receiver<ProcessSignal>,
     stop: &Stop,
     graceful: bool,
-) -> Option<ExitStatus> {
+) -> ExitStatus {
     // Child::wait and the pipe receiver are cancellation-safe. A pending
     // force takes priority even if the grace timer has already expired.
     tokio::select! {
@@ -187,9 +198,12 @@ async fn end_child(
         outcome = async {
             if graceful {
                 let outcome = wait_exit(child, signals, STOP).await;
-                if matches!(outcome, Waited::Exited(_)) {
+                if !matches!(outcome, Waited::TimedOut) {
                     return outcome;
                 }
+            }
+            if let Some(status) = reconcile(child, stop).await {
+                return Waited::Exited(status);
             }
             send_terminate(child);
             wait_exit(child, signals, STOP).await
@@ -199,12 +213,25 @@ async fn end_child(
             }
         }
     }
+    // Force can interrupt the earlier reconciliation. Require a fresh,
+    // successful observation before signalling this PID in either case.
+    if let Some(status) = reconcile(child, stop).await {
+        return status;
+    }
     if let Err(error) = child.start_kill() {
         tracing::debug!(error = %error.kind(), "SIGKILL was not delivered to the engine");
     }
     loop {
-        if let Waited::Exited(status) = wait_exit(child, signals, STOP).await {
-            return status;
+        match wait_exit(child, signals, STOP).await {
+            Waited::Exited(status) => return status,
+            Waited::Failed => {
+                if let Some(status) = reconcile(child, stop).await {
+                    return status;
+                }
+                // A persistently failing wait must not spin on a live child.
+                sleep(STOP).await;
+            }
+            Waited::TimedOut => {}
         }
         tracing::warn!(
             waited_seconds = STOP.as_secs(),
@@ -213,6 +240,21 @@ async fn end_child(
         // Let shutdown callers return at the budget, but retain ownership
         // here until the OS confirms exit. A relaunch cannot overlap it.
         stop.overdue();
+    }
+}
+
+/// Some means reaped, None means confirmed still running. On a second OS
+/// error retain ownership and never signal the uncertain PID or relaunch.
+async fn reconcile(child: &mut Child, stop: &Stop) -> Option<ExitStatus> {
+    loop {
+        match child.try_wait() {
+            Ok(status) => return status,
+            Err(error) => {
+                tracing::warn!(error = %error.kind(), "engine exit could not be confirmed");
+                stop.overdue();
+                sleep(STOP).await;
+            }
+        }
     }
 }
 
@@ -239,26 +281,27 @@ async fn wait_exit(
             // Both branches are cancellation-safe: `Child::wait` may be
             // dropped and called again, and `recv` loses no message.
             tokio::select! {
-                status = child.wait() => return status.ok(),
+                status = child.wait() => return status,
                 Some(_) = signals.recv() => {}
             }
         }
     };
     match timeout(budget, exit).await {
-        Ok(status) => Waited::Exited(status),
-        Err(_) => Waited::StillRunning,
+        Ok(Ok(status)) => Waited::Exited(status),
+        Ok(Err(error)) => {
+            tracing::warn!(error = %error.kind(), "waiting for the engine failed");
+            Waited::Failed
+        }
+        Err(_) => Waited::TimedOut,
     }
 }
 
 /// How the engine exited, for the log.
-fn describe_exit(status: Option<ExitStatus>) -> String {
-    match status {
-        None => "exit status unknown".to_owned(),
-        Some(status) => match (status.code(), status.signal()) {
-            (Some(code), _) => format!("exited with status {code}"),
-            (None, Some(signal)) => format!("ended by signal {signal}"),
-            (None, None) => "exited".to_owned(),
-        },
+fn describe_exit(status: ExitStatus) -> String {
+    match (status.code(), status.signal()) {
+        (Some(code), _) => format!("exited with status {code}"),
+        (None, Some(signal)) => format!("ended by signal {signal}"),
+        (None, None) => "exited".to_owned(),
     }
 }
 

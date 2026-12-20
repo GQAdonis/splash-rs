@@ -11,7 +11,8 @@ use futures::future::BoxFuture;
 use serde_json::Value;
 use splash_chat::ModelFiles;
 use splash_engine::{
-    Engine, EngineConfig, EngineState, GenerationRequest, Priority, ProcessEngine, ReadyInfo, Shutdown,
+    Engine, EngineConfig, EngineError, EngineState, GenerationRequest, Priority, ProcessEngine,
+    ReadyInfo, Shutdown,
 };
 use tokio::sync::watch;
 
@@ -288,6 +289,7 @@ impl Backend for ManagedBackend {
                         .map(|requests| u32::try_from(requests.len()).unwrap_or(u32::MAX));
                     status.engine = serde_json::from_slice(document.raw_json()).ok();
                 }
+                Err(error @ EngineError::Busy) => return Err(engine_error(error)),
                 Err(error) => {
                     // The engine left Ready between the two reads; say what it is now.
                     tracing::debug!(
@@ -321,18 +323,27 @@ impl Backend for ManagedBackend {
         })
     }
 
-    fn shutdown(&self) -> BoxFuture<'_, ()> {
+    fn shutdown(&self) -> BoxFuture<'_, Result<(), Error>> {
         Box::pin(async move {
-            self.engine.shutdown().await;
+            if !self.engine.shutdown_confirmed().await {
+                return Err(Error::Internal {
+                    message: "could not confirm managed engine shutdown".to_owned(),
+                });
+            }
             let owner = Arc::clone(&self.owner);
-            let _ = blocking(move || {
+            blocking(move || {
                 let mut slot = owner.lock().unwrap_or_else(PoisonError::into_inner);
-                if let Some(owner) = slot.take() {
-                    owner.remove();
+                if let Some(owner) = slot.as_ref() {
+                    owner.remove()?;
+                    // Disarm while holding the mutex so a cancelled wait and
+                    // its retry cannot remove a later owner's record.
+                    *slot = None;
                 }
+                Ok::<(), Error>(())
             })
-            .await;
+            .await??;
             tracing::info!("managed engine stopped");
+            Ok(())
         })
     }
 }

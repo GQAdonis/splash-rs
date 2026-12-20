@@ -69,7 +69,10 @@ async fn main() -> ExitCode {
             _ => report(&json!({"event": "unknown_command", "bytes": command.len()})),
         }
     }
-    splash.shutdown().await;
+    if let Err(error) = splash.try_shutdown().await {
+        eprintln!("p1: host shutdown failed ({})", error.code());
+        return ExitCode::FAILURE;
+    }
     report(&json!({"event": host::REPORT_STOPPED}));
     drop(listener);
     ExitCode::SUCCESS

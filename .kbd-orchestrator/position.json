@@ -2,13 +2,13 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 391,
-  "derivedRevision": 391,
+  "sourceRevision": 400,
+  "derivedRevision": 400,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 391
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 400
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-20T12:11:07.572737Z",
+  "updatedAt": "2026-12-20T12:22:50.179766Z",
   "cursor": [
     "phase-1-rust-server",
     "p1-review-remediation"
@@ -177,8 +177,8 @@
                 "id": "p1r-lifecycle",
                 "status": "COMPLETE",
                 "progress": {
-                  "done": 1,
-                  "total": 1
+                  "done": 2,
+                  "total": 2
                 }
               },
               {

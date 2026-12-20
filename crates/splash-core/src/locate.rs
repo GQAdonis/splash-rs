@@ -30,7 +30,11 @@ pub(crate) fn engine_binary(explicit: Option<&Path>) -> Result<PathBuf, Error> {
 
 fn find_binary(explicit: Option<&Path>) -> Result<PathBuf, Error> {
     if let Some(path) = explicit {
-        return existing(path.to_path_buf());
+        // Command searches PATH for bare names. Use the same absolute path
+        // for the filesystem checks, the launch and every subsequent restart.
+        let absolute = std::path::absolute(path)
+            .map_err(|error| crate::home::io_error("resolve", path, &error))?;
+        return existing(absolute);
     }
     let beside = std::env::current_exe()
         .ok()

@@ -12,7 +12,15 @@ use crate::error::EngineError;
 #[derive(Clone, Debug, Default)]
 pub struct Shutdown {
     signal: Stop,
-    task: Arc<Mutex<Option<JoinHandle<()>>>>,
+    task: Arc<Mutex<Task>>,
+}
+
+#[derive(Debug, Default)]
+enum Task {
+    #[default]
+    Idle,
+    Running(JoinHandle<()>),
+    Joined(bool),
 }
 
 impl Shutdown {
@@ -32,19 +40,32 @@ impl Shutdown {
     /// keeps ownership and waits in the background. Before startup this returns
     /// immediately.
     pub async fn wait(&self) {
+        let _ = self.wait_confirmed().await;
+    }
+
+    /// Returns true if no supervisor was started or the supervisor joined
+    /// successfully after teardown. A failed join stays failed for all waiters.
+    /// A delayed reap can be confirmed later by waiting again.
+    pub async fn wait_confirmed(&self) -> bool {
         let mut slot = self.task.lock().await;
-        if let Some(task) = slot.as_mut() {
-            // Both a borrowed JoinHandle and watch::wait_for are cancel-safe.
-            tokio::select! {
-                result = task => {
-                    if result.is_err() {
-                        tracing::error!("engine supervisor task ended unexpectedly");
-                    }
-                    self.request();
-                    *slot = None;
+        let task = match &mut *slot {
+            Task::Idle => return true,
+            Task::Joined(confirmed) => return *confirmed,
+            Task::Running(task) => task,
+        };
+        // Both waits are cancellation-safe. Prefer an actual join if the OS
+        // confirmed exit after an earlier waiter reached its time budget.
+        tokio::select! {
+            biased;
+            result = task => {
+                if result.is_err() {
+                    tracing::error!("engine supervisor task ended unexpectedly");
                 }
-                () = self.signal.wait_for(Mode::Reaping) => {}
+                self.request();
+                *slot = Task::Joined(result.is_ok());
+                result.is_ok()
             }
+            () = self.signal.wait_for(Mode::Reaping) => false,
         }
     }
 
@@ -58,10 +79,10 @@ impl Shutdown {
         T: Future<Output = ()> + Send + 'static,
     {
         let mut slot = self.task.try_lock().map_err(|_| EngineError::Stopped)?;
-        if slot.is_some() || self.signal.requested() {
+        if !matches!(*slot, Task::Idle) || self.signal.requested() {
             return Err(EngineError::Stopped);
         }
-        *slot = Some(tokio::spawn(launch(self.signal.clone())));
+        *slot = Task::Running(tokio::spawn(launch(self.signal.clone())));
         Ok(())
     }
 }

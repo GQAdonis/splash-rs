@@ -103,6 +103,9 @@ impl AttachBackend {
         let address = loopback_address(record, record_path)?;
         let client = reqwest::Client::builder()
             .no_proxy()
+            // The discovered loopback endpoint is the only permitted recipient,
+            // including when a 307 or 308 would replay the request body.
+            .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(CONNECT_TIMEOUT)
             .build()
             .map_err(|_| Error::Start {
@@ -120,7 +123,11 @@ impl AttachBackend {
             .send()
             .await
             .map_err(|error| transport_error("asking the server whether it is ready", &error))?;
-        let ready = response.status().is_success();
+        let ready = match response.status() {
+            reqwest::StatusCode::OK => true,
+            reqwest::StatusCode::SERVICE_UNAVAILABLE => false,
+            _ => return Err(remote_error(response).await),
+        };
         backend.ready.store(ready, Ordering::Relaxed);
         tracing::info!(
             server_pid = record.pid,
@@ -312,9 +319,10 @@ impl Backend for AttachBackend {
         })
     }
 
-    fn shutdown(&self) -> BoxFuture<'_, ()> {
+    fn shutdown(&self) -> BoxFuture<'_, Result<(), Error>> {
         Box::pin(async move {
             self.ready.store(false, Ordering::Relaxed);
+            Ok(())
         })
     }
 }

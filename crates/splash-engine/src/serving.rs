@@ -19,9 +19,8 @@ use crate::routes::Route;
 use crate::state::EngineStatus;
 use crate::stream::{self, Control, RequestStream};
 
-/// Frames that may wait for the writer before a new request is refused. The
-/// engine's reader drains stdin even while its loop is stuck, so a queue this
-/// long means its input has stopped; the write-progress budget then fails it.
+/// External calls cannot fill more than this many outbound slots. Internal
+/// traffic may additionally queue one probe and one end per active route.
 const OUTBOX_LIMIT: usize = 256;
 
 /// Why the engine must be replaced; a description without content.
@@ -136,6 +135,17 @@ impl Serving {
         ids: &mut Ids,
         controls: &mpsc::UnboundedSender<Control>,
     ) {
+        // Status and release share their own waiter budget even when the
+        // writer drains quickly but no answers arrive. A liveness probe is
+        // internal and never consumes an external waiter's slot.
+        let waiter_limit = OUTBOX_LIMIT + usize::from(self.probe_unanswered);
+        if self.outbox.len() >= OUTBOX_LIMIT
+            || (matches!(call, Call::Status { .. } | Call::Release { .. })
+                && self.waiters.len() >= waiter_limit)
+        {
+            call.refuse(EngineError::Busy);
+            return;
+        }
         let now = Instant::now();
         match call {
             Call::Submit {
@@ -163,7 +173,7 @@ impl Serving {
     ) -> Result<RequestStream, EngineError> {
         // A cancelled generation still occupies its route until the engine
         // acknowledges it. The supervisor alone admits and removes routes.
-        if self.routes.len() >= self.pending_limit.get() || self.outbox.len() >= OUTBOX_LIMIT {
+        if self.routes.len() >= self.pending_limit.get() {
             return Err(EngineError::Busy);
         }
         let request_id = ids.request();

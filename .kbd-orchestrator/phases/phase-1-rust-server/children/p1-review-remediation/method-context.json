@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-20T12:11:13.891Z",
+  "generatedAt": "2026-12-20T12:22:51.798Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-1-rust-server::p1-review-remediation",
-  "sourceRevision": 391,
+  "sourceRevision": 400,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/adopted-contract.json",
@@ -156,7 +156,24 @@
         "exactSignal": "Starting phase 1 out of 1: p1-review-remediation"
       }
     },
-    "blockers": [],
+    "blockers": [
+      {
+        "id": "p1-scenario-amendment-signature",
+        "summary": "Phase 1 S1–S3 require Travis's signature on the parent amendment before adopting the candidate. B4 approval remains separate.",
+        "resolved": false,
+        "resolution": null,
+        "class": "approval-wait",
+        "evidenceRef": ".kbd-orchestrator/phases/phase-1-rust-server/amendments/review-remediation.json"
+      },
+      {
+        "id": "p1r-exit-signature",
+        "summary": "Child Execute has 8/8 changes. Travis must sign the return-to-parent manifest for KBD-EXIT-p1-review-remediation-return-to-parent before reflection and child exit. All eight outcomes remain unexercised. No B4 authority.",
+        "resolved": false,
+        "resolution": null,
+        "class": "approval-wait",
+        "evidenceRef": ".kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/amendments/return-to-parent.json"
+      }
+    ],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."
   },
   "preserve": [

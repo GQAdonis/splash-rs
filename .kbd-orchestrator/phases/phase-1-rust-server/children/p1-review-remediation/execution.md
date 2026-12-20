@@ -166,3 +166,26 @@ The recall described older Phase 1 work. The signed binding still governs. No un
 - openspec/changes/p1-engine-supervisor/design.md
 - openspec/changes/p1-server-and-cli/design.md
 - openspec/changes/p1-workspace-scaffold/design.md
+
+## p1r-lifecycle · 1.2
+
+The single independent review of a9f24a6..623e75f prompted one correction batch. See .agent-team/rustysplash-core/reviews/2026-12-20-p1-remediation.md for the original observations. No second review was requested.
+
+- splash-engine/src/process.rs distinguishes failed waits from exits and rechecks the child before signalling. shutdown.rs retains join outcomes. engine.rs exposes confirmed shutdown. serving.rs bounds external status and release waiters using the existing 256-frame limit.
+- splash-core/src/attach.rs disables redirects at the loopback trust boundary and accepts only expected readiness statuses. locate.rs uses the checked absolute filename. builder.rs exposes shutdown confirmation. managed.rs propagates overload and shutdown errors. discovery.rs reports failed removal. splash.rs adds try_shutdown while preserving shutdown.
+- bins/rustysplashd/src/serve.rs reports failed cleanup. rustysplashd.example.yaml explains the Host restriction for Attach. splash-api/src/lib.rs drops duplicate Router annotations.
+- features/src/bin/p1-host.rs returns failure when teardown fails. features/src/host.rs accounts for failed EOF shutdown except for the deliberate LIB-3 kill. features/tests/steps/world.rs counts forced cleanup even if the PID is gone afterwards.
+- The OpenSpec designs for p1-core-library, p1-engine-supervisor, p1-server-and-cli, p1-behaviour-scenarios and p1r-lifecycle record these changes. No parent scenario or protected spec changes. No performance changes or additional features. The review found the failure paths by reading. Their behavior on macOS remains unverified.
+
+Source inspection: git diff --stat -- crates bins features printed 16 files changed, 253 insertions(+), 94 deletions(-). See dependency-evidence.md for pinned calls.
+
+### KBD handoff at revision 400
+
+- kbd-apply end-task p1r-lifecycle 1.2 reported “Remaining tasks after task 2: 0 out of 2 — none”. The session log was appended. The external progress-memory transport reported “pk exited 1” and queued the receipt locally.
+- kbd-apply reconcile --json for each phase reported clean true, drifted 0 and errors []. Runtime, projection and OpenSpec each reported child 9/9 and parent 28/29 tasks. KBD implementation counters are 8/8 and 7/8 changes respectively. The parent's remaining baseline depends on B4.
+- kbd-spec-delta-digest.sh --phase for the child returned c547b381ef5334f26ef0bfe17a7f1121cdcce05861e48bee46bfbb656e139468. The parent returned 4667662735c3503f1210fc8380ebb93b02b215ec15900bb8f4b00d3b5d28b46f. Both match their own contracts. The parent amendment candidate preserves this digest.
+- git diff --name-only a9f24a6 -- vendor/splash versions.toml .kbd-orchestrator/phases/phase-1-rust-server/{adopted-contract,contract-amendment-candidate}.json 'openspec/changes/p1-*/specs/**' printed no paths. The eight new child specs are bound separately.
+- prometheus kbd phase validate-exit against amendments/return-to-parent.json printed {"phaseId":"phase-1-rust-server::p1-review-remediation","valid":true}. See .prometheus/gotchas.md for the local snapshot link required by this CLI. Validation grants no authority.
+- prometheus kbd status --json returned revision 400, Execute in_progress on the child, null activePath.stageId and two unresolved approval-wait records. The activePath commit names the earlier activation. Use Git for the current source revision. The parent and child method indexes both report RESOLVED_REFERENCES. Phase disposition is OPEN for each. The run tracks evidence, certification and publication as PENDING.
+
+The owner must sign the child return and the parent S1–S3 amendment separately. Clear the corresponding blocker after each signed decision is applied. Keep the inherited Phase 1 B4 run unused until the owner approves it with applications closed. There is no runtime verdict, completed child reflection or authorization to start a successor.

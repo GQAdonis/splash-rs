@@ -22,3 +22,7 @@ For phase-1-rust-server::p1-review-remediation each row uses task 1.1, native Co
 Prior context says “no build or run before B4”. The child inherits the eight parent outcomes, freshness keys and ceilings. No reset of unknown consumption. Any source or engine change invalidates prior evidence. Parent binding 2 remains authoritative until signed supersession. Draft S1–S3 separately. No scenarios run here. The inherited packet cannot show every new refusal path. Document these limits for the owner. A read-only reviewer sees the complete diff once with one correction round. No external review. Only Travis can approve parent B4 or B5.
 
 Child contract 5c8ab83fea0871636e2d773719c2195cfa80ffc059546644579e3bbc5b327603 under plan revision 1. See adopted-contract.json for the one parent packet, ceilings and invalidation keys.
+
+## Authorized batched correction
+
+p1r-lifecycle/1.2, native Codex gpt-6.3-astra. The independent review of a9f24a6..623e75f found unconfirmed child exits and unbounded control requests (engine_integration_engineer), off-loopback redirects, readiness and explicit path ambiguity (rust_architect), caller cleanup and redundant annotations (api_gateway_engineer), and missed cleanup failures (verification_engineer). Correct those findings in one round. The change preserves the existing owner decisions and adds no new acceptance scope or run.

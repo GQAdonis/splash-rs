@@ -25,6 +25,7 @@ Plan Sections 5.4 and 7.9. Phase 1 serves one user on one Mac. Tailnet binding i
 - Logs go to stderr through `tracing-subscriber`. The default filter is `info`. YAML `log`, `RUSTYSPLASH_LOG` and `--log` follow normal precedence. Reject an invalid resolved filter even when printing the configuration.
 - Send diagnostics to stderr. Exit 1 for runtime failures, 2 for invalid arguments or configuration, and 3 when `rustysplash status` finds no running server. A successful status request prints the result on stdout and displays unfamiliar states as `unknown`.
 - Both binaries share one library module for configuration and server start, kept inside `bins/rustysplashd` as a library target that `rustysplash` depends on.
+- The daemon reports a runtime failure if the supervisor cannot confirm shutdown or the discovery record cannot be removed. Keep 127.0.0.1 in the allowed hosts when using the built-in Attach client.
 
 ## Risks / Trade-offs
 

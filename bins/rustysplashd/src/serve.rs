@@ -59,6 +59,12 @@ pub enum ServeError {
     /// The deadline elapsed before teardown was acknowledged.
     #[error("shutdown deadline elapsed before cleanup was confirmed")]
     ShutdownTimeout,
+    /// The supervisor could not confirm that the engine exited.
+    #[error("the engine supervisor could not confirm shutdown")]
+    ShutdownUnconfirmed,
+    /// The ready engine or its discovery record could not be cleaned up.
+    #[error("managed engine cleanup failed: {0}")]
+    Shutdown(#[source] Error),
     /// The HTTP server ended without being asked to.
     #[error("the HTTP server ended unexpectedly")]
     ServerEnded,
@@ -107,7 +113,7 @@ pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> 
 /// The server reserves the engine before binding. During model loading
 /// `/health` answers 200 and `/ready` 503. Once the engine is ready the server
 /// publishes its address in discovery and serves every route. On a stop the
-/// stops admitting requests, drains HTTP, then stops the engine. A second
+/// server stops admitting requests, drains HTTP, then stops the engine. A second
 /// signal or the total shutdown deadline forces immediate engine cleanup.
 ///
 /// A sidecar prints one line `{"address":"127.0.0.1:<port>","pid":<pid>}` on
@@ -212,29 +218,37 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
         }
         drop(server);
         shutdown.request();
-        shutdown.wait().await;
+        shutdown.wait_confirmed().await
     };
     // The signal streams remain installed across startup and shutdown.
     // Dropping the graceful future also drops an unfinished HTTP drain.
-    let force = tokio::select! {
+    let confirmation = tokio::select! {
         biased;
-        reason = signals.next() => Some(reason),
-        () = tokio::time::sleep_until(force_at) => Some("graceful shutdown timed out"),
-        () = graceful => None,
+        reason = signals.next() => Err(reason),
+        () = tokio::time::sleep_until(force_at) => Err("graceful shutdown timed out"),
+        confirmed = graceful => Ok(confirmed),
     };
     let cleanup = async {
-        if let Some(reason) = force {
-            tracing::warn!(reason, "forcing engine shutdown");
-            shutdown.force();
-            shutdown.wait().await;
+        let confirmed = match confirmation {
+            Ok(confirmed) => confirmed,
+            Err(reason) => {
+                tracing::warn!(reason, "forcing engine shutdown");
+                shutdown.force();
+                shutdown.wait_confirmed().await
+            }
+        };
+        // Keep discovery intact if the supervisor failed or is still reaping.
+        if !confirmed {
+            return Err(ServeError::ShutdownUnconfirmed);
         }
         if let Some(splash) = started {
-            splash.shutdown().await;
+            splash.try_shutdown().await.map_err(ServeError::Shutdown)?;
         }
+        Ok(())
     };
     tokio::time::timeout_at(deadline, cleanup)
         .await
-        .map_err(|_| ServeError::ShutdownTimeout)?;
+        .map_err(|_| ServeError::ShutdownTimeout)??;
     outcome
 }
 

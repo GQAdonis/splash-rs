@@ -42,7 +42,7 @@ pub(crate) trait Backend: Send + Sync {
     fn publish_address(&self, address: SocketAddr) -> BoxFuture<'_, Result<(), Error>>;
 
     /// Stops what this handle owns.
-    fn shutdown(&self) -> BoxFuture<'_, ()>;
+    fn shutdown(&self) -> BoxFuture<'_, Result<(), Error>>;
 }
 
 struct Inner {
@@ -153,6 +153,7 @@ impl Splash {
     ///
     /// # Errors
     ///
+    /// [`Error::EngineBusy`] when the control queue is full, or
     /// [`Error::Remote`] and [`Error::Io`] from an attached server.
     pub async fn status(&self) -> Result<Status, Error> {
         self.inner.backend.status().await
@@ -163,7 +164,8 @@ impl Splash {
     ///
     /// # Errors
     ///
-    /// A retryable [`Error::EngineRequest`] with code `engine_busy` while the
+    /// [`Error::EngineBusy`] when the control queue is full, a retryable
+    /// [`Error::EngineRequest`] with code `engine_busy` while the
     /// engine holds a request, and [`Error::Unsupported`] on an attached
     /// handle, which does not own the engine.
     pub async fn release_memory(&self) -> Result<(), Error> {
@@ -186,9 +188,23 @@ impl Splash {
     /// Stops a managed engine, ends its pending requests with
     /// [`Error::Stopped`] and removes the discovery record. Every clone of the
     /// handle is stopped with it. An attached handle only marks itself not
-    /// ready; the server keeps running.
+    /// ready and the server keeps running. Use [`Self::try_shutdown`] to
+    /// receive any failure to confirm teardown.
     pub async fn shutdown(&self) {
-        self.inner.backend.shutdown().await;
+        if let Err(error) = self.try_shutdown().await {
+            tracing::error!(code = error.code(), "shutdown cleanup was not confirmed");
+        }
+    }
+
+    /// Shut down this handle and report whether cleanup succeeded.
+    /// A cancelled wait can be retried on this handle.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Internal`] if the engine's exit or the cleanup task
+    /// could not be confirmed and [`Error::Io`] if record removal failed.
+    pub async fn try_shutdown(&self) -> Result<(), Error> {
+        self.inner.backend.shutdown().await
     }
 }
 

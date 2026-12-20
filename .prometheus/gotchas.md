@@ -23,3 +23,11 @@ A discovery record is published after engine startup. Checking the PID before sp
 Phase activation replaces activePath with a phase-only value. At revision 346 it cleared the child stage pointer while correcting the outdated assessment note. Transitioning the existing Execute stage updates its status only. Inspect phases[phaseId].stages.execute and the registered task. The next stage entry will repopulate the pointer. Do not edit projections or create duplicate stages.
 
 The earlier statement that Cargo.lock was untracked and predated YAML is superseded. git ls-files Cargo.lock printed Cargo.lock and the rustysplashd entry already contains serde-saphyr. The lockfile still references the direct dependencies removed in changes A and B. Leave regeneration to approved B4.
+
+## 2026-12-20 — Independent review
+
+Waiting on a process can return an I/O error. Mapping it to an absent status and calling that Exited loses the distinction between a reaped process and an unknown outcome. A URL validated as loopback still needs a no-redirect client. An explicit engine filename must be resolved before checking its adjacent library and spawning. Otherwise PATH can select different code. See the Phase 1 remediation review.
+
+## 2026-12-20 — Nested exit validation
+
+The adoption tool stored the frozen snapshot under phases/phase-1-rust-server/children/p1-review-remediation/adopted. The exit validator looked under phases/phase-1-rust-server::p1-review-remediation/adopted. A local relative link for the single digest filename points to the identical frozen file. The validator accepted the unsigned manifest with that link. The link is local to this checkout. Preserve the hash check and signature requirement.

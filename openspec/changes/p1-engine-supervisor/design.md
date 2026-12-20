@@ -26,6 +26,8 @@ Upstream behaviour: `docs/discovery/engine-protocol.md` sections 1, 6, 8, 9 and 
 - Shutdown and terminal failure publish Stopped or Failed before closing admission. The supervisor refuses queued and in-flight calls before the bounded final stop. Concurrent shutdown callers wait for cleanup. A recoverable fault still answers Recovering while the previous engine is reaped.
 - State is published on a `tokio::sync::watch` channel. New subscribers can read the current state immediately. Their first change notification waits for a subsequent update, and multiple changes can coalesce.
 - During recovery, compute retry advice when a caller asks. Before relaunch, include the remaining backoff and previous startup duration. After spawn, use the next remaining startup bound. Round up and clamp to 1–59 seconds.
+- Status and release share 256 external waiter slots. At 256 queued outbound frames the supervisor refuses new external calls with Busy. Internal liveness probes and cancellation can still queue. The generation limit remains separate.
+- A wait error leaves exit uncertain. Recheck with `try_wait` before signalling or restarting. If observation keeps failing, retain ownership on the live runtime and report unconfirmed shutdown. A later join can confirm delayed reaping. A failed join stays failed for subsequent callers.
 
 ## Risks / Trade-offs
 

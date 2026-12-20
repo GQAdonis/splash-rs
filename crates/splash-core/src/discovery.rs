@@ -150,10 +150,9 @@ mod owner {
             Ok(())
         }
 
-        pub(crate) fn remove(self) {
-            if let Err(error) = fs::remove_file(path(&self.home)) {
-                tracing::warn!(error = %error.kind(), "the discovery record was not removed");
-            }
+        pub(crate) fn remove(&self) -> Result<(), Error> {
+            let record = path(&self.home);
+            fs::remove_file(&record).map_err(|error| io_error("remove", &record, &error))
         }
     }
 }

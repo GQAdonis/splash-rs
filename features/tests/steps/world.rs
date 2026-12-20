@@ -114,11 +114,10 @@ impl P1World {
             if !procs::is_alive(pid) {
                 continue;
             }
+            failures += 1;
             let gone = procs::kill_process(pid).is_ok()
                 && procs::wait_until_gone(pid, std::time::Duration::from_secs(10)).await;
-            if !gone {
-                failures += 1;
-            }
+            eprintln!("p1: recorded pid {pid} required forced cleanup, gone={gone}");
         }
         if let Some(home) = self.home.take()
             && let Err(error) = home.remove()

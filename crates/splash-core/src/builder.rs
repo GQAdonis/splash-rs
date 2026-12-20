@@ -282,6 +282,12 @@ mod start {
         pub async fn wait(&self) {
             self.0.wait().await;
         }
+
+        /// Return whether teardown was confirmed or no supervisor started.
+        /// A failed join or a child still being reaped returns `false`.
+        pub async fn wait_confirmed(&self) -> bool {
+            self.0.wait_confirmed().await
+        }
     }
 
     #[cfg(feature = "managed")]
