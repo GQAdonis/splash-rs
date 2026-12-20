@@ -352,3 +352,7 @@ The child returned eight unexercised scenarios and their scope by signed CLOSED_
 - Exact next work: /kbd-status
 - Verification:
   - none recorded
+
+## 2026-12-20 — Phase 1 B4, blocked at 5 of 23
+
+Planned one 23-command packet. Candidate 75cb7bc reached both pinned checkouts, both expected hashes and a successful build. Clippy exited 101 with two diagnostics in splash-protocol. The remaining 18 commands were not started. KBD recorded all eight scenarios as BLOCKED and the repair approval wait at revision 430. The baseline remains unmeasured. Keep all earlier evidence. No B5 repair or rerun, no phase closure, no successor. See docs/discovery/evidence/2026-12-20-p1-boundary/b4-016f4a8f/boundary-results.json.

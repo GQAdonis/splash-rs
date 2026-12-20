@@ -35,3 +35,7 @@ The adoption tool stored the frozen snapshot under phases/phase-1-rust-server/ch
 ## 2026-12-20 — Returning to the parent
 
 The first-run reflection helper declined the registered nested phase ID even though phase disposition recognized it. Child exit consumed the signed terminal disposition and the written reflection. The parent method-context generator reads the historical adopted-contract.json regardless of the amended binding path. Resolve phase disposition and supply its binding.contractPath to the package readiness checker. Retain the old document and frozen snapshots.
+
+## 2026-12-20 — B4 Clippy prerequisite
+
+Comparing lint declarations by version did not predict diagnostics at the actual call sites. Clippy treats a closure around already available values and a fixed four-byte chunks_exact iterator as warnings, which this packet denies. Earlier assumptions about a warning-free build have no evidentiary value. Clippy stopped at splash-protocol, so later crates may have additional findings.

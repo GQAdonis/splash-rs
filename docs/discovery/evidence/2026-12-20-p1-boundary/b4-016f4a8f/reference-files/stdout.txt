@@ -1,0 +1,10 @@
+e9e9d0e2f523e91720628672e1082fc5219753ba55b125a0033359939892bc07  /Volumes/T7/Projects/references/splash/build/splash
+0fad90fc102c7fd799cd3623db4d5513f4386926233f8e2570c7e409003d1e69  /Volumes/T7/Projects/references/splash/build/splash.metallib
+{
+  "gateId": "34c08a8bebe8a6616f9e0fad179fcf423c350bdc08a41867e226bd9b88d57abd",
+  "outcome": "passed",
+  "exitCode": 0,
+  "durationMs": 776,
+  "summary": "integration gate passed",
+  "revision": 417
+}

@@ -1765,7 +1765,6 @@ dependencies = [
 name = "rustysplashd"
 version = "0.1.0"
 dependencies = [
- "axum",
  "clap",
  "serde",
  "serde-saphyr",
@@ -1996,7 +1995,6 @@ name = "splash-core"
 version = "0.1.0"
 dependencies = [
  "futures",
- "nix",
  "rand",
  "reqwest",
  "serde",

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-20T13:13:36.149Z",
+  "generatedAt": "2026-12-20T13:26:37.693Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-1-rust-server",
-  "sourceRevision": 406,
+  "sourceRevision": 430,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-1-rust-server",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-1-rust-server/adopted-contract.json",
@@ -172,7 +172,16 @@
         "exactSignal": "Starting phase 1 out of 1: p1-review-remediation"
       }
     },
-    "blockers": [],
+    "blockers": [
+      {
+        "id": "p1-b4-lint",
+        "summary": "Phase 1 stopped at lint exit 101 on two splash-protocol diagnostics. All eight scenarios BLOCKED. Await Travis's authorization for a bounded repair and resumption. Preserve successful gates and original output.",
+        "resolved": false,
+        "resolution": null,
+        "class": "approval-wait",
+        "evidenceRef": "docs/discovery/evidence/2026-12-20-p1-boundary/b4-016f4a8f/lint/stderr.txt"
+      }
+    ],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."
   },
   "preserve": [

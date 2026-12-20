@@ -1,0 +1,8 @@
+{
+  "gateId": "bce09282e0c7c72407f1a314f93e085412d2830aa37df2e3a3731dcf312d0aac",
+  "outcome": "passed",
+  "exitCode": 0,
+  "durationMs": 101841,
+  "summary": "integration gate passed",
+  "revision": 419
+}

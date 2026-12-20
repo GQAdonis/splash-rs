@@ -68,3 +68,9 @@ The behavior-scenario design and task list now describe the signed controls. Sou
 - tests/steps/sidecar.rs distinguishes local attachment from a successful standalone host and compares refused and successful connections.
 
 LIB-2 uses the same finite 256-token ceiling in both arms so the retained stream can finish. This imposes no speed target. The verification engineer confirmed external calls against cucumber 08b5448 src/event.rs:696, src/writer/mod.rs:120–174, src/runner/basic.rs:503–505,2033–2076 and vendor/gherkin/src/lib.rs:410–451, Tokio 1.54.2 time/timeout.rs:86, serde_json 1.0.157 src/value/mod.rs:332,677,757 and futures StreamExt. No unresolved external symbol was reported. No generated execution during authoring.
+
+### B4 stopped on lint
+
+Travis separately approved one B4 packet with applications closed. KBD recorded the authorization at 13:23:25 UTC. Candidate 75cb7bc, binding 3. See boundary-results.json and docs/discovery/evidence/2026-12-20-p1-boundary/b4-016f4a8f for signed gate IDs, command arguments and output. Commands 1 through 3 matched both source revisions and both reference hashes. Command 4, cargo build --workspace --all-targets, exited 0. Cargo removed the stale rustysplashd → axum and splash-core → nix direct dependencies from Cargo.lock.
+
+Command 5, cargo clippy --workspace --all-targets -- -D warnings, exited 101 at 13:25:55 UTC. The two reported errors were unnecessary_lazy_evaluations at request.rs:309 and chunks_exact_to_as_chunks at wire.rs:81 in splash-protocol. No commands 6–23 ran. No runtime verdict or baseline exists. No repair or rerun occurred. Legacy KBD recorded eight BLOCKED decisions at revisions 422–429 and approval wait p1-b4-lint at 430. No closure or successor authority.
