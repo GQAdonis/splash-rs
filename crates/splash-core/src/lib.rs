@@ -53,7 +53,7 @@ mod stream;
 mod types;
 
 #[cfg(feature = "managed")]
-pub use builder::EngineReservation;
+pub use builder::{DEFAULT_PENDING_LIMIT, EngineReservation};
 pub use builder::SplashBuilder;
 pub use error::Error;
 pub use splash::Splash;

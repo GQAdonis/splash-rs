@@ -2,6 +2,10 @@
 
 use std::path::PathBuf;
 
+/// Back off briefly when a full engine has no more precise retry estimate.
+#[cfg(any(feature = "managed", feature = "attach"))]
+pub(crate) const BUSY_RETRY_SECONDS: u32 = 1;
+
 /// Why a RustySplash operation failed.
 ///
 /// No variant holds message text, generated text or token ids. [`Error::code`]
@@ -30,6 +34,13 @@ pub enum Error {
         prompt_tokens: u32,
         /// The largest prompt the context window takes.
         limit: u32,
+    },
+    /// The pending request limit was reached. The engine did not start
+    /// this request and it is safe to retry.
+    #[error("the engine is busy; retry in {retry_after_seconds} s")]
+    EngineBusy {
+        /// Seconds to wait before retrying.
+        retry_after_seconds: u32,
     },
     /// The engine failed and is being relaunched.
     #[error("the engine is recovering; retry in {retry_after_seconds} s")]
@@ -114,6 +125,7 @@ impl Error {
             Self::InvalidRequest { .. } => "invalid_request",
             Self::Unsupported { .. } => "unsupported_field",
             Self::ContextLength { .. } => "context_length_exceeded",
+            Self::EngineBusy { .. } => "engine_busy",
             Self::EngineRecovering { .. } => "engine_recovering",
             Self::EngineFailed { .. } => "engine_failed",
             Self::NotReady => "not_ready",

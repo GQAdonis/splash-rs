@@ -1,5 +1,7 @@
 //! How a host describes the RustySplash it wants.
 
+#[cfg(feature = "managed")]
+use std::num::NonZeroUsize;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -10,6 +12,10 @@ use crate::types::EngineMode;
 /// A request may take this long unless the host or the request says less.
 const DEFAULT_DEADLINE: Duration = Duration::from_secs(600);
 
+/// Default number of outstanding requests a managed engine accepts.
+#[cfg(feature = "managed")]
+pub const DEFAULT_PENDING_LIMIT: NonZeroUsize = splash_engine::EngineConfig::DEFAULT_PENDING_LIMIT;
+
 /// Builds a [`Splash`]. Make one with [`Splash::builder`].
 #[derive(Debug, Clone)]
 #[cfg_attr(not(feature = "managed"), allow(dead_code))]
@@ -18,6 +24,8 @@ pub struct SplashBuilder {
     model_dir: Option<PathBuf>,
     engine_binary: Option<PathBuf>,
     max_context: Option<u32>,
+    #[cfg(feature = "managed")]
+    pending_limit: NonZeroUsize,
     max_memory_bytes: Option<u64>,
     extra_engine_args: Vec<String>,
     home: Option<PathBuf>,
@@ -32,6 +40,8 @@ impl SplashBuilder {
             model_dir: None,
             engine_binary: None,
             max_context: None,
+            #[cfg(feature = "managed")]
+            pending_limit: DEFAULT_PENDING_LIMIT,
             max_memory_bytes: None,
             extra_engine_args: Vec::new(),
             home: None,
@@ -70,6 +80,16 @@ impl SplashBuilder {
     #[must_use]
     pub fn max_context(mut self, tokens: u32) -> Self {
         self.max_context = Some(tokens);
+        self
+    }
+
+    /// Bound outstanding requests to a managed engine. Further submissions
+    /// return [`Error::EngineBusy`] until capacity is available. An attached
+    /// host uses the running server's limit.
+    #[cfg(feature = "managed")]
+    #[must_use]
+    pub fn pending_limit(mut self, limit: NonZeroUsize) -> Self {
+        self.pending_limit = limit;
         self
     }
 
@@ -290,6 +310,7 @@ mod start {
                 model_id,
                 engine_binary: self.engine_binary,
                 max_context: self.max_context,
+                pending_limit: self.pending_limit,
                 max_memory_bytes: self.max_memory_bytes,
                 extra_engine_args: self.extra_engine_args,
                 owner,

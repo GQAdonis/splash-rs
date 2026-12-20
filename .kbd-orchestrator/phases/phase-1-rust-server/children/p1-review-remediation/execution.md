@@ -43,3 +43,28 @@ The recall described older Phase 1 work. The signed binding still governs. No un
 - crates/splash-api/src/state.rs
 - openspec/changes/p1-http-api/design.md
 - openspec/changes/p1-server-and-cli/design.md
+
+## p1r-admission · 1.1
+
+H5 confirmed in serving.rs. Engine config sets a nonzero 64 default. Supervisor supplies it on each launch. Engine and error expose typed Busy. Core builder, lib and managed pass the cap. Core error, generate, attach and sse preserve EngineBusy and Retry-After. Daemon config and serve accept the limit by file, environment and flag. API error returns HTTP 503 frontend_overloaded on full admission per owner decision. The existing 409 release conflict is separate. Four designs and docs/discovery/verification.md record this distinction. Source evidence in vendor/splash/server/runtime.py:869 and backend.py:1845, http 1.6.0 header and reqwest 0.13.5 response.
+
+The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
+- bins/rustysplashd/src/config.rs
+- bins/rustysplashd/src/serve.rs
+- crates/splash-api/src/error.rs
+- crates/splash-core/src/attach.rs
+- crates/splash-core/src/builder.rs
+- crates/splash-core/src/error.rs
+- crates/splash-core/src/generate.rs
+- crates/splash-core/src/lib.rs
+- crates/splash-core/src/managed.rs
+- crates/splash-core/src/sse.rs
+- crates/splash-engine/src/config.rs
+- crates/splash-engine/src/engine.rs
+- crates/splash-engine/src/error.rs
+- crates/splash-engine/src/serving.rs
+- crates/splash-engine/src/supervisor.rs
+- openspec/changes/p1-core-library/design.md
+- openspec/changes/p1-engine-supervisor/design.md
+- openspec/changes/p1-http-api/design.md
+- openspec/changes/p1-server-and-cli/design.md

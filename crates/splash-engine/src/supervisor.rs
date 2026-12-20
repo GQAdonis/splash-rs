@@ -109,7 +109,7 @@ impl Supervisor {
     pub(crate) async fn run(mut self, mut process: EngineProcess) {
         loop {
             let ready_at = Instant::now();
-            let mut serving = Serving::default();
+            let mut serving = Serving::new(self.config.pending_limit);
             let reason = match self.serve(&mut process, &mut serving).await {
                 ServeEnd::Failed(reason) => reason,
                 ServeEnd::Shutdown(reply) => {

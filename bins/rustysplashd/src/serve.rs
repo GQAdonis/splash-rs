@@ -190,6 +190,7 @@ fn splash_builder(config: Config) -> SplashBuilder {
     let mut builder = Splash::builder()
         .mode(EngineMode::Managed)
         .exclusive_engine(true)
+        .pending_limit(config.pending_limit)
         .model_dir(config.model)
         .extra_engine_args(config.extra_engine_args);
     if let Some(home) = config.home {

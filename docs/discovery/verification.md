@@ -291,3 +291,7 @@ Travis approved the downloads on 2026-12-19 and named the location. Upstream's i
 - Restart counters: the source keeps two (backoff streak; short-lived count that memory start failures do not add to). Ported as in the source.
 - A missing executable on relaunch is permanent, as upstream.
 
+
+## Phase 1 admission refusal — 2026-12-20
+
+The remediation brief calls the retryable error engine_busy. In vendor/splash/server/runtime.py lines 598–617 and 869–876, the pending limit defaults to 64 and admission precedes serialization. In server/backend.py lines 1845–1850, PendingLimitExceeded maps to HTTP 503 with code frontend_overloaded. The same file uses engine_busy for an engine command timeout. Travis chose the upstream pending-limit response and the typed Rust EngineBusy error for both managed and attached clients. This is source evidence. No overload scenario has run.

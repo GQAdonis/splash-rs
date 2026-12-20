@@ -5,7 +5,7 @@ use futures::StreamExt;
 use splash_chat::{ChatError, ResolvedSampling, StreamDecoder};
 use splash_engine::{EngineError, Finish, RequestEvent, RequestStream, Sampling};
 
-use crate::error::Error;
+use crate::error::{BUSY_RETRY_SECONDS, Error};
 use crate::stream::EventSender;
 use crate::types::{
     ChatRequest, Completion, Event, FinishReason, Message, Role, SamplingOptions, Timings, Usage,
@@ -102,6 +102,9 @@ pub(crate) fn engine_start_error(error: &EngineError) -> Error {
 /// An engine failure of a call made after the start.
 pub(crate) fn engine_error(error: EngineError) -> Error {
     match error {
+        EngineError::Busy => Error::EngineBusy {
+            retry_after_seconds: BUSY_RETRY_SECONDS,
+        },
         EngineError::Recovering {
             retry_after_seconds,
         } => Error::EngineRecovering {

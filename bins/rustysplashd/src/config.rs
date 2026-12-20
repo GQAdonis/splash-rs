@@ -8,6 +8,7 @@
 //! environment variable that is set but empty sets nothing.
 
 use std::ffi::OsString;
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 
@@ -31,6 +32,7 @@ const ENGINE_BINARY_VARIABLE: &str = "RUSTYSPLASH_ENGINE_BINARY";
 const ENGINE_VARIABLE: &str = "RUSTYSPLASH_ENGINE";
 const MODEL_VARIABLE: &str = "RUSTYSPLASH_ENGINE_MODEL";
 const MAX_CONTEXT_VARIABLE: &str = "RUSTYSPLASH_ENGINE_MAX_CONTEXT";
+const PENDING_LIMIT_VARIABLE: &str = "RUSTYSPLASH_ENGINE_PENDING_LIMIT";
 const MAX_MEMORY_VARIABLE: &str = "RUSTYSPLASH_ENGINE_MAX_MEMORY";
 const EXTRA_ARGS_VARIABLE: &str = "RUSTYSPLASH_ENGINE_EXTRA_ARGS";
 const LOG_CONTENT_VARIABLE: &str = "RUSTYSPLASH_PRIVACY_LOG_CONTENT";
@@ -79,6 +81,10 @@ pub struct ServeArgs {
         value_name = "TOKENS"
     )]
     pub max_context: Option<u32>,
+    /// Maximum outstanding requests, at least 1. Default 64. File:
+    /// engine.pending_limit. Environment: RUSTYSPLASH_ENGINE_PENDING_LIMIT.
+    #[arg(long = "engine-pending-limit", value_name = "REQUESTS")]
+    pub pending_limit: Option<NonZeroUsize>,
     /// The memory the engine may use: bytes, or a number with K, M, G or T.
     /// File: engine.max_memory. Environment: RUSTYSPLASH_ENGINE_MAX_MEMORY.
     #[arg(
@@ -132,6 +138,7 @@ struct EngineSection {
     binary: Option<PathBuf>,
     model: Option<PathBuf>,
     max_context: Option<u32>,
+    pending_limit: Option<NonZeroUsize>,
     max_memory: Option<SizeSetting>,
     extra_args: Option<Vec<String>>,
 }
@@ -217,6 +224,7 @@ struct Layer {
     engine_binary: Option<PathBuf>,
     model: Option<PathBuf>,
     max_context: Option<u32>,
+    pending_limit: Option<NonZeroUsize>,
     max_memory_bytes: Option<u64>,
     extra_engine_args: Option<Vec<String>>,
     log_content: Option<bool>,
@@ -233,6 +241,7 @@ impl Layer {
             engine_binary: self.engine_binary.or(lower.engine_binary),
             model: self.model.or(lower.model),
             max_context: self.max_context.or(lower.max_context),
+            pending_limit: self.pending_limit.or(lower.pending_limit),
             max_memory_bytes: self.max_memory_bytes.or(lower.max_memory_bytes),
             extra_engine_args: self.extra_engine_args.or(lower.extra_engine_args),
             log_content: self.log_content.or(lower.log_content),
@@ -248,6 +257,7 @@ impl Layer {
             engine_binary: flags.engine_binary.filter(|path| is_set(path)),
             model: flags.model.filter(|path| is_set(path)),
             max_context: flags.max_context,
+            pending_limit: flags.pending_limit,
             max_memory_bytes: flags.max_memory,
             extra_engine_args: Some(flags.engine_args).filter(|arguments| !arguments.is_empty()),
             log_content: flags.log_content,
@@ -264,6 +274,7 @@ impl Layer {
             engine_binary: env_path(ENGINE_BINARY_VARIABLE).or_else(|| env_path(ENGINE_VARIABLE)),
             model: env_path(MODEL_VARIABLE),
             max_context: env_parsed(MAX_CONTEXT_VARIABLE, parse_number::<u32>)?,
+            pending_limit: env_parsed(PENDING_LIMIT_VARIABLE, parse_number::<NonZeroUsize>)?,
             max_memory_bytes: env_parsed(MAX_MEMORY_VARIABLE, parse_size)?,
             extra_engine_args: env_text(EXTRA_ARGS_VARIABLE)?
                 .map(|text| text.split_whitespace().map(str::to_owned).collect()),
@@ -290,6 +301,7 @@ impl Layer {
             engine_binary: engine.binary.filter(|path| is_set(path)),
             model: engine.model.filter(|path| is_set(path)),
             max_context: engine.max_context,
+            pending_limit: engine.pending_limit,
             max_memory_bytes,
             extra_engine_args: engine.extra_args,
             log_content: privacy.log_content,
@@ -305,6 +317,7 @@ struct Flags {
     engine_binary: Option<PathBuf>,
     model: Option<PathBuf>,
     max_context: Option<u32>,
+    pending_limit: Option<NonZeroUsize>,
     max_memory: Option<u64>,
     engine_args: Vec<String>,
     log_content: Option<bool>,
@@ -328,6 +341,8 @@ pub struct Config {
     pub model: PathBuf,
     /// The context to serve, in tokens; `None` lets the engine plan it.
     pub max_context: Option<u32>,
+    /// Limit on outstanding requests admitted by the managed engine.
+    pub pending_limit: NonZeroUsize,
     /// The engine's memory budget in bytes; `None` lets the engine plan it.
     pub max_memory_bytes: Option<u64>,
     /// Further engine arguments.
@@ -355,6 +370,7 @@ impl Config {
             engine_binary,
             model,
             max_context,
+            pending_limit,
             max_memory,
             engine_args,
             log_content,
@@ -366,6 +382,7 @@ impl Config {
             engine_binary,
             model,
             max_context,
+            pending_limit,
             max_memory,
             engine_args,
             log_content,
@@ -397,6 +414,9 @@ impl Config {
             engine_binary: resolved.engine_binary,
             model: resolved.model.ok_or(ConfigError::MissingModel)?,
             max_context: resolved.max_context,
+            pending_limit: resolved
+                .pending_limit
+                .unwrap_or(splash_core::DEFAULT_PENDING_LIMIT),
             max_memory_bytes: resolved.max_memory_bytes,
             extra_engine_args: resolved.extra_engine_args.unwrap_or_default(),
         })

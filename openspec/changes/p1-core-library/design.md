@@ -18,6 +18,7 @@ Plan Section 7.11, FR-LIB-1 to 13. Phase 1 covers lifecycle, streamed and comple
 - Attach speaks HTTP to the loopback address using `reqwest`, calling the server's own chat completions route with streaming and mapping its events to the same typed `Event`s. It is behind a default-on `attach` feature. The `managed` feature is default-on.
 - Cache salt: 16 random bytes created once at `~/Library/Application Support/RustySplash/install-salt` (mode 0600) and sent on every engine request. A client-supplied salt is not accepted in Phase 1. Owner decision `KBD-SCOPE-phase-1-rust-server-salt`.
 - Priority on every request is Normal. Deadlines: the builder's default of 10 minutes unless the request sets a shorter one.
+- `SplashBuilder::pending_limit` takes a nonzero request count. Managed mode defaults to 64 outstanding requests. Attach uses the running server's limit. A refusal at capacity returns `Error::EngineBusy` with a retry delay. Attach reads that delay from `Retry-After` on a `503 frontend_overloaded` response. A memory release conflict remains a separate error.
 - Use the configured engine path or look for `splash` beside the host executable. Require `splash.metallib` beside that binary and report missing files by path.
 - Dropping a `ChatStream` cancels the request. Dropping `Splash` without `shutdown` stops a managed engine. The API is async and never builds its own Tokio runtime.
 

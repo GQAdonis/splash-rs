@@ -2,6 +2,7 @@
 //! beside it.
 
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
+use std::num::NonZeroUsize;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
@@ -38,6 +39,8 @@ pub(crate) struct ManagedSettings {
     pub(crate) engine_binary: Option<PathBuf>,
     /// Context in tokens; `None` lets the engine plan it.
     pub(crate) max_context: Option<u32>,
+    /// Maximum requests in flight, including those awaiting the first token.
+    pub(crate) pending_limit: NonZeroUsize,
     /// Memory budget in bytes; `None` lets the engine plan it.
     pub(crate) max_memory_bytes: Option<u64>,
     /// Further engine arguments.
@@ -95,6 +98,7 @@ impl ManagedBackend {
         .await??;
         let mut config = EngineConfig::new(prepared.binary, settings.model_dir);
         config.max_context = settings.max_context;
+        config.pending_limit = settings.pending_limit;
         config.max_memory_bytes = settings.max_memory_bytes;
         config.extra_args = settings.extra_engine_args;
         let engine = ProcessEngine::start_with_guard(config, Arc::clone(&settings.owner.lock))

@@ -30,6 +30,10 @@ pub enum EngineError {
         /// The timeout that passed, in seconds.
         seconds: u64,
     },
+    /// The supervisor refused a new generation before sending it. Retry once
+    /// another request finishes or the outbound buffer drains.
+    #[error("the engine is busy")]
+    Busy,
     /// The engine failed and is being relaunched.
     #[error("the engine is recovering; retry in {retry_after_seconds} s")]
     Recovering {

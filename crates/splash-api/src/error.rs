@@ -136,6 +136,14 @@ impl From<Error> for ApiError {
                      maximum input tokens"
                 ),
             ),
+            Error::EngineBusy {
+                retry_after_seconds,
+            } => Self::new(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "frontend_overloaded",
+                "request queue is full",
+            )
+            .retry_after(retry_after_seconds.max(DEFAULT_RETRY_AFTER_SECONDS)),
             Error::EngineRecovering {
                 retry_after_seconds,
             } => Self::new(

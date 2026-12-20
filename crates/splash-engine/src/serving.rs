@@ -3,6 +3,7 @@
 //! the liveness probe.
 
 use std::collections::{HashMap, VecDeque};
+use std::num::NonZeroUsize;
 
 use splash_protocol::{
     DoneEvent, ErrorEvent, Event, FailureClass, StatusJsonEvent, encode_cancel,
@@ -105,8 +106,8 @@ struct StatusWaiter {
 }
 
 /// The state of one serving engine.
-#[derive(Default)]
 pub(crate) struct Serving {
+    pending_limit: NonZeroUsize,
     routes: HashMap<u64, Route>,
     waiters: HashMap<u64, StatusWaiter>,
     outbox: VecDeque<Vec<u8>>,
@@ -117,6 +118,17 @@ pub(crate) struct Serving {
 }
 
 impl Serving {
+    pub(crate) fn new(pending_limit: NonZeroUsize) -> Self {
+        Self {
+            pending_limit,
+            routes: HashMap::new(),
+            waiters: HashMap::new(),
+            outbox: VecDeque::new(),
+            next_probe_at: None,
+            probe_unanswered: false,
+        }
+    }
+
     /// Handles one call from the handle.
     pub(crate) fn on_call(
         &mut self,
@@ -149,12 +161,12 @@ impl Serving {
         ids: &mut Ids,
         controls: &mpsc::UnboundedSender<Control>,
     ) -> Result<RequestStream, EngineError> {
-        let request_id = ids.request();
-        if self.outbox.len() >= OUTBOX_LIMIT {
-            return Err(EngineError::Io {
-                message: "the engine is not taking its input".to_owned(),
-            });
+        // A cancelled generation still occupies its route until the engine
+        // acknowledges it. The supervisor alone admits and removes routes.
+        if self.routes.len() >= self.pending_limit.get() || self.outbox.len() >= OUTBOX_LIMIT {
+            return Err(EngineError::Busy);
         }
+        let request_id = ids.request();
         let prompt_tokens = request.prompt_tokens.len();
         let max_output_tokens = request.max_output_tokens;
         let frame = request.into_frame(request_id, received_at, now)?;

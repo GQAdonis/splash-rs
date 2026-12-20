@@ -2,16 +2,16 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 361,
-  "derivedRevision": 361,
+  "sourceRevision": 367,
+  "derivedRevision": 367,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 361
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 367
   },
   "conflictCount": 0,
   "phase": "phase-1-rust-server",
   "phaseId": "phase-1-rust-server",
   "parentPhase": null,
-  "last_updated": "2026-12-20T11:52:18.392189Z",
+  "last_updated": "2026-12-20T11:54:03.942302Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 8,
   "changes_completed": 7,
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 15,
+      "completed": 16,
       "total": 23,
       "status": "IN_PROGRESS"
     },
@@ -162,9 +162,9 @@
   "children": {
     "p1-review-remediation": {
       "status": "IN_PROGRESS",
-      "changes_completed": 3,
+      "changes_completed": 4,
       "changes_total": 8,
-      "implementation_completed": 3,
+      "implementation_completed": 4,
       "implementation_total": 8,
       "certification_status": "NOT_TRACKED",
       "handoff": null,

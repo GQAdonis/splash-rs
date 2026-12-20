@@ -2,25 +2,25 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 361,
-  "derivedRevision": 361,
+  "sourceRevision": 367,
+  "derivedRevision": 367,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 361
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 367
   },
   "conflictCount": 0,
   "phase": "p1-review-remediation",
   "phaseId": "phase-1-rust-server::p1-review-remediation",
   "parentPhase": "phase-1-rust-server",
-  "last_updated": "2026-12-20T11:52:18.392189Z",
+  "last_updated": "2026-12-20T11:54:03.942302Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 8,
-  "changes_completed": 3,
+  "changes_completed": 4,
   "implementation_total": 8,
-  "implementation_completed": 3,
+  "implementation_completed": 4,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 3,
+      "completed": 4,
       "total": 8,
       "status": "IN_PROGRESS"
     },
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 15,
+      "completed": 16,
       "total": 23,
       "status": "IN_PROGRESS"
     },
@@ -106,12 +106,12 @@
     {
       "id": "p1r-admission",
       "title": "Bound outstanding engine work and return engine_busy",
-      "status": "PENDING",
-      "implementation_status": "PENDING",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
       "tasks_total": 1,
-      "tasks_done": 0,
-      "last_task_completed": null,
-      "next_task_pending": "Bound outstanding engine work and return engine_busy",
+      "tasks_done": 1,
+      "last_task_completed": "Bound outstanding engine work and return engine_busy",
+      "next_task_pending": null,
       "blockers": []
     },
     {

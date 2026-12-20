@@ -25,7 +25,8 @@ pub trait Engine: Send + Sync {
     /// Submits a request. The returned stream yields its events and ends with
     /// exactly one terminal event.
     ///
-    /// Fails with [`EngineError::Recovering`] while the engine is being
+    /// Fails with retryable [`EngineError::Busy`] when admission is full,
+    /// [`EngineError::Recovering`] while the engine is being
     /// relaunched, [`EngineError::Failed`] once it is no longer relaunched,
     /// [`EngineError::Stopped`] after shutdown, and [`EngineError::Request`]
     /// for a request this side refuses to encode or whose deadline has passed.

@@ -7,7 +7,7 @@
 
 use serde::Deserialize;
 
-use crate::error::Error;
+use crate::error::{BUSY_RETRY_SECONDS, Error};
 use crate::types::{Completion, Event, FinishReason, Timings, Usage};
 
 /// The most bytes one event line may hold. A server that sends more is not
@@ -65,14 +65,20 @@ pub(crate) struct WireError {
 
 impl WireError {
     /// The error as the library reports it, with the response's status.
-    pub(crate) fn into_error(self, status: u16) -> Error {
-        Error::Remote {
-            status,
-            code: self
-                .code
-                .or(self.kind)
-                .unwrap_or_else(|| "http_error".to_owned()),
-            message: self.message,
+    pub(crate) fn into_error(self, status: u16, retry_after: Option<u32>) -> Error {
+        let code = self
+            .code
+            .or(self.kind)
+            .unwrap_or_else(|| "http_error".to_owned());
+        match code.as_str() {
+            "frontend_overloaded" => Error::EngineBusy {
+                retry_after_seconds: retry_after.unwrap_or(BUSY_RETRY_SECONDS),
+            },
+            _ => Error::Remote {
+                status,
+                code,
+                message: self.message,
+            },
         }
     }
 }
@@ -125,7 +131,7 @@ impl Parser {
             return;
         };
         if let Some(error) = chunk.error {
-            items.push(Err(error.into_error(STREAM_STATUS)));
+            items.push(Err(error.into_error(STREAM_STATUS, None)));
             self.finished = true;
             return;
         }

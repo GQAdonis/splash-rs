@@ -175,8 +175,13 @@ fn transport_error(action: &str, error: &reqwest::Error) -> Error {
 /// The error a response that is not a success describes.
 async fn remote_error(response: reqwest::Response) -> Error {
     let status = response.status().as_u16();
+    let retry_after = response
+        .headers()
+        .get(reqwest::header::RETRY_AFTER)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.parse::<u32>().ok());
     match response.json::<ErrorEnvelope>().await {
-        Ok(envelope) => envelope.error.into_error(status),
+        Ok(envelope) => envelope.error.into_error(status, retry_after),
         Err(_) => Error::Remote {
             status,
             code: "http_error".to_owned(),

@@ -1,6 +1,7 @@
 //! How the engine is started.
 
 use std::ffi::OsString;
+use std::num::NonZeroUsize;
 use std::path::PathBuf;
 use std::time::Duration;
 
@@ -28,11 +29,17 @@ pub struct EngineConfig {
     pub extra_args: Vec<String>,
     /// How long a start may take from spawn to Ready.
     pub ready_timeout: Duration,
+    /// Maximum generations awaiting a terminal event, including cancellations.
+    pub pending_limit: NonZeroUsize,
 }
 
 impl EngineConfig {
+    /// The native runtime's default admission limit.
+    pub const DEFAULT_PENDING_LIMIT: NonZeroUsize =
+        NonZeroUsize::new(64).expect("the default pending limit is positive");
+
     /// A configuration with automatic context and memory, no extra arguments
-    /// and a 600 s ready timeout.
+    /// and a 600 s ready timeout. Up to 64 generations may be pending.
     #[must_use]
     pub fn new(binary: impl Into<PathBuf>, model_dir: impl Into<PathBuf>) -> Self {
         Self {
@@ -42,6 +49,7 @@ impl EngineConfig {
             max_memory_bytes: None,
             extra_args: Vec::new(),
             ready_timeout: DEFAULT_READY_TIMEOUT,
+            pending_limit: Self::DEFAULT_PENDING_LIMIT,
         }
     }
 

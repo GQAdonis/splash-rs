@@ -12,6 +12,7 @@ Upstream behaviour: `docs/discovery/engine-protocol.md` sections 1, 6, 8, 9 and 
 
 - Command: `[binary, "serve-native", model_dir, max_context|"auto", max_memory|"auto", ...extra]`, with `--relaunch-context N` added on a relaunch, where N is the first Ready's context. `extra` is a configured list passed through unchanged; Phase 1 sets none by default. Upstream adds Apple7/8 options only when its own flags ask for them (`server/server.py` `_native_command`), so the default command on this M1 Max is the plain one.
 - Environment: the host's, plus `SPLASH_ENGINE_STOPPED_BY_PARENT=1`. The child stays in the host's process group.
+- The supervisor accepts up to `pending_limit` outstanding generations (positive, default 64). A full routing table or outbound buffer refuses a new submission with retryable `EngineError::Busy` before serialization. Existing streams and cancellation remain live. A route retains its slot until termination or engine failure.
 - One reader task owns stdout and the decoder; one writer task owns stdin and takes frames from a bounded channel.- Engine stderr is discarded (the child is started with stderr closed to the null device). Discovery could not confirm that no engine log line carries token ids; owner decision, 2026-12-20.
 - Request ids count from 1 for the life of the supervisor and are never reused.
 - Each request gets a bounded channel of typed events: Started, Tokens, Done, Failed. Dropping the receiver sends Cancel.
