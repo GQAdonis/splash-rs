@@ -37,9 +37,11 @@ difference in `docs/discovery/verification.md` and follow the source.
 
 ## Current state
 
-Status: **planned**. Nothing is implemented. Work starts at Phase 0
-(Discovery and baseline). Write no product code until Phase 0 exit criteria
-are met. Use only these status words: planned, implemented, reviewed,
+Status: **planned**. Phase 0 (Discovery and baseline) closed on 2026-12-19
+with its exit unmet; see `docs/discovery/phase-0-exit.md`. Phase 1 (the Rust
+server) is in progress under an adopted contract: code is being written and
+nothing has been built or run, so nothing is implemented yet. Use only these
+status words: planned, implemented, reviewed,
 verified, deployed, blocked.
 
 ## Hard rules
@@ -63,6 +65,13 @@ verified, deployed, blocked.
   `GQAdonis/cucumber` and `GQAdonis/gherkin` forks) at the end of a phase. No
   unit-test suites or intermediate test gates unless directed. Never assert
   exact generated text under concurrency.
+
+## Rust engineering standard
+
+Every role that writes or reviews Rust follows `.agents/RUST_ENGINEERING.md`:
+which skills to load for which code, how crate calls are confirmed against the
+pinned versions, and the configuration order (defaults, YAML file,
+`RUSTYSPLASH_*` environment variables, command-line flags).
 
 ## Layout (planned, Section 5.3 of the plan)
 

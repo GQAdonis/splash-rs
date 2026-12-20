@@ -1,0 +1,14 @@
+{
+  "phaseId": "phase-0-discovery",
+  "contractAmendmentsAfterAdoption": 1,
+  "blockedCausedByContract": 0,
+  "notExercisedScenarios": 0,
+  "rejectionControlsNotExercised": 2,
+  "repairAttempts": {
+    "used": 0,
+    "allowed": 1
+  },
+  "postClosureEscapes": 0,
+  "staticQaFindings": null,
+  "note": "Boundary packet never ran as one sequence; closure is a signed operator exit with both scenarios FAIL."
+}

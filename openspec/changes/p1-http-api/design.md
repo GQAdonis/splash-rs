@@ -1,0 +1,27 @@
+## Context
+
+Plan Section 7.4, Phase 1 rows. Upstream's documented shapes: `vendor/splash/docs/api.md`, read before the code is written. Upstream's server is never run, so shapes are taken from its documentation and source, not from transcripts.
+
+## Goals / Non-Goals
+
+**Goals:** Serve chat completions over HTTP.
+
+**Non-Goals:** anything the plan assigns to a later phase; any change under `vendor/splash`; any comparison with upstream's Python server.
+
+## Decisions
+
+- Routes: `POST /v1/chat/completions`, `GET /v1/models`, `GET /v1/models/{id}`, `GET /health`, `GET /ready`, `GET /status`, `POST /v1/memory/release`. Nothing else is mounted; other paths return 404 in the OpenAI error shape.
+- Streaming: `text/event-stream`; each event is `data: ` plus a `chat.completion.chunk` JSON object; the first chunk carries the assistant role, later ones content deltas, the last a `finish_reason`; then `data: [DONE]`. Complete: one `chat.completion` object with `usage`.
+- Finish reasons: engine Stop maps to `stop`, Length to `length`. A cancelled request sends nothing further.
+- Client disconnect drops the `ChatStream`, which cancels the engine request.
+- Errors use the OpenAI envelope `{"error": {"message", "type", "code"}}`. Engine recovering: 503, code `engine_recovering`, `Retry-After` 1 to 59 seconds. Engine failed: 500, `engine_failed`. Not ready: 503. Unsupported field or invalid value: 400 naming the field. Prompt longer than the context: 400.
+- Rejections kept from upstream's documentation: `n` other than 1 and `logprobs`. Fields of Phase 2a (tools, tool_choice, response_format, images, reasoning controls) are refused with 400, not ignored.
+- Body limit 32 MiB by default, configurable. The exact upstream defaults for body size and JSON depth are read from `docs/api.md` first.
+- `GET /ready` is 200 only while the engine state is Ready. `GET /health` is 200 whenever the process is up. `GET /status` returns the typed status as JSON. There is no authentication in Phase 1; the server binds loopback only.
+- The router is built by one function that takes a `Splash` handle, so a host can mount it (the later `http` feature of `splash-core`).
+- Request logging: method, path, status, request id, token counts and timings. Bodies are never logged.
+
+## Risks / Trade-offs
+
+- Shapes are read, not compared with a running upstream. A client that depends on a field Phase 1 omits will fail in Phase 2a's comparison, not here.
+- No authentication is acceptable only because the bind is loopback. The binary must enforce that.

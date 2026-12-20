@@ -1,0 +1,62 @@
+{
+  "kind": "kbd.execute-dispatch",
+  "phase": "phase-0-discovery",
+  "dispatchedAt": "2026-12-19T14:42:56Z",
+  "backend": "openspec",
+  "driver": "kbd-apply",
+  "dispatchedTo": "claude-code (lead session)",
+  "contractDigest": "86e3c1d9e2ebde4ae949c1dc1158269c5bf41d16c88042db75c1f6e8c94c837d",
+  "stageEnterRevision": 40,
+  "assignedChanges": [
+    "p0-engine-build",
+    "p0-model-files",
+    "p0-engine-protocol",
+    "p0-python-inventory",
+    "p0-baseline",
+    "p0-reference-transcripts",
+    "p0-verification-and-d8"
+  ],
+  "pendingWork": [
+    {
+      "change": "p0-engine-build",
+      "tasksTotal": 3,
+      "tasksDone": 0
+    },
+    {
+      "change": "p0-model-files",
+      "tasksTotal": 3,
+      "tasksDone": 0
+    },
+    {
+      "change": "p0-engine-protocol",
+      "tasksTotal": 3,
+      "tasksDone": 0
+    },
+    {
+      "change": "p0-python-inventory",
+      "tasksTotal": 3,
+      "tasksDone": 0
+    },
+    {
+      "change": "p0-baseline",
+      "tasksTotal": 4,
+      "tasksDone": 0
+    },
+    {
+      "change": "p0-reference-transcripts",
+      "tasksTotal": 3,
+      "tasksDone": 0
+    },
+    {
+      "change": "p0-verification-and-d8",
+      "tasksTotal": 4,
+      "tasksDone": 0
+    }
+  ],
+  "blockers": [
+    "B1 engine-run authority",
+    "B2 contract macOS version",
+    "B3 independent review route"
+  ],
+  "executeStage": "in_progress"
+}

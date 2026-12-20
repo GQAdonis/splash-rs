@@ -1,0 +1,275 @@
+//! How a host describes the RustySplash it wants.
+
+use std::path::PathBuf;
+use std::time::Duration;
+
+use crate::error::Error;
+use crate::splash::Splash;
+use crate::types::EngineMode;
+
+/// A request may take this long unless the host or the request says less.
+const DEFAULT_DEADLINE: Duration = Duration::from_secs(600);
+
+/// Builds a [`Splash`]. Make one with [`Splash::builder`].
+#[derive(Debug, Clone)]
+#[cfg_attr(not(feature = "managed"), allow(dead_code))]
+pub struct SplashBuilder {
+    mode: EngineMode,
+    model_dir: Option<PathBuf>,
+    engine_binary: Option<PathBuf>,
+    max_context: Option<u32>,
+    max_memory_bytes: Option<u64>,
+    extra_engine_args: Vec<String>,
+    home: Option<PathBuf>,
+    default_deadline: Duration,
+    exclusive_engine: bool,
+}
+
+impl SplashBuilder {
+    pub(crate) fn new() -> Self {
+        Self {
+            mode: EngineMode::Managed,
+            model_dir: None,
+            engine_binary: None,
+            max_context: None,
+            max_memory_bytes: None,
+            extra_engine_args: Vec::new(),
+            home: None,
+            default_deadline: DEFAULT_DEADLINE,
+            exclusive_engine: false,
+        }
+    }
+
+    /// The engine mode. The default is [`EngineMode::Managed`].
+    #[must_use]
+    pub fn mode(mut self, mode: EngineMode) -> Self {
+        self.mode = mode;
+        self
+    }
+
+    /// The installed model directory a managed engine serves. Its last two
+    /// path components, joined by `/`, are the served model's id. Managed
+    /// mode needs it unless it attaches to a running server.
+    #[must_use]
+    pub fn model_dir(mut self, model_dir: impl Into<PathBuf>) -> Self {
+        self.model_dir = Some(model_dir.into());
+        self
+    }
+
+    /// The engine binary. Without it the library reads the environment
+    /// variable `RUSTYSPLASH_ENGINE` and then looks for a file named `splash`
+    /// beside the host executable. `splash.metallib` must be beside the binary.
+    #[must_use]
+    pub fn engine_binary(mut self, engine_binary: impl Into<PathBuf>) -> Self {
+        self.engine_binary = Some(engine_binary.into());
+        self
+    }
+
+    /// The context a managed engine serves, in tokens. Without it the engine
+    /// plans the context itself.
+    #[must_use]
+    pub fn max_context(mut self, tokens: u32) -> Self {
+        self.max_context = Some(tokens);
+        self
+    }
+
+    /// The memory a managed engine may use, in bytes. Without it the engine
+    /// plans its memory itself.
+    #[must_use]
+    pub fn max_memory_bytes(mut self, bytes: u64) -> Self {
+        self.max_memory_bytes = Some(bytes);
+        self
+    }
+
+    /// Further arguments for a managed engine, passed through unchanged.
+    #[must_use]
+    pub fn extra_engine_args<I, S>(mut self, arguments: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {
+        self.extra_engine_args = arguments.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// The directory that holds the discovery record and the install salt.
+    /// Without it the library reads the environment variable
+    /// `RUSTYSPLASH_HOME` and then uses
+    /// `~/Library/Application Support/RustySplash`.
+    #[must_use]
+    pub fn home(mut self, home: impl Into<PathBuf>) -> Self {
+        self.home = Some(home.into());
+        self
+    }
+
+    /// How long a request may take where it names no shorter deadline. The
+    /// default is 10 minutes.
+    #[must_use]
+    pub fn default_deadline(mut self, deadline: Duration) -> Self {
+        self.default_deadline = deadline;
+        self
+    }
+
+    /// Whether this host must own the engine. With `true` a managed start
+    /// never attaches: where another process already runs an engine it fails
+    /// with [`Error::EngineAlreadyRunning`]. The server sets this.
+    #[must_use]
+    pub fn exclusive_engine(mut self, exclusive: bool) -> Self {
+        self.exclusive_engine = exclusive;
+        self
+    }
+
+    /// Starts a managed engine and waits until it is ready, or attaches to
+    /// the running server.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Start`] for a missing file, a model that cannot be served, an
+    /// engine that refuses to start or a mode that is not compiled in;
+    /// [`Error::EngineAlreadyRunning`] where another process owns the engine
+    /// and this host may not attach to it; [`Error::NoRunningServer`] where
+    /// Attach finds no server; [`Error::Io`] where the home directory or the
+    /// server cannot be reached.
+    pub async fn build(self) -> Result<Splash, Error> {
+        let default_deadline = self.default_deadline;
+        let backend = self.start_backend().await?;
+        Ok(Splash::new(backend, default_deadline))
+    }
+}
+
+#[cfg(not(any(feature = "managed", feature = "attach")))]
+impl SplashBuilder {
+    async fn start_backend(self) -> Result<Box<dyn crate::splash::Backend>, Error> {
+        Err(Error::Start {
+            message: "this build of splash-core has neither the managed nor the attach feature"
+                .to_owned(),
+        })
+    }
+}
+
+#[cfg(any(feature = "managed", feature = "attach"))]
+mod start {
+    use std::path::{Path, PathBuf};
+
+    use super::SplashBuilder;
+    use crate::discovery::{self, Record};
+    use crate::error::Error;
+    use crate::home::{self, blocking};
+    use crate::splash::Backend;
+    use crate::types::EngineMode;
+
+    impl SplashBuilder {
+        pub(super) async fn start_backend(self) -> Result<Box<dyn Backend>, Error> {
+            let home = home::resolve(self.home.as_deref())?;
+            let live = {
+                let home = home.clone();
+                blocking(move || discovery::read_live(&home)).await??
+            };
+            match (self.mode, live) {
+                (EngineMode::Attach, Some(record)) => attach(&record, &home).await,
+                (EngineMode::Attach, None) => Err(Error::NoRunningServer {
+                    record: discovery::path(&home),
+                }),
+                (EngineMode::Managed, Some(record)) => {
+                    if self.exclusive_engine || record.address.is_none() {
+                        return Err(Error::EngineAlreadyRunning { pid: record.pid });
+                    }
+                    attach_instead(&record, &home).await
+                }
+                (EngineMode::Managed, None) => self.start_managed(home).await,
+            }
+        }
+    }
+
+    /// Attach mode proper: the record must name a server.
+    #[cfg(feature = "attach")]
+    async fn attach(record: &Record, home: &Path) -> Result<Box<dyn Backend>, Error> {
+        let record_path = discovery::path(home);
+        let backend = crate::attach::AttachBackend::connect(record, &record_path).await?;
+        Ok(Box::new(backend))
+    }
+
+    #[cfg(not(feature = "attach"))]
+    async fn attach(_record: &Record, _home: &Path) -> Result<Box<dyn Backend>, Error> {
+        Err(Error::Start {
+            message: "Attach mode needs the attach feature of splash-core".to_owned(),
+        })
+    }
+
+    /// A managed start that found a running server: one engine per Mac.
+    #[cfg(feature = "attach")]
+    async fn attach_instead(record: &Record, home: &Path) -> Result<Box<dyn Backend>, Error> {
+        tracing::info!(
+            server_pid = record.pid,
+            "a server already runs an engine; attaching instead of starting another"
+        );
+        attach(record, home).await
+    }
+
+    #[cfg(not(feature = "attach"))]
+    async fn attach_instead(record: &Record, _home: &Path) -> Result<Box<dyn Backend>, Error> {
+        Err(Error::EngineAlreadyRunning { pid: record.pid })
+    }
+
+    #[cfg(feature = "managed")]
+    impl SplashBuilder {
+        async fn start_managed(self, home: PathBuf) -> Result<Box<dyn Backend>, Error> {
+            let Some(model_dir) = self.model_dir else {
+                return Err(Error::Start {
+                    message: "Managed mode needs a model directory (SplashBuilder::model_dir)"
+                        .to_owned(),
+                });
+            };
+            let model_id = model_id(&model_dir)?;
+            let settings = crate::managed::ManagedSettings {
+                model_dir,
+                model_id,
+                engine_binary: self.engine_binary,
+                max_context: self.max_context,
+                max_memory_bytes: self.max_memory_bytes,
+                extra_engine_args: self.extra_engine_args,
+                home,
+            };
+            let backend = crate::managed::ManagedBackend::start(settings).await?;
+            Ok(Box::new(backend))
+        }
+    }
+
+    #[cfg(not(feature = "managed"))]
+    impl SplashBuilder {
+        async fn start_managed(self, _home: PathBuf) -> Result<Box<dyn Backend>, Error> {
+            Err(Error::Start {
+                message: "no server is running to attach to, and starting an engine needs the \
+                          managed feature of splash-core"
+                    .to_owned(),
+            })
+        }
+    }
+
+    /// The served model's id: the last two components of its directory,
+    /// joined by `/`, such as `mlx-community/Qwen4-35B-A3B-4bit`.
+    #[cfg(feature = "managed")]
+    fn model_id(model_dir: &Path) -> Result<String, Error> {
+        use std::path::Component;
+
+        let mut names: Vec<String> = model_dir
+            .components()
+            .rev()
+            .filter_map(|component| match component {
+                Component::Normal(name) => Some(name.to_string_lossy().into_owned()),
+                _ => None,
+            })
+            .take(2)
+            .collect();
+        if names.is_empty() {
+            return Err(Error::Start {
+                message: format!(
+                    "the model directory {} has no name to serve the model under",
+                    model_dir.display()
+                ),
+            });
+        }
+        names.reverse();
+        Ok(names.join("/"))
+    }
+}

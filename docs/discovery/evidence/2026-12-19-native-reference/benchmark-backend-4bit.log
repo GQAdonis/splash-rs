@@ -1,0 +1,14 @@
+Splash model mlx-community/Qwen4-35B-A3B-4bit preflight passed (quick).
+python3 dev/tools/build_config.py record --output 'build/engine-tests/backend-benchmark' --config 733960d2837973d8 -- xcrun -sdk macosx clang++ -std=c++20 -O3 -Wall -Wextra -Werror -Iruntime -mmacosx-version-min=26.4 -fobjc-arc -include build/engine/BuildIdentity.hpp dev/benchmarks/backend_benchmark.mm \
+		build/engine/libsplash.a \
+		-framework Foundation -framework Metal -framework IOKit -framework IOSurface -o build/engine-tests/backend-benchmark
+build/engine-tests/backend-benchmark build/splash.metallib "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit"
+12:25:14 Weights loaded in 44.34 s.
+12:25:14 Decode cycles verify every row of the draft's block (--verify-rows all).
+12:25:14 Table model.layers.1.ple.ple_embedding.ngram_embedding.0 streams from its file: 10986 MiB stay on the SSD; row cache of 2097152 rows in 199 MiB, the most --ple-memory auto takes: the rows of every id a 128K-token prompt stages; 32 readers.
+12:25:14 Routed experts load with their layers: memory holds their 17281 MiB (--expert-memory auto).
+12:25:14 Long requests keep their KV in memory, the SSD cache is off: 1048576 tokens of context.
+12:25:25 Runtime precision on GPU family 7 with 32 cores: weights auto, 16-bit projections as Q8_0 (--weights), KV cache int8 (--kv-format), cached states int8 (--cached-states), activations bf16 (--activations).
+12:25:25 Thermal state: fair
+backend-benchmark: decode throughput request did not produce exactly 64 tokens
+make: *** [benchmark-backend] Error 1

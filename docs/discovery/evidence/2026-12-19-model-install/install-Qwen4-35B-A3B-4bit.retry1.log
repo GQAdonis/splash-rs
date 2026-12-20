@@ -1,0 +1,7 @@
+.venv/bin/python install/models.py --model "mlx-community/Qwen4-35B-A3B-4bit"     prepare
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 3464.94it/s]
+Installing mlx-community/Qwen4-35B-A3B-4bit as Qwen4-35B-A3B (mlx-affine); draft incoai/Qwen4-35B-A3B-DFlash2; vision enabled.
+Fetching 4 file(s), 1.09 GB, from mlx-community/Qwen4-35B-A3B-4bit@8f55c0174eea; cached files are reused.
+Downloading mlx-community/Qwen4-35B-A3B-4bit: 31.09 of 32.18 GB (96%)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Downloading mlx-community/Qwen4-35B-A3B-4bit: 32.18 of 32.18 GB (100%)

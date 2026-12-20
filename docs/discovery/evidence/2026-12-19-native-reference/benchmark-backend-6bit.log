@@ -1,0 +1,17 @@
+Splash model mlx-community/Qwen4-35B-A3B-6bit preflight passed (quick).
+build/engine-tests/backend-benchmark build/splash.metallib "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-6bit"
+12:26:34 Weights loaded in 60.90 s.
+12:26:34 Decode cycles verify every row of the draft's block (--verify-rows all).
+12:26:34 Table model.layers.1.ple.ple_embedding.ngram_embedding.0 streams from its file: 15869 MiB stay on the SSD; row cache of 2097152 rows in 268 MiB, the most --ple-memory auto takes: the rows of every id a 128K-token prompt stages; 32 readers.
+12:26:34 Routed experts load with their layers: memory holds their 24961 MiB (--expert-memory auto).
+12:26:34 Long requests keep their KV in memory, the SSD cache is off: 1048576 tokens of context.
+12:26:40 Runtime precision on GPU family 7 with 32 cores: weights auto, 16-bit projections as Q8_0 (--weights), KV cache int8 (--kv-format), cached states int8 (--cached-states), activations bf16 (--activations).
+12:26:40 Thermal state: fair
+12:26:44 Memory: in-service claim of request 1 needs 86.2 MiB, 1 pages: met past the host (406.1 MiB now, 0.0 later)
+12:26:44 Memory: in-service claim of request 1 needs 19.8 MiB, 1 state buffers: met past the host (0.0 MiB now, 0.0 later)
+12:26:46 Memory: optional claim of request 5 needs 19.8 MiB, 1 state buffers: short (0.0 MiB now, 0.0 later)
+12:26:46 Memory: in-service claim of request 6 needs 86.2 MiB, 1 pages: met past the host (194.6 MiB now, 0.0 later)
+12:26:46 Memory: in-service claim of request 6 needs 19.8 MiB, 1 state buffers: met past the host (0.0 MiB now, 0.0 later)
+12:26:46 Memory: start claim of request 8 needs 135.4 MiB, a state buffer no cached state holds: short (0.0 MiB now, 0.0 later)
+backend-benchmark: decode throughput batch used the wrong physical width
+make: *** [benchmark-backend] Error 1

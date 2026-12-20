@@ -1,0 +1,148 @@
+{
+  "schemaVersion": 1,
+  "kind": "kbd.closure-view",
+  "generatedAt": "2026-12-19T21:08:05.336Z",
+  "authority": "derived view; the canonical disposition recorded by prometheus kbd phase close is authoritative",
+  "phaseId": "phase-0-discovery",
+  "contractVersion": "2",
+  "contractDigest": "7b2194da91e4cb76b1e99647652afc3317e8a42403e38b0cfaf6f15a2ca649cf",
+  "operatorExit": {
+    "schemaVersion": "1",
+    "kind": "kbd.scope-authority",
+    "namespace": "prometheus-kbd-scope-amendment",
+    "action": "supersede-exit",
+    "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+    "runId": "phase-0-discovery-20261218T185557Z",
+    "phaseId": "phase-0-discovery",
+    "boundContractDigest": "7b2194da91e4cb76b1e99647652afc3317e8a42403e38b0cfaf6f15a2ca649cf",
+    "operatorDecision": {
+      "reference": "KBD-EXIT-phase-0-discovery-closed-unmet",
+      "text": "run one clean run only, close Phase 0 as unmet and start Phase 1"
+    },
+    "exercised": [
+      {
+        "id": "SCN-ENGINE-1",
+        "verdict": "FAIL",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-19-check-native-metal/run.log",
+            "sha256": "09d0a8908eca918fca40c30b6c9cc49f265e61c5bb8c776a36315b85fb49d617"
+          }
+        ],
+        "scopeRefs": [
+          "The pinned M1 engine builds and passes its Metal kernel tests on the target Mac"
+        ]
+      },
+      {
+        "id": "SCN-MODEL-1",
+        "verdict": "FAIL",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-19-native-reference/test-real-4bit.run3.log",
+            "sha256": "afa4716f177e6d9385bc39766f5f7eb949b46adb1e88fed22096eb9c0186acfa"
+          }
+        ],
+        "scopeRefs": [
+          "The engine runs the baseline model on the target Mac, shown by upstream's native runtime oracle"
+        ]
+      }
+    ],
+    "withdrawn": [
+      {
+        "id": "Four discovery documents and the toolchain record",
+        "kind": "scope",
+        "destination": "phase-1-rust-server"
+      }
+    ],
+    "budgetAccounting": {
+      "class": "unmetered"
+    },
+    "limits": [
+      "The boundary packet was not run as one sequence; each verdict is from a single run of the scenario command during the phase.",
+      "The two rejection controls were not exercised.",
+      "No decode speed was measured; the baseline is incomplete.",
+      "No independent review ran (judge model collides with the author).",
+      "The discovery documents and the toolchain record exist but the owner has not reviewed them; that review is carried to the successor.",
+      "Baseline tasks p0-baseline 1.2 to 1.4 were not done and the reference transcripts change was cancelled; baseline speed is to be measured through the Rust service in the successor."
+    ],
+    "reason": "Owner decision 2026-12-19: close Phase 0 as unmet and start Phase 1",
+    "approver": "travis@tribehealthsolutions.com",
+    "timestamp": "2026-12-19T20:53:59Z",
+    "nonce": "8b3f27ca2310aaac9f8028a38ca9a5fc"
+  },
+  "evidenceDigest": null,
+  "disposition": "CLOSED_SUPERSEDED",
+  "reason": "operator-decision",
+  "states": {
+    "implementationComplete": false,
+    "behaviorAccepted": false,
+    "releaseEligible": false,
+    "releaseAuthorized": false
+  },
+  "method": {
+    "name": "owner-reviewed-discovery",
+    "source": "signed-decision",
+    "deviation": {
+      "method": "owner-reviewed-discovery",
+      "decisionId": "KBD-METHOD-phase-0-discovery-7b2194da",
+      "cadence": "No generated code exists in this phase. The unmodified vendored engine and upstream tools may be run during the phase, serialized on the one GPU. Model downloads and long benchmark runs need operator approval first. The upstream Python server is not run (KBD-SCOPE-phase-0-discovery-native-reference-only).",
+      "reason": "Phase 0 delivers documents and measurements of an unmodified engine, and discovery needs repeated runs. Selected by Travis James on 2026-12-18 (Option B); re-recorded against the amended contract 7b2194da, which he had signed on 2026-12-19."
+    }
+  },
+  "executedBy": null,
+  "candidate": {
+    "status": "not-recorded",
+    "recorded": null,
+    "current": null,
+    "reason": "boundary-results.json records no candidate"
+  },
+  "venue": null,
+  "preAuthorizationArtifacts": {
+    "status": "no-globs",
+    "authorizedAt": null,
+    "globs": [],
+    "scanned": 0,
+    "artifacts": []
+  },
+  "scenarios": [
+    {
+      "id": "SCN-ENGINE-1",
+      "name": "The pinned M1 engine builds and passes its Metal kernel tests on this Mac",
+      "actor": "Travis, choosing the target Mac",
+      "usefulOutcome": "Evidence from this machine that the M1 kernels work on its GPU",
+      "mandatory": true,
+      "verdict": "FAIL",
+      "currentCandidateVerdict": "FAIL",
+      "evidenceRefs": null,
+      "limitations": [
+        "Covers this Mac and this toolchain only",
+        "Upstream tests check the kernels against upstream expectations, not against the stock M3 kernels"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "Apple M1 Max GPU",
+        "Xcode Metal Toolchain",
+        "engine source at commit 4e1b206c"
+      ]
+    },
+    {
+      "id": "SCN-MODEL-1",
+      "name": "The engine runs the baseline model on this Mac",
+      "actor": "Travis, relying on the native baseline",
+      "usefulOutcome": "Evidence that the unmodified engine loads and runs Qwen4-35B-A3B here, taken from native test binaries and not from the upstream Python server",
+      "mandatory": true,
+      "verdict": "FAIL",
+      "currentCandidateVerdict": "FAIL",
+      "evidenceRefs": null,
+      "limitations": [
+        "Uses the 4-bit file; the 6-bit file is measured in the baseline, not required here",
+        "One model family"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "Hugging Face download of the model and its draft",
+        "Apple M1 Max GPU"
+      ]
+    }
+  ]
+}

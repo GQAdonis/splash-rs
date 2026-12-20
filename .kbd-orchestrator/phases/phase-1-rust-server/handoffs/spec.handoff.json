@@ -1,0 +1,11 @@
+{
+  "stage": "spec",
+  "completedAt": "2026-12-19T21:22:20Z",
+  "outputs": [
+    "openspec/changes/p1-workspace-scaffold/proposal.md"
+  ],
+  "nextStage": "plan",
+  "summaryForNext": "Eight OpenSpec changes created and strict-valid: p1-workspace-scaffold, p1-engine-protocol-codec, p1-engine-supervisor, p1-chat-minimal, p1-core-library, p1-http-api, p1-server-and-cli, p1-behaviour-scenarios. Contract candidate with eight scenarios written; lint fails only on unregistered owner tasks, which plan registers. Adversarial review PENDING (external judge needs owner consent).",
+  "skipped": false,
+  "skipReason": null
+}

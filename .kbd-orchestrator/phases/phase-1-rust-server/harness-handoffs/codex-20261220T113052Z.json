@@ -1,0 +1,194 @@
+{
+  "schemaVersion": "1",
+  "kind": "kbd-harness-handoff",
+  "harness": "codex",
+  "fromHarness": "unknown",
+  "project": "/Volumes/T7/Projects/prometheus/splash-rs",
+  "phase": "phase-1-rust-server",
+  "phaseDir": ".kbd-orchestrator/phases/phase-1-rust-server",
+  "createdAt": "2026-12-20T11:30:52Z",
+  "packet": ".kbd-orchestrator/phases/phase-1-rust-server/harness-handoffs/codex-20261220T113052Z.md",
+  "statusVerified": true,
+  "position": {
+    "stage": "execute",
+    "lifecycle": "ready",
+    "revision": 310,
+    "planRevision": 1,
+    "implementation": {
+      "completed": 7,
+      "total": 8
+    },
+    "nextChange": "p1-behaviour-scenarios",
+    "nextTask": "1.4",
+    "exactNextWork": "/kbd-assess phase-1-rust-server"
+  },
+  "repos": [
+    {
+      "path": "/Volumes/T7/Projects/prometheus/splash-rs",
+      "branch": "main",
+      "head": "4f55f30",
+      "clean": false,
+      "dirtyCount": 216,
+      "upstream": "origin/main",
+      "ahead": 0,
+      "pushed": true
+    }
+  ],
+  "readInOrder": [
+    ".kbd-orchestrator/phases/phase-1-rust-server/harness-handoffs/codex-20261220T113052Z.md",
+    "AGENTS.md",
+    ".prometheus/gotchas.md",
+    ".kbd-orchestrator/phases/phase-1-rust-server/plan.md",
+    ".kbd-orchestrator/phases/phase-1-rust-server/assessment.md",
+    ".kbd-orchestrator/phases/phase-1-rust-server/execution.md",
+    ".kbd-orchestrator/phases/phase-1-rust-server/adopted-contract.json",
+    ".kbd-orchestrator/phases/phase-1-rust-server/method-context.md",
+    ".kbd-orchestrator/phases/phase-1-rust-server/method-context.json",
+    "openspec/changes/p1-behaviour-scenarios"
+  ],
+  "targetChecks": {
+    "skillsDir": "~/.codex/skills",
+    "skillsDirExists": true,
+    "brokenSkills": [],
+    "missingSkills": [
+      "kbd-apply",
+      "kbd-status",
+      "kbd-process-orchestrator"
+    ],
+    "teamDetected": true,
+    "agentsDir": ".codex/agents",
+    "missingRoleDefinitions": []
+  },
+  "warnings": [
+    "carried work: change p0-baseline was started and not finished outside the active position",
+    "dirty worktree in /Volumes/T7/Projects/prometheus/splash-rs (216 entries): M .agent-team/rustysplash-core/team.json;M .claude/agents/api-gateway-engineer.md;M .claude/agents/engine-integration-engineer.md;M .claude/agents/inference-performance-engineer.md;M .claude/agents/release-engineer.md;M .claude/agents/reviewer.md;M .claude/agents/rust-architect.md;M .claude/agents/tenancy-security-engineer.md;M .claude/agents/verification-engineer.md;M .claude/settings.json;M .codex/agents/api_gateway_engineer.toml;M .codex/agents/engine_integration_engineer.toml;M .codex/agents/inference_performance_engineer.toml;M .codex/agents/release_engineer.toml;M .codex/agents/reviewer.toml;M .codex/agents/rust_architect.toml;M .codex/agents/tenancy_security_engineer.toml;M .codex/agents/verification_engineer.toml;M .kbd-orchestrator/current-waypoint.json;M .kbd-orchestrator/phases/phase-0-discovery/hooks-status.json",
+    "skills missing from ~/.codex/skills: kbd-apply kbd-status kbd-process-orchestrator ",
+    "receiving harness codex: boundary execution capability is unknown in its profile; hand the phase to a harness that can run the boundary packet before B4, or record the gap"
+  ],
+  "startPrompt": "You are taking over KBD phase `phase-1-rust-server` in `/Volumes/T7/Projects/prometheus/splash-rs` on codex. Read `.kbd-orchestrator/phases/phase-1-rust-server/harness-handoffs/codex-20261220T113052Z.md` first, then every file in its \"Read in order\" list. Run `timeout 30 prometheus kbd --path \"/Volumes/T7/Projects/prometheus/splash-rs\" status --json </dev/null` and confirm phase `phase-1-rust-server`, stage `execute`, revision 310, next work p1-behaviour-scenarios, task 1.4 before you change anything; if they differ, stop and report the difference. Drive every task through `~/.codex/skills/kbd-apply/kbd-apply.sh begin-task` and `end-task`, under timeout with stdin closed. Do nothing listed under \"Never do\"; ask the operator for any listed gate or open prerequisite, one batched question at a time. Resolve current selected method/contract/supersession from canonical decisions and method-context references before dependent action. Verification follows VLBV (pack default; deviations are signed KBD-METHOD decisions): preserve the complete value-phase boundary — generated code executes only at B4/B5 (references/boundaries.md); task/hour/compiler/reviewer triggers grant no generated-code verification authority. A mid-phase handoff is a B3 checkpoint and executes nothing. Retain original evidence, candidate freshness, consumed budgets and unresolved effects; reconcile uncertain effects before retry. Instruction-only handoff grants no release authority or automatic successor.",
+  "vlbv": {
+    "boundary": "B3",
+    "receiverProfile": {
+      "harness": "codex",
+      "canExecuteBoundary": "unknown",
+      "profile": {
+        "toolBlocking": {
+          "status": "documented",
+          "value": "PreToolUse",
+          "source": "https://developers.openai.com/codex/hooks"
+        },
+        "stopControl": {
+          "status": "documented",
+          "value": "Stop",
+          "source": "https://developers.openai.com/codex/hooks"
+        },
+        "failureMode": {
+          "status": "unknown",
+          "value": null,
+          "source": "https://developers.openai.com/codex/hooks"
+        },
+        "subagentCoverage": {
+          "status": "unknown",
+          "value": null,
+          "source": "https://developers.openai.com/codex/hooks"
+        },
+        "trustRequirement": {
+          "status": "documented",
+          "value": "Review and trust each non-managed hook definition.",
+          "source": "https://developers.openai.com/codex/hooks"
+        },
+        "configScope": {
+          "status": "documented",
+          "value": [
+            "trusted project",
+            "user",
+            "managed"
+          ],
+          "source": "https://developers.openai.com/codex/hooks"
+        },
+        "windowsShellTools": {
+          "status": "unknown",
+          "value": null,
+          "source": "https://developers.openai.com/codex/hooks"
+        },
+        "rulesFiles": {
+          "precedence": [
+            "AGENTS.md"
+          ],
+          "firstMatchOnly": false,
+          "overrideFile": "AGENTS.override.md",
+          "status": "unknown",
+          "source": "https://developers.openai.com/codex/skills"
+        },
+        "skillRoots": {
+          "project": [
+            ".agents/skills"
+          ],
+          "user": [
+            "~/.agents/skills"
+          ],
+          "status": "supported",
+          "source": "https://developers.openai.com/codex/skills",
+          "evidence": {
+            "file": "docs/decisions/harness-evidence/codex-skill-roots-2026-11-15.txt"
+          }
+        },
+        "invocation": {
+          "explicit": "$name",
+          "implicit": "unknown",
+          "status": "unknown",
+          "source": "https://developers.openai.com/codex/skills"
+        },
+        "hooks": {
+          "sessionStart": "unknown",
+          "subagentStart": "unknown",
+          "status": "unknown"
+        },
+        "subagents": {
+          "status": "unknown"
+        },
+        "contextBudget": {
+          "rulesChars": null,
+          "status": "unknown"
+        },
+        "builtinsToSuppress": [
+          "openspec-apply-change before B4 (use /kbd-apply)",
+          "openspec-verify-change before the phase is CLOSED"
+        ],
+        "canExecuteBoundary": {
+          "status": "unknown"
+        },
+        "verified": {
+          "date": "2026-11-15",
+          "version": "codex-cli 0.166.0",
+          "source": "https://developers.openai.com/codex/skills",
+          "exercised": true,
+          "evidence": "docs/decisions/harness-evidence/codex-skill-roots-2026-11-15.txt"
+        }
+      }
+    },
+    "mayExecuteBoundary": false,
+    "calibrationCheck": {
+      "examplesPath": ".kbd-orchestrator/phases/phase-1-rust-server/calibration.json",
+      "sha256": "2e2f6510f57dd9832468681d3c68121676fb91adbc0c3a88fba7e06fb4ad1db4",
+      "status": "held-out check pending on receiver"
+    },
+    "unresolvedEffects": [
+      {
+        "boundary": "change",
+        "subject": "p0-baseline",
+        "exactSignal": "Starting change 5 out of 7: Record the upstream baseline on the target Mac"
+      },
+      {
+        "boundary": "change",
+        "subject": "p1-behaviour-scenarios",
+        "exactSignal": "Starting change 8 out of 8: Write the Phase 1 behaviour scenarios and take the first baseline"
+      },
+      {
+        "boundary": "phase",
+        "subject": "phase-1-rust-server",
+        "exactSignal": "Starting phase 2 out of 2: A Rust server drives the engine"
+      }
+    ]
+  }
+}

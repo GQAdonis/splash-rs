@@ -1,0 +1,32 @@
+Splash model mlx-community/Qwen4-35B-A3B-4bit preflight passed (quick).
+family=$(python3 -c 'import json, pathlib, sys; model = json.loads((pathlib.Path(sys.argv[1]) / "model.json").read_text()); print("" if model["vision_format"] == "none" else model["family"].lower())' "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit") && \
+		if test -n "$family"; then \
+			MTL_SHADER_VALIDATION=1 build/engine-tests/vision-encoder build/splash.metallib "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit" \
+				dev/tests/fixtures/vision-parity/$family && \
+			build/engine-tests/vision-encoder build/splash.metallib "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit" \
+				dev/tests/fixtures/vision-parity/$family; \
+		else echo "vision parity: skipped, the installation serves text only"; fi
+2026-12-19 12:27:31.315 vision-encoder[94940:3760416] Metal GPU Validation Enabled
+grid 6x8: relative_error 0.0106 max_abs 0.0164 worst_row_error 0.0336 gpu 62.53 ms
+embedding digests: not compared, no pins in dev/tests/fixtures/vision-parity/qwen4-35b-a3b/embedding_digests.apple7.txt for this GPU family
+embedding digest 16x24 eb78ac9d84976c1b879da9e636b2fd97ac417f8709b0af19da7671d9baa95e5f (none pinned)
+embedding digest 32x32 2d894f7e0940c3de1bc5d14c51718b3acff0799f64fd832487a4161e7b29a34a (none pinned)
+embedding digest 64x64 908fa0d4ebf854f19aa7d02d4b6dfa122c449c9c5e802681ad065accc83f3db8 (none pinned)
+embedding digest 6x8 c4d51633744ee542b036d0fa1f75f61e2e55e986c2184a21b1e4f859db0f48c9 (none pinned)
+embedding digest fixture dfc219f5ed8094ddd55870c2c576cfd9770acf021cd7b8f0e6819ecd328a4bb0 (none pinned)
+grid 64x64 (4096 patches -> 1024 tokens): median gpu 4254.36 ms
+maximum grid 128x128 (16384 patches -> 4096 tokens): passed
+vision encoder parity PASS
+grid 6x8: relative_error 0.0078 max_abs 0.0115 worst_row_error 0.0196 gpu 24.74 ms
+embedding digests: not compared, no pins in dev/tests/fixtures/vision-parity/qwen4-35b-a3b/embedding_digests.apple7.txt for this GPU family
+embedding digest 16x24 2080e87ac8cf0ef1163e9a967ed6b460f7b807a77e0fdaf32e823526f3de31c7 (none pinned)
+embedding digest 32x32 e8200044dbe91136eb961896cd9d70b99872f06da040d0ada483b204db3f827c (none pinned)
+embedding digest 64x64 a2e6cf18aec13f96b1119d10f5b95447e9f13d7b250b6c0993a18654646d0188 (none pinned)
+embedding digest 6x8 e2f7f78ccf7a2405f00680ba5750d39cc4cda7c54b3f8bbeeae05fad36fc20df (none pinned)
+embedding digest fixture 4b665c11b102e0cb14ebbe01429d78f5cf85b0f67c390e574e5d0d21061157ec (none pinned)
+grid 64x64 (4096 patches -> 1024 tokens): median gpu 1119.63 ms
+maximum grid 128x128 (16384 patches -> 4096 tokens): passed
+vision encoder parity PASS
+build/engine-tests/model-runtime-oracle build/splash.metallib "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit" --ane-ffn-share 0 
+model_runtime_oracle_test: FAIL: the memory governor refused 86 MiB for an allocation under macOS's critical memory pressure; close other programs and retry
+make: *** [test-real] Error 1

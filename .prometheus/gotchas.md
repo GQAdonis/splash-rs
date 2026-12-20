@@ -4,3 +4,10 @@ Append-only. Dated entries. Mark superseded entries; do not delete them.
 
 ## 2026-12-18
 - Initialized by prometheus-context-bootstrap.
+
+## 2026-12-19
+- In the Claude Code shell, `python3` resolves to a plugin shim (`.claude/plugins/cache/trailofbits/modern-python/.../hooks/shims`) that refuses to run. Upstream's Makefile calls `python3` around every compile step, and the KBD hook `karpathy-progress-task-boundary` calls it too, so both fail from this shell. For the engine build, drop the `.claude/plugins/cache/` directories from `PATH`; the hook still fails (exit 1) and does not block the task transition.
+- Adopting a phase contract unselects a `KBD-METHOD` deviation that was signed with `contractDigest: null`; method-context falls back to VLBV. Re-record the deviation with the bound digest and `--supersedes`. Seen at revisions 38 to 50 of phase-0-discovery.
+- `make check-native-metal` stops at the first failing test group, so one failure hides the results of every later target.
+- Operator exit (2026-12-19, phase-0-discovery): `phase validate-exit` refuses until the phase status is `in-progress`, the owner decision is recorded under the manifest's `operatorDecision.reference`, and every `functionalScope` item is referenced by an exercised entry's `scopeRefs` or withdrawn with kind `scope`. An exit with a non-empty `exercised` list closes as `CLOSED_SUPERSEDED` even when every verdict is FAIL; `CLOSED_UNMET` needs an empty list.
+- Upstream's `test-real` oracle on Qwen4-35B-A3B-4bit fails on this Mac at "production B4 replay: prompt ended right after prefill" after 42 passing checks (measured 2026-12-19). Cause unverified.

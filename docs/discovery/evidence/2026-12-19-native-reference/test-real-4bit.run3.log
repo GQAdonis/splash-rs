@@ -1,0 +1,105 @@
+Splash model mlx-community/Qwen4-35B-A3B-4bit preflight passed (quick).
+family=$(python3 -c 'import json, pathlib, sys; model = json.loads((pathlib.Path(sys.argv[1]) / "model.json").read_text()); print("" if model["vision_format"] == "none" else model["family"].lower())' "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit") && \
+		if test -n "$family"; then \
+			MTL_SHADER_VALIDATION=1 build/engine-tests/vision-encoder build/splash.metallib "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit" \
+				dev/tests/fixtures/vision-parity/$family && \
+			build/engine-tests/vision-encoder build/splash.metallib "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit" \
+				dev/tests/fixtures/vision-parity/$family; \
+		else echo "vision parity: skipped, the installation serves text only"; fi
+2026-12-19 14:37:43.755 vision-encoder[78794:4449321] Metal GPU Validation Enabled
+grid 6x8: relative_error 0.0106 max_abs 0.0164 worst_row_error 0.0336 gpu 62.63 ms
+embedding digests: not compared, no pins in dev/tests/fixtures/vision-parity/qwen4-35b-a3b/embedding_digests.apple7.txt for this GPU family
+embedding digest 16x24 eb78ac9d84976c1b879da9e636b2fd97ac417f8709b0af19da7671d9baa95e5f (none pinned)
+embedding digest 32x32 2d894f7e0940c3de1bc5d14c51718b3acff0799f64fd832487a4161e7b29a34a (none pinned)
+embedding digest 64x64 908fa0d4ebf854f19aa7d02d4b6dfa122c449c9c5e802681ad065accc83f3db8 (none pinned)
+embedding digest 6x8 c4d51633744ee542b036d0fa1f75f61e2e55e986c2184a21b1e4f859db0f48c9 (none pinned)
+embedding digest fixture dfc219f5ed8094ddd55870c2c576cfd9770acf021cd7b8f0e6819ecd328a4bb0 (none pinned)
+grid 64x64 (4096 patches -> 1024 tokens): median gpu 4156.40 ms
+maximum grid 128x128 (16384 patches -> 4096 tokens): passed
+vision encoder parity PASS
+grid 6x8: relative_error 0.0078 max_abs 0.0115 worst_row_error 0.0196 gpu 29.37 ms
+embedding digests: not compared, no pins in dev/tests/fixtures/vision-parity/qwen4-35b-a3b/embedding_digests.apple7.txt for this GPU family
+embedding digest 16x24 2080e87ac8cf0ef1163e9a967ed6b460f7b807a77e0fdaf32e823526f3de31c7 (none pinned)
+embedding digest 32x32 e8200044dbe91136eb961896cd9d70b99872f06da040d0ada483b204db3f827c (none pinned)
+embedding digest 64x64 a2e6cf18aec13f96b1119d10f5b95447e9f13d7b250b6c0993a18654646d0188 (none pinned)
+embedding digest 6x8 e2f7f78ccf7a2405f00680ba5750d39cc4cda7c54b3f8bbeeae05fad36fc20df (none pinned)
+embedding digest fixture 4b665c11b102e0cb14ebbe01429d78f5cf85b0f67c390e574e5d0d21061157ec (none pinned)
+grid 64x64 (4096 patches -> 1024 tokens): median gpu 2355.96 ms
+maximum grid 128x128 (16384 patches -> 4096 tokens): passed
+vision encoder parity PASS
+build/engine-tests/model-runtime-oracle build/splash.metallib "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit" --ane-ffn-share 0 
+spilled_kv_matches_resident=PASS tokens=5143 window_pages=1 buffers=1 streamed_commands=28 streamed_pages=1860 resolves=390 hits=409626 misses=43371 unspilled_pages=291 command_buffers=61
+spilled_kv_failures=PASS
+ane_ffn_outcome=unsupported the target's FFN layers are not all dense
+ane_ffn_context=1048576 no_ane_context=1048576 checks_context=58048
+ane_ffn_share=0 ane_ffn_minimum_rows=0
+image_admission_atomic_rollback=PASS
+image_rows_after_reclaim=PASS
+restored_ring draft_key_0 cosine=0.999276 maximum_absolute=0.498047
+restored_ring draft_value_0 cosine=0.997285 maximum_absolute=1.64844
+restored_ring draft_key_1 cosine=0.999002 maximum_absolute=0.5625
+restored_ring draft_value_1 cosine=0.997083 maximum_absolute=1.75
+restored_ring draft_key_2 cosine=0.998783 maximum_absolute=0.8125
+restored_ring draft_value_2 cosine=0.997522 maximum_absolute=2.1875
+restored_ring draft_key_3 cosine=0.998573 maximum_absolute=0.884766
+restored_ring draft_value_3 cosine=0.997464 maximum_absolute=2.44824
+restored_ring draft_key_4 cosine=0.998212 maximum_absolute=0.84375
+restored_ring draft_value_4 cosine=0.995844 maximum_absolute=1.96875
+repeated_image_placements=PASS
+concurrent_image_requests_share_one_encode=PASS
+non_finite_chunk_leaves_its_image_to_encode=PASS
+suspended_lane_keeps_its_rows=PASS
+injected_rows_become_reclaimable=PASS
+covered_images_are_not_staged=PASS
+refused_start_keeps_its_rows=PASS
+pool_release_takes_one_unit=PASS
+encoder_fits_its_images=PASS
+replay_point_keeps_its_image_rows=PASS
+captured_state_keeps_its_image_rows=PASS
+image_registry_keeps_only_held_rows=PASS
+weight_reads=SKIP (the target does not stream both its experts and a PLE table)
+TOKENS 11 2814 47675 25605 11 321 60445 55404
+accepted=7 drafted=7 target_length=136
+prefill_wall_seconds=0.290327 decode_cycle_wall_seconds=0.0483487
+non_finite_rows=PASS
+constrained_lane_masks_asked_for=PASS fewest_rows=8
+forced_chain_grows_no_tree=PASS rows=4
+grammar_chains_verified=PASS
+thinking_budget=PASS most_end_cycles=3
+thinking_budget_lookup=PASS cycles_with_chains=8/8
+constrained_thinking_budget=PASS
+self_opening_thinking_budget=PASS first_new_token=1 shared_by=220
+output_left_rows=PASS emitted=1,2,1,1,1,1,1,1,1
+constrained_first_tokens_keep_their_lanes=PASS
+thinking_end_rows=PASS ple_heads=16
+captured_state_partition captured_conv_cos=0.988224 captured_recurrent_cos=0.991278 continued_conv_cos=0.98881 continued_recurrent_cos=0.992455 logits_cos=0.985456 split=0/0/0/0 kv_alike=0
+states_captured_inside_commands=PASS
+captures_outlive_their_items=PASS
+decode_capture prompt=120 rows=8 lane_codes_equal=1 auxiliary_bytes_equal=155136 prefill_recurrent_cos=0.99944507
+decode_capture=PASS
+decode_capture_inside_path prompt=126 page=128 rows=2 retained=8 cell_bytes_differing=0 window_bytes_differing=0
+decode_capture_inside_path=PASS
+cache_hit_cold cached_states=codes cold_top=716 hit_top=716 kl=5.9554e-06 disk_equal=1 exact_equal=0
+cache_hit_cold=PASS
+reply_state_cold prompt=200 reply=100 captures=3 resumed_at=288 next_prompt=309 cold_top=830 hit_top=830 kl=0.00353167 bound=0.057
+reply_state_cold=PASS
+prefill_group=SKIP (the target runs no prefill groups)
+prefill_passes_match_whole=PASS passes=3,40 images=PASS lanes=2
+batched_lanes_reordered=PASS widths=2-4
+prompt_ends_share_one_head=PASS widths=2-4
+constrained_lane_shares_decode=PASS
+decoded_index=PASS tokens=4158 blocks=150 least_cosine=0.932266 mean_cosine=0.995688 least_auxiliary_cosine=0.973248
+partition_equivalence conv_cos=0.996527 parity=1/0 conv_norms=788.386/790.584 partition_other_conv_norm=821.882 recurrent_cos=0.999041 recurrent_norms=5.11764/5.11979 kv_alike=0
+partition_decisions tokens_equal=1 baseline_rows=2 partitioned_rows=2 accepted=0/0
+branched_paths_match_chains=PASS widths=2-4 kv_rows=47 kv_moved=35 first_layer=gdn largest_gap=0 split=4.31938 (lane 0 not bounded) next_least_cosine=0.965286/0.946627 restored_least_cosine=0.963417/0.969824
+mixed_step rows=16,5,9,12 command_buffers=42 reversed_least_cosine=1 alone_least_cosine=0.849856,0.948292,0.982845,0.901046 alone_largest_gap=3.88917 alone_bound=none (routed)
+mixed_step_matches_lanes_alone=PASS
+rows_of_no_lane held=24 of 24 logits_equal=1
+rows_of_no_lane floors=0.1,0.25,0.5,0.75,1.5 held=22,20,16,10,3 of 24 logits_equal=1
+rows_of_no_lane=PASS
+budget_mask_commits=PASS retained=2,3,4,5,6,7,8
+constrained_path proposals=7 accepted=2
+batch_decisions b4_tokens_equal_b1=1 accepted=0/0 rows=1/1
+shared_head other_prompts_kv_alike=1 score_difference=0
+model_runtime_oracle_test: FAIL: production B4 replay: prompt ended right after prefill
+make: *** [test-real] Error 1

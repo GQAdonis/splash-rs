@@ -1,0 +1,18 @@
+{
+  "stage": "plan",
+  "completedAt": "2026-12-19T22:03:23Z",
+  "outputs": [
+    "plan.md"
+  ],
+  "nextStage": "execute",
+  "summaryForNext": "8 changes, 29 tasks, ordered by dependency; first is p1-workspace-scaffold. Contract adopted by Travis 2026-12-19 (decision contract-adoption-phase-1-rust-server-3449cfa1; scenarios PROTO-1, CHAT-1, ENG-1, LIB-1, LIB-2, LIB-3, SIDE-1, SIDE-2). VLBV: no build or run before B4. Task model assignments are in plan.md. Pins proposed in docs/decisions/0002; versions.toml is the owner's to edit. Independent review PENDING (external judge needs owner consent).",
+  "skipped": false,
+  "skipReason": null,
+  "identity": {
+    "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+    "runId": "phase-0-discovery-20261218T185557Z",
+    "phaseId": "phase-1-rust-server",
+    "planRevision": 1,
+    "contractDigest": "3449cfa16b3c6ad0245ccbe60dbb69837f6ef5aedf94a9d6ac11c6360f77de01"
+  }
+}

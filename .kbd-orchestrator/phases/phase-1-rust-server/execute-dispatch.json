@@ -1,0 +1,67 @@
+{
+  "kind": "kbd.execute-dispatch",
+  "phase": "phase-1-rust-server",
+  "dispatchedAt": "2026-12-19T22:04:07Z",
+  "backend": "openspec",
+  "driver": "kbd-apply",
+  "dispatchedTo": "claude-code (lead session)",
+  "contractDigest": "40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e",
+  "stageEnterRevision": 181,
+  "assignedChanges": [
+    "p1-workspace-scaffold",
+    "p1-engine-protocol-codec",
+    "p1-engine-supervisor",
+    "p1-chat-minimal",
+    "p1-core-library",
+    "p1-http-api",
+    "p1-server-and-cli",
+    "p1-behaviour-scenarios"
+  ],
+  "pendingWork": [
+    {
+      "change": "p1-workspace-scaffold",
+      "tasksTotal": 3,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1-engine-protocol-codec",
+      "tasksTotal": 4,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1-engine-supervisor",
+      "tasksTotal": 4,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1-chat-minimal",
+      "tasksTotal": 4,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1-core-library",
+      "tasksTotal": 4,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1-http-api",
+      "tasksTotal": 3,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1-server-and-cli",
+      "tasksTotal": 3,
+      "tasksDone": 0
+    },
+    {
+      "change": "p1-behaviour-scenarios",
+      "tasksTotal": 4,
+      "tasksDone": 0
+    }
+  ],
+  "blockers": [
+    "B1 pins in versions.toml",
+    "B2 independent review route"
+  ],
+  "executeStage": "in_progress"
+}

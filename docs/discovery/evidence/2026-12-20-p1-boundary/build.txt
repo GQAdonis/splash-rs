@@ -1,0 +1,104 @@
+2026-12-20T11:09:42Z
+$ cargo build --workspace --all-targets
+info: syncing channel updates for 1.100.1-aarch64-apple-darwin
+info: latest update on 2026-11-27 for version 1.100.1 (20ddd0171 2026-11-25)
+info: downloading 5 components
+warn: the missing active toolchain `1.100.1-aarch64-apple-darwin` has been auto-installed
+warn: this might cause rustup commands to take longer time to finish than expected
+info: you may opt out with `RUSTUP_AUTO_INSTALL=0` or `rustup set auto-install disable`
+warning: unused workspace dependency `tokio-stream`
+  --> Cargo.toml:33:1
+   |
+33 | tokio-stream = { version = "0.1.19", default-features = false }
+   | ^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+help: consider removing the workspace dependency `tokio-stream`
+warning: unused workspace dependency `tokio-util`
+  --> Cargo.toml:32:1
+   |
+32 | tokio-util = { version = "0.7.20", default-features = false }
+   | ^^^^^^^^^^
+   |
+help: consider removing the workspace dependency `tokio-util`
+warning: unused workspace dependency `tower`
+  --> Cargo.toml:42:1
+   |
+42 | tower = "0.5.3"
+   | ^^^^^
+   |
+help: consider removing the workspace dependency `tower`
+warning: workspace (manifest) generated 3 warnings
+    Updating crates.io index
+     Locking 9 packages to highest Rust 1.100.1 compatible versions
+      Adding annotate-snippets v0.12.18
+      Adding core_detect v1.0.0
+      Adding encoding_rs v0.8.44
+      Adding encoding_rs_io v0.1.8
+      Adding granit-parser v3.1.1
+      Adding multiversion_no_op v1.0.0
+      Adding scopeguard v1.2.0
+      Adding serde-saphyr v3.1.0
+      Adding simdutf8 v0.1.5
+ Downloading crates ...
+  Downloaded autocfg v1.5.2
+  Downloaded granit-parser v3.1.1
+   Compiling syn v3.0.10
+   Compiling syn v2.0.119
+   Compiling regex-automata v0.4.19
+   Compiling futures-sink v0.3.34
+   Compiling ppv-lite86 v0.2.21
+   Compiling bitvec v1.1.1
+   Compiling icu_properties_data v2.4.0
+   Compiling sync_wrapper v1.0.3
+   Compiling bytemuck v1.25.2
+   Compiling bitcannon v0.1.0
+   Compiling prefetch-index v0.2.1
+   Compiling futures-channel v0.3.34
+   Compiling colored v3.1.1
+   Compiling mem_dbg-derive v0.3.4
+   Compiling rand_chacha v0.10.1
+   Compiling httparse v1.10.1
+   Compiling synstructure v0.14.0
+   Compiling zerovec-derive v0.11.7
+   Compiling displaydoc v0.2.7
+   Compiling serde_derive v1.0.230
+   Compiling thiserror-impl v2.0.21
+   Compiling futures-macro v0.3.34
+   Compiling tracing-attributes v0.1.32
+   Compiling tokio-macros v2.7.2
+   Compiling mem_dbg v0.4.4
+   Compiling futures-util v0.3.34
+   Compiling xxhash-rust v0.8.21
+   Compiling tower-service v0.3.3
+   Compiling wide v1.8.0
+   Compiling tokio v1.54.2
+   Compiling thiserror v2.0.21
+   Compiling tracing v0.1.45
+   Compiling serde v1.0.230
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling fancy-regex v0.19.2
+   Compiling ptr_hash v2.1.5
+   Compiling ahash v0.8.17
+   Compiling form_urlencoded v1.2.3
+   Compiling tower-layer v0.3.3
+   Compiling unicode_categories v0.1.1
+   Compiling zerofrom v0.1.8
+   Compiling cfg_aliases v0.2.2
+   Compiling try-lock v0.2.5
+   Compiling futures-executor v0.3.34
+   Compiling atomic-waker v1.1.2
+   Compiling hifijson v0.5.1
+   Compiling httpdate v1.0.4
+   Compiling tower v0.5.3
+   Compiling want v0.3.2
+   Compiling tk-convert v0.1.0
+   Compiling yoke v0.8.4
+   Compiling nix v0.32.0
+   Compiling tk-encode v0.1.0
+   Compiling http-body-util v0.1.5
+   Compiling base64 v0.23.1
+   Compiling futures v0.3.34
+   Compiling ipnet v2.12.3
+   Compiling hyper v1.13.1

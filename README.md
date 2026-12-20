@@ -5,7 +5,8 @@ private network.
 
 > **Status: planned.** Nothing is implemented yet. The design and plan are in
 > [`docs/splash-rs-architecture-spec-plan.md`](docs/splash-rs-architecture-spec-plan.md).
-> Work starts at Phase 0, Discovery and baseline.
+> Phase 0 (Discovery and baseline) closed on 2026-12-19 with its exit unmet.
+> Phase 1 (the Rust server) is being written; nothing has been built or run.
 
 ## Why
 

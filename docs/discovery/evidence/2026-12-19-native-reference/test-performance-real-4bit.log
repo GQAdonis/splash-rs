@@ -1,0 +1,14 @@
+Splash model mlx-community/Qwen4-35B-A3B-4bit preflight passed (quick).
+{"build_id": "src-482f2330668533968618fa057db8d6989240a312043d8248698ec2f24f634928", "verified": true}
+12:31:52 Weights loaded in 40.08 s.
+12:31:52 Decode cycles verify every row of the draft's block (--verify-rows all).
+12:31:52 Table model.layers.1.ple.ple_embedding.ngram_embedding.0 streams from its file: 10986 MiB stay on the SSD; row cache of 2097152 rows in 199 MiB, the most --ple-memory auto takes: the rows of every id a 128K-token prompt stages; 32 readers.
+12:31:52 Routed experts load with their layers: memory holds their 17281 MiB (--expert-memory auto).
+12:31:52 Long requests keep their KV in memory, the SSD cache is off: 1048576 tokens of context.
+12:31:55 Runtime precision on GPU family 7 with 32 cores: weights auto, 16-bit projections as Q8_0 (--weights), KV cache int8 (--kv-format), cached states int8 (--cached-states), activations bf16 (--activations).
+12:31:55 Thermal state: fair
+backend-benchmark: start phase=warmup scenario=prefill_2048 sample=0 prompt_tokens=2048 width=0
+backend-benchmark: done kind=prefill_warmup scenario=prefill_2048 sample=0 wall_ms=2382.91 gpu_ms=2381.29 ttft_ms=0
+backend-benchmark: start phase=decode_throughput scenario=decode sample=0 prompt_tokens=39 width=1
+backend-benchmark: decode throughput request did not produce exactly 64 tokens
+make: *** [test-performance-real] Error 1

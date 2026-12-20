@@ -1,0 +1,29 @@
+[package]
+name = "splash-core"
+description = "The public RustySplash library: engine lifecycle and text generation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["managed", "attach"]
+managed = ["dep:splash-engine", "dep:splash-chat"]
+attach = ["dep:reqwest"]
+
+[dependencies]
+splash-chat = { workspace = true, optional = true }
+splash-engine = { workspace = true, optional = true }
+futures.workspace = true
+nix = { workspace = true, features = ["signal", "process"] }
+rand.workspace = true
+reqwest = { workspace = true, optional = true, features = ["json"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "macros", "sync", "time"] }
+tracing.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,5 @@
+# Clippy settings that pair with lints.toml. Tests may unwrap, print and use dbg!: there a
+# panic is the assertion, and output only shows for failing tests.
+allow-unwrap-in-tests = true
+allow-print-in-tests = true
+allow-dbg-in-tests = true

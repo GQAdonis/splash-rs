@@ -1,0 +1,28 @@
+.venv/bin/python install/models.py --model "mlx-community/Qwen4-35B-A3B-6bit"     prepare
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 3892.63it/s]
+Installing mlx-community/Qwen4-35B-A3B-6bit as Qwen4-35B-A3B (mlx-affine); draft incoai/Qwen4-35B-A3B-DFlash2; vision enabled.
+Fetching 14 file(s), 46.05 GB, from mlx-community/Qwen4-35B-A3B-6bit@019909c5435a; cached files are reused.
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 0.00 of 46.05 GB (0%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 1.36 of 46.05 GB (2%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 2.83 of 46.05 GB (6%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 3.77 of 46.05 GB (8%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 4.61 of 46.05 GB (10%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 4.79 of 46.05 GB (10%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 4.79 of 46.05 GB (10%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 4.79 of 46.05 GB (10%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 4.79 of 46.05 GB (10%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 4.79 of 46.05 GB (10%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 5.63 of 46.05 GB (12%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 6.78 of 46.05 GB (14%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 7.57 of 46.05 GB (16%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 9.10 of 46.05 GB (19%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 9.23 of 46.05 GB (20%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 10.33 of 46.05 GB (22%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 11.00 of 46.05 GB (23%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 11.96 of 46.05 GB (25%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 12.89 of 46.05 GB (27%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 12.89 of 46.05 GB (27%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 12.89 of 46.05 GB (27%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 12.89 of 46.05 GB (27%)
+make: *** [install] Error 143

@@ -1,0 +1,18 @@
+{
+  "stage": "plan",
+  "completedAt": "2026-12-19T14:40:33Z",
+  "outputs": [
+    "plan.md"
+  ],
+  "nextStage": "execute",
+  "summaryForNext": "7 changes, 22 tasks, ordered by dependency; first is p0-engine-build. Phase contract adopted by Travis on 2026-12-19 (decision contract-adoption-phase-0-discovery-86e3c1d9, scenarios SCN-ENGINE-1 and SCN-MODEL-1). The KBD-METHOD deviation owner-reviewed-discovery was signed before the contract existed, with a null digest. Task model assignments are in plan.md; independent review route unresolved (JUDGE_MODEL_COLLISION), plan review pending. Model downloads and Headscale access await Travis.",
+  "skipped": false,
+  "skipReason": null,
+  "identity": {
+    "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+    "runId": "phase-0-discovery-20261218T185557Z",
+    "phaseId": "phase-0-discovery",
+    "planRevision": 1,
+    "contractDigest": "86e3c1d9e2ebde4ae949c1dc1158269c5bf41d16c88042db75c1f6e8c94c837d"
+  }
+}

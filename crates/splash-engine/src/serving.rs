@@ -1,0 +1,412 @@
+//! One engine's time between Ready and its end: the pending requests, the
+//! status requests awaiting an answer, the frames waiting to be written and
+//! the liveness probe.
+
+use std::collections::{HashMap, VecDeque};
+
+use splash_protocol::{
+    DoneEvent, ErrorEvent, Event, FailureClass, StatusJsonEvent, encode_cancel,
+    encode_release_request, encode_status_request, encode_stop,
+};
+use tokio::sync::{mpsc, oneshot};
+use tokio::time::Instant;
+
+use crate::budgets::{END_ACKNOWLEDGEMENT, LIVENESS_INTERVAL, STATUS_ANSWER};
+use crate::error::EngineError;
+use crate::request::{Completion, GenerationRequest, RequestEvent};
+use crate::routes::Route;
+use crate::state::EngineStatus;
+use crate::stream::{self, Control, RequestStream};
+
+/// Frames that may wait for the writer before a new request is refused. The
+/// engine's reader drains stdin even while its loop is stuck, so a queue this
+/// long means its input has stopped; the write-progress budget then fails it.
+const OUTBOX_LIMIT: usize = 256;
+
+/// Why the engine must be replaced; a description without content.
+pub(crate) type Fatal = String;
+
+/// What the handle asks of an engine that serves.
+pub(crate) enum Call {
+    /// Start a request.
+    Submit {
+        request: GenerationRequest,
+        /// When the caller submitted it; the deadline counts from here.
+        received_at: Instant,
+        reply: oneshot::Sender<Result<RequestStream, EngineError>>,
+    },
+    /// Ask for the status document.
+    Status {
+        reply: oneshot::Sender<Result<EngineStatus, EngineError>>,
+    },
+    /// Ask the engine to release its weights.
+    Release {
+        reply: oneshot::Sender<Result<(), EngineError>>,
+    },
+}
+
+impl Call {
+    /// Answers the call with `error`. A caller that stopped waiting is ignored.
+    pub(crate) fn refuse(self, error: EngineError) {
+        match self {
+            Self::Submit { reply, .. } => drop(reply.send(Err(error))),
+            Self::Status { reply } => drop(reply.send(Err(error))),
+            Self::Release { reply } => drop(reply.send(Err(error))),
+        }
+    }
+}
+
+/// The ids the supervisor hands out. They count from 1 for its whole life and
+/// are never reused, across relaunches too.
+#[derive(Debug)]
+pub(crate) struct Ids {
+    next_request: u64,
+    next_correlation: u64,
+}
+
+impl Ids {
+    pub(crate) fn new() -> Self {
+        Self {
+            next_request: 1,
+            next_correlation: 1,
+        }
+    }
+
+    fn request(&mut self) -> u64 {
+        let id = self.next_request;
+        self.next_request += 1;
+        id
+    }
+
+    fn correlation(&mut self) -> u64 {
+        let id = self.next_correlation;
+        self.next_correlation += 1;
+        id
+    }
+
+    /// Whether a correlation id was ever handed out.
+    fn issued_correlation(&self, id: u64) -> bool {
+        id != 0 && id < self.next_correlation
+    }
+}
+
+/// Who waits for a StatusJson.
+enum Waiting {
+    Status(oneshot::Sender<Result<EngineStatus, EngineError>>),
+    Release(oneshot::Sender<Result<(), EngineError>>),
+    /// The supervisor's own liveness probe.
+    Probe,
+}
+
+struct StatusWaiter {
+    waiting: Waiting,
+    /// When the engine must have answered.
+    deadline: Instant,
+}
+
+/// The state of one serving engine.
+#[derive(Default)]
+pub(crate) struct Serving {
+    routes: HashMap<u64, Route>,
+    waiters: HashMap<u64, StatusWaiter>,
+    outbox: VecDeque<Vec<u8>>,
+    /// When the next liveness probe is sent; unset while none is owed or one
+    /// is unanswered.
+    next_probe_at: Option<Instant>,
+    probe_unanswered: bool,
+}
+
+impl Serving {
+    /// Handles one call from the handle.
+    pub(crate) fn on_call(
+        &mut self,
+        call: Call,
+        ids: &mut Ids,
+        controls: &mpsc::UnboundedSender<Control>,
+    ) {
+        let now = Instant::now();
+        match call {
+            Call::Submit {
+                request,
+                received_at,
+                reply,
+            } => {
+                let result = self.submit(request, received_at, now, ids, controls);
+                // If the caller stopped waiting, the stream is dropped here and
+                // its drop cancels the request.
+                drop(reply.send(result));
+            }
+            Call::Status { reply } => self.ask(Waiting::Status(reply), now, ids),
+            Call::Release { reply } => self.ask(Waiting::Release(reply), now, ids),
+        }
+    }
+
+    fn submit(
+        &mut self,
+        request: GenerationRequest,
+        received_at: Instant,
+        now: Instant,
+        ids: &mut Ids,
+        controls: &mpsc::UnboundedSender<Control>,
+    ) -> Result<RequestStream, EngineError> {
+        let request_id = ids.request();
+        if self.outbox.len() >= OUTBOX_LIMIT {
+            return Err(EngineError::Io {
+                message: "the engine is not taking its input".to_owned(),
+            });
+        }
+        let prompt_tokens = request.prompt_tokens.len();
+        let max_output_tokens = request.max_output_tokens;
+        let frame = request.into_frame(request_id, received_at, now)?;
+        let (producer, stream) = stream::channel(request_id, controls.clone());
+        self.routes.insert(
+            request_id,
+            Route::new(producer, prompt_tokens, max_output_tokens),
+        );
+        self.outbox.push_back(frame);
+        if self.next_probe_at.is_none() && !self.probe_unanswered {
+            self.next_probe_at = Some(now + LIVENESS_INTERVAL);
+        }
+        tracing::debug!(
+            request_id,
+            prompt_tokens,
+            max_output_tokens,
+            pending = self.routes.len(),
+            "request submitted"
+        );
+        Ok(stream)
+    }
+
+    /// Queues a StatusRequest, or a ReleaseRequest for a release.
+    fn ask(&mut self, waiting: Waiting, now: Instant, ids: &mut Ids) {
+        let correlation_id = ids.correlation();
+        let frame = match waiting {
+            Waiting::Release(_) => encode_release_request(correlation_id),
+            Waiting::Status(_) | Waiting::Probe => encode_status_request(correlation_id),
+        };
+        self.outbox.push_back(frame);
+        self.waiters.insert(
+            correlation_id,
+            StatusWaiter {
+                waiting,
+                deadline: now + STATUS_ANSWER,
+            },
+        );
+    }
+
+    /// Sends Cancel or Stop for a request that is still pending. A request
+    /// that already ended, or whose end was already asked for, is left alone.
+    pub(crate) fn end(&mut self, control: Control) {
+        let (request_id, encoded) = match control {
+            Control::Cancel(request_id) => (request_id, encode_cancel(request_id)),
+            Control::Stop(request_id) => (request_id, encode_stop(request_id)),
+        };
+        let Some(route) = self.routes.get_mut(&request_id) else {
+            return;
+        };
+        // Request ids are never zero, so the encoders do not fail here.
+        let Ok(frame) = encoded else {
+            return;
+        };
+        if route.request_end(Instant::now()) {
+            self.outbox.push_back(frame);
+            tracing::debug!(request_id, "request end sent");
+        }
+    }
+
+    /// Whether a frame waits for the writer.
+    pub(crate) fn has_outbound(&self) -> bool {
+        !self.outbox.is_empty()
+    }
+
+    /// The next frame for the writer.
+    pub(crate) fn pop_outbound(&mut self) -> Option<Vec<u8>> {
+        self.outbox.pop_front()
+    }
+
+    /// Routes one engine event. An error means the engine must be replaced.
+    pub(crate) fn on_event(&mut self, event: Event, ids: &Ids) -> Result<(), Fatal> {
+        match event {
+            Event::Start(start) => self
+                .route(start.request_id)?
+                .on_start(start.matched_prompt_tokens)
+                .map_err(str::to_owned),
+            Event::Tokens(tokens) => self
+                .route(tokens.request_id)?
+                .on_tokens(tokens)
+                .map_err(str::to_owned),
+            Event::Done(done) => self.on_done(&done),
+            Event::Error(error) => self.on_error(error),
+            Event::StatusJson(status) => self.on_status(&status, ids),
+            Event::Warming(_) => Err("a Warming frame arrived after Ready".to_owned()),
+            Event::Ready(_) => Err("a second Ready frame arrived".to_owned()),
+            Event::StartFailed(_) => Err("a StartFailed frame arrived after Ready".to_owned()),
+            Event::PromptProgress(_) => Err("prompt progress arrived unasked".to_owned()),
+            Event::MaskRequest(_) => {
+                Err("a mask was requested for an unconstrained request".to_owned())
+            }
+            Event::PixelsRequest(_) => {
+                Err("pixels were requested for a request without images".to_owned())
+            }
+        }
+    }
+
+    fn route(&mut self, request_id: u64) -> Result<&mut Route, Fatal> {
+        self.routes
+            .get_mut(&request_id)
+            .ok_or_else(|| unknown_request(request_id))
+    }
+
+    fn on_done(&mut self, done: &DoneEvent) -> Result<(), Fatal> {
+        // Checked while the request is still pending: a Done that breaks a
+        // rule fails the engine, and the request then ends with the others.
+        self.route(done.request_id)?
+            .check_done(done)
+            .map_err(str::to_owned)?;
+        let route = self
+            .routes
+            .remove(&done.request_id)
+            .ok_or_else(|| unknown_request(done.request_id))?;
+        tracing::info!(
+            request_id = done.request_id,
+            finish = ?done.reason,
+            prompt_tokens = done.prompt_tokens,
+            completion_tokens = done.completion_tokens,
+            prefill_micros = done.prefill_micros,
+            decode_micros = done.decode_micros,
+            wall_micros = done.wall_micros,
+            "request done"
+        );
+        route.finish(RequestEvent::Done(Completion::from(done)));
+        Ok(())
+    }
+
+    fn on_error(&mut self, error: ErrorEvent) -> Result<(), Fatal> {
+        if error.failure_class != FailureClass::RequestError {
+            return Err(format!(
+                "the engine reported {}: {}",
+                error.code, error.message
+            ));
+        }
+        let route = self
+            .routes
+            .remove(&error.request_id)
+            .ok_or_else(|| unknown_request(error.request_id))?;
+        tracing::info!(
+            request_id = error.request_id,
+            code = %error.code,
+            retryable = error.retryable,
+            streamed_tokens = route.streamed(),
+            "request failed"
+        );
+        route.finish(RequestEvent::Failed(EngineError::Request {
+            code: error.code,
+            message: error.message,
+            retryable: error.retryable,
+            retry_after_seconds: error.retry_after_seconds,
+            fits_tokens: error.fits_tokens,
+        }));
+        Ok(())
+    }
+
+    fn on_status(&mut self, status: &StatusJsonEvent, ids: &Ids) -> Result<(), Fatal> {
+        let Some(waiter) = self.waiters.remove(&status.correlation_id) else {
+            if ids.issued_correlation(status.correlation_id) {
+                return Ok(());
+            }
+            return Err("a status answer names a correlation id that was never sent".to_owned());
+        };
+        let document = || {
+            status
+                .document()
+                .map(EngineStatus::new)
+                .map_err(|error| EngineError::Protocol {
+                    message: error.to_string(),
+                })
+        };
+        match waiter.waiting {
+            Waiting::Probe => {
+                self.probe_unanswered = false;
+                if !self.routes.is_empty() {
+                    self.next_probe_at = Some(Instant::now() + LIVENESS_INTERVAL);
+                }
+            }
+            Waiting::Status(reply) => drop(reply.send(document())),
+            Waiting::Release(reply) => drop(reply.send(document().and_then(released))),
+        }
+        Ok(())
+    }
+
+    /// The earliest moment a timer must fire, if any.
+    pub(crate) fn next_wake(&self) -> Option<Instant> {
+        let answers = self.waiters.values().map(|waiter| waiter.deadline);
+        let ends = self.routes.values().filter_map(Route::end_deadline);
+        answers.chain(ends).chain(self.next_probe_at).min()
+    }
+
+    /// Runs what is due at `now`: an unanswered status request or an
+    /// unacknowledged end fails the engine; a due probe is sent.
+    pub(crate) fn on_timer(&mut self, now: Instant, ids: &mut Ids) -> Result<(), Fatal> {
+        if self.waiters.values().any(|waiter| waiter.deadline <= now) {
+            return Err(format!(
+                "a status request went unanswered for {} s",
+                STATUS_ANSWER.as_secs()
+            ));
+        }
+        let end_overdue = |route: &Route| route.end_deadline().is_some_and(|due| due <= now);
+        if self.routes.values().any(end_overdue) {
+            return Err(format!(
+                "a cancel or stop went unacknowledged for {} s",
+                END_ACKNOWLEDGEMENT.as_secs()
+            ));
+        }
+        if self.next_probe_at.is_some_and(|due| due <= now) {
+            self.next_probe_at = None;
+            if !self.routes.is_empty() {
+                self.probe_unanswered = true;
+                self.ask(Waiting::Probe, now, ids);
+            }
+        }
+        Ok(())
+    }
+
+    /// Ends every pending request and every waiting status call with `error`,
+    /// and drops the frames not yet written.
+    pub(crate) fn fail_all(&mut self, error: &EngineError) {
+        let pending = self.routes.len();
+        for (_, route) in self.routes.drain() {
+            route.finish(RequestEvent::Failed(error.clone()));
+        }
+        for (_, waiter) in self.waiters.drain() {
+            match waiter.waiting {
+                Waiting::Status(reply) => drop(reply.send(Err(error.clone()))),
+                Waiting::Release(reply) => drop(reply.send(Err(error.clone()))),
+                Waiting::Probe => {}
+            }
+        }
+        self.outbox.clear();
+        self.next_probe_at = None;
+        self.probe_unanswered = false;
+        if pending != 0 {
+            tracing::warn!(pending, error = %error, "pending requests ended");
+        }
+    }
+}
+
+fn unknown_request(request_id: u64) -> Fatal {
+    format!("an event names unknown request {request_id}")
+}
+
+/// The answer to a ReleaseRequest: the engine gives its weights back only
+/// while it holds no request and no restore is under way, and its status
+/// document says which.
+fn released(status: EngineStatus) -> Result<(), EngineError> {
+    if status.weights_released() {
+        return Ok(());
+    }
+    Err(EngineError::request(
+        "engine_busy",
+        "the engine is serving requests or restoring its weights; it releases them only while idle",
+        true,
+    ))
+}

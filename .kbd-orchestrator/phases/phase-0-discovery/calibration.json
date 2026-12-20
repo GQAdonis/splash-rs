@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "kind": "kbd.calibration-examples",
+  "phaseId": "phase-0-discovery",
+  "reviewedBy": "Travis James (review pending as of 2026-12-18)",
+  "positive": [
+    {
+      "id": "P1",
+      "example": "On this M1 Max, upstream's Metal kernel tests run and pass against the engine built from commit 4e1b206c",
+      "why": "Shows the M1 kernels work on the target GPU, which nothing has shown locally yet"
+    },
+    {
+      "id": "P2",
+      "example": "Upstream's real-model test and HTTP smoke test pass with mlx-community/Qwen4-35B-A3B-4bit",
+      "why": "Shows the engine and upstream's server can produce the baseline and the reference transcripts"
+    }
+  ],
+  "rejectedOrDeferred": [
+    {
+      "id": "R1",
+      "example": "A command that checks the discovery documents contain numbers",
+      "why": "Would need a new checker program; the documents are accepted by review"
+    },
+    {
+      "id": "R2",
+      "example": "A pass or fail threshold on tokens per second",
+      "why": "Phase 0 records the baseline; it does not judge it"
+    },
+    {
+      "id": "R3",
+      "example": "Making the 6-bit model a required scenario",
+      "why": "Whether the engine loads it is unknown; a refusal is a finding for decision 2, not a failed phase"
+    }
+  ],
+  "rareCritical": [
+    {
+      "id": "C1",
+      "example": "The build or a test run changes a file under vendor/splash",
+      "why": "Hard project rule; checked after the run"
+    }
+  ]
+}

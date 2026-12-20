@@ -1,0 +1,2 @@
+vm.swapusage: total = 18432.00M  used = 17282.31M  free = 1149.69M  (encrypted)
+System-wide memory free percentage: 62%

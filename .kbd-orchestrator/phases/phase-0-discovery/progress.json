@@ -2,27 +2,27 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 4,
-  "derivedRevision": 4,
+  "sourceRevision": 233,
+  "derivedRevision": 233,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 4
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 233
   },
   "conflictCount": 0,
   "phase": "phase-0-discovery",
   "phaseId": "phase-0-discovery",
   "parentPhase": null,
-  "last_updated": "2026-12-18T18:55:59.185023Z",
+  "last_updated": "2026-12-19T22:45:42.124783Z",
   "last_updated_by": "kbd-runtime",
-  "changes_total": 0,
-  "changes_completed": 0,
-  "implementation_total": 0,
-  "implementation_completed": 0,
+  "changes_total": 7,
+  "changes_completed": 5,
+  "implementation_total": 7,
+  "implementation_completed": 5,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 0,
-      "total": 0,
-      "status": "PENDING"
+      "completed": 5,
+      "total": 7,
+      "status": "IN_PROGRESS"
     },
     "evidence": {
       "status": "NOT_TRACKED",
@@ -49,9 +49,9 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 0,
-      "total": 0,
-      "status": "PENDING"
+      "completed": 8,
+      "total": 15,
+      "status": "IN_PROGRESS"
     },
     "evidence": {
       "status": "PENDING",
@@ -69,7 +69,101 @@
       "blockers": []
     }
   },
-  "changes": [],
+  "changes": [
+    {
+      "id": "p0-engine-build",
+      "title": "Build the pinned M1 engine and record the toolchain",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
+      "tasks_total": 3,
+      "tasks_done": 3,
+      "last_task_completed": "Record whether the build needed Python and confirm vendor/splash has no changes",
+      "next_task_pending": null,
+      "blockers": []
+    },
+    {
+      "id": "p0-model-files",
+      "title": "Identify model files and their licenses",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
+      "tasks_total": 3,
+      "tasks_done": 3,
+      "last_task_completed": "Install the model files after Travis approves the download and record sizes",
+      "next_task_pending": null,
+      "blockers": []
+    },
+    {
+      "id": "p0-engine-protocol",
+      "title": "Rewrite the engine protocol record against the pinned engine",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
+      "tasks_total": 3,
+      "tasks_done": 3,
+      "last_task_completed": "Settle the open items against the running engine and record D2 as confirmed or flipped",
+      "next_task_pending": null,
+      "blockers": [],
+      "depends_on": [
+        "p0-engine-build"
+      ]
+    },
+    {
+      "id": "p0-python-inventory",
+      "title": "Redo the Python inventory against the pinned engine",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
+      "tasks_total": 3,
+      "tasks_done": 3,
+      "last_task_completed": "Record Python differences between upstream 1.8.2 and the pinned commit",
+      "next_task_pending": null,
+      "blockers": []
+    },
+    {
+      "id": "p0-baseline",
+      "title": "Record the upstream baseline on the target Mac",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 4,
+      "tasks_done": 1,
+      "last_task_completed": "Write the baseline procedure in docs/discovery/baseline.md",
+      "next_task_pending": "Run the baseline and record speed, time to first token, concurrency throughput and memory plan",
+      "blockers": [],
+      "depends_on": [
+        "p0-engine-build",
+        "p0-model-files"
+      ]
+    },
+    {
+      "id": "p0-reference-transcripts",
+      "title": "Capture reference transcripts from the upstream server",
+      "status": "SKIPPED",
+      "implementation_status": "SKIPPED",
+      "tasks_total": 3,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Define the scenario set and synthetic prompts from Section 9 of the plan",
+      "blockers": [],
+      "depends_on": [
+        "p0-engine-build",
+        "p0-model-files"
+      ]
+    },
+    {
+      "id": "p0-verification-and-d8",
+      "title": "Answer the verification items and assess the in-process path",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
+      "tasks_total": 4,
+      "tasks_done": 4,
+      "last_task_completed": "Summarise the Phase 0 exit state for review",
+      "next_task_pending": null,
+      "blockers": [],
+      "depends_on": [
+        "p0-engine-protocol",
+        "p0-python-inventory",
+        "p0-baseline"
+      ]
+    }
+  ],
   "children": {},
   "migrationStatus": null
 }

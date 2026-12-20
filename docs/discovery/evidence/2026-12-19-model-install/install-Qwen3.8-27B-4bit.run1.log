@@ -1,0 +1,28 @@
+.venv/bin/python install/models.py --model "mlx-community/Qwen3.8-27B-4bit"     prepare
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 1 file(s), 3.85 GB, from incoai/Qwen3.8-27B-DFlash2@015e795645c7; cached files are reused.
+Downloading incoai/Qwen3.8-27B-DFlash2: 0.00 of 3.85 GB (0%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 0.40 of 3.85 GB (10%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 0.78 of 3.85 GB (20%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 1.16 of 3.85 GB (30%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 1.54 of 3.85 GB (40%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 1.93 of 3.85 GB (50%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 2.31 of 3.85 GB (60%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 2.70 of 3.85 GB (70%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 3.42 of 3.85 GB (88%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 3.55 of 3.85 GB (92%)
+Downloading incoai/Qwen3.8-27B-DFlash2: 3.85 of 3.85 GB (100%)
+Installing mlx-community/Qwen3.8-27B-4bit as Qwen3.8-27B (mlx-affine); draft incoai/Qwen3.8-27B-DFlash2; vision enabled.
+Fetching 7 file(s), 16.07 GB, from mlx-community/Qwen3.8-27B-4bit@b935172e4bb5; cached files are reused.
+Downloading mlx-community/Qwen3.8-27B-4bit: 0.00 of 16.07 GB (0%)
+Downloading mlx-community/Qwen3.8-27B-4bit: 1.12 of 16.07 GB (6%)
+Downloading mlx-community/Qwen3.8-27B-4bit: 1.61 of 16.07 GB (10%)
+Downloading mlx-community/Qwen3.8-27B-4bit: 2.85 of 16.07 GB (17%)
+Downloading mlx-community/Qwen3.8-27B-4bit: 2.90 of 16.07 GB (18%)
+Downloading mlx-community/Qwen3.8-27B-4bit: 2.90 of 16.07 GB (18%)
+Downloading mlx-community/Qwen3.8-27B-4bit: 2.90 of 16.07 GB (18%)
+Downloading mlx-community/Qwen3.8-27B-4bit: 2.90 of 16.07 GB (18%)
+Downloading mlx-community/Qwen3.8-27B-4bit: 2.90 of 16.07 GB (18%)
+Downloading mlx-community/Qwen3.8-27B-4bit: 2.90 of 16.07 GB (18%)
+make: *** [install] Error 143
+ stopping run 1

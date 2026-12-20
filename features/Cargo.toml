@@ -1,0 +1,28 @@
+[package]
+name = "splash-features"
+description = "Behaviour scenarios for RustySplash."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+splash-core = { workspace = true, features = ["managed", "attach"] }
+splash-protocol.workspace = true
+futures.workspace = true
+nix = { workspace = true, features = ["signal", "process"] }
+reqwest = { workspace = true, features = ["json"] }
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "process", "time", "net", "io-util"] }
+
+[dev-dependencies]
+cucumber.workspace = true
+
+[[test]]
+name = "p1"
+harness = false
+
+[lints]
+workspace = true

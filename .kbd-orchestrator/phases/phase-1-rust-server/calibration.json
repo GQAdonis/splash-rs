@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "kind": "kbd.calibration-examples",
+  "phaseId": "phase-1-rust-server",
+  "reviewedBy": "Travis James (review pending as of 2026-12-19)",
+  "positive": [
+    {
+      "id": "P1",
+      "example": "A streaming chat completion through rustysplashd returns more than one token with no Python process running",
+      "why": "It is the phase's value, and the check that would expose the early stop upstream's oracle saw"
+    },
+    {
+      "id": "P2",
+      "example": "Killing the engine mid-request gives engine_recovering and the next request succeeds",
+      "why": "Shows the supervisor, which has only been read from upstream, works against the real engine"
+    }
+  ],
+  "rejectedOrDeferred": [
+    {
+      "id": "R1",
+      "example": "Comparing responses or rendered prompts with upstream's Python server",
+      "why": "Owner ruling: that server is never run"
+    },
+    {
+      "id": "R2",
+      "example": "A pass or fail threshold on tokens per second",
+      "why": "No baseline exists; the first figures through the service become it"
+    },
+    {
+      "id": "R3",
+      "example": "Unit tests of the codec or the template renderer as acceptance",
+      "why": "Project rule: verification is behaviour scenarios at the end of the phase"
+    }
+  ],
+  "rareCritical": [
+    {
+      "id": "C1",
+      "example": "A log line carries prompt or completion text",
+      "why": "Hard project rule"
+    },
+    {
+      "id": "C2",
+      "example": "The server listens on a non-loopback address",
+      "why": "No authentication exists in Phase 1"
+    },
+    {
+      "id": "C3",
+      "example": "A file under vendor/splash changes",
+      "why": "Hard project rule; checked by the packet"
+    }
+  ]
+}

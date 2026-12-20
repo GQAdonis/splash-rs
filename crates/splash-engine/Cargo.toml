@@ -1,0 +1,20 @@
+[package]
+name = "splash-engine"
+description = "Supervises the Splash engine as a child process."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+splash-protocol.workspace = true
+bytes.workspace = true
+futures.workspace = true
+nix = { workspace = true, features = ["signal", "process"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt", "macros", "process", "io-util", "sync", "time"] }
+tracing.workspace = true
+
+[lints]
+workspace = true

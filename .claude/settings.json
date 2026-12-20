@@ -17,8 +17,7 @@
       "Bash(rm -rf:*)",
       "Read(./.env)",
       "Read(./**/.env)",
-      "Read(./**/*.pem)",
-      "Edit(versions.toml)"
+      "Read(./**/*.pem)"
     ],
     "additionalDirectories": []
   },

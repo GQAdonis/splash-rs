@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 1,
+  "scope": "project",
+  "generation": "548f9b0a1dd3d110101c63109a7a07035e8255645fcf4384c00598c95652136e",
+  "candidateCount": 22,
+  "byteCount": 46440,
+  "entries": [
+    {
+      "id": "karpathy-session-03da91b0c0d9ae24",
+      "title": "Karpathy session 03da91b0c0d9",
+      "content": "## Delta\n\nThe plan gate passed. I'm now writing the plan into KBD: `plan.md`, seven OpenSpec changes, and the phase contract the execute gate requires.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T19:11:58.412035Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/phases/phase-0-discovery/hooks-status.json\n- .kbd-orchestrator/phases/phase-0-discovery/hooks.log.jsonl\n- .kbd-orchestrator/phases/phase-0-discovery/prior-context.md\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.json\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.md\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T19:17:42.286207Z",
+      "updated_at": "2026-12-18T19:17:42.286207Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-14220062bbf6a278",
+      "title": "Karpathy session 14220062bbf6",
+      "content": "## Delta\n\nPR #2 is merged into `main` as `ba2a23a`. Your local `main` now matches it, the OpenSpec files are in place, and nothing is left uncommitted. I deleted the local `chore/openspec-init` branch.\n\nThe branch still exists on GitHub. Should I delete the remote `chore/openspec-init` branch from GQAdonis/splash-rs?\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:56:56.229083Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T17:56:57.350032Z",
+      "updated_at": "2026-12-18T17:56:57.350032Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-1eecaba9d83da7c1",
+      "title": "Karpathy session 1eecaba9d83d",
+      "content": "## Delta\n\nI've created `README.md`, `AGENTS.md` and `CLAUDE.md`. `verify.sh` gives 14 passes, no failures and 2 warnings; both warnings are machine-wide and covered below. Nothing is committed yet.\n\n**What the research showed about the tools**\n- **Codex, OpenCode, Zed, Goose and Kimi Code** all read `AGENTS.md`.\n  - Codex stops reading instruction files at 32 KiB in total.\n  - Zed uses only the first file it finds from a list where `.rules`, `.cursorrules` and similar names come before `AGENTS.md`.\n- **Claude Code** reads `AGENTS.md` only when there's no `CLAUDE.md`, and only from v2.1.277. A `CLAUDE.md` that is a symlink to `AGENTS.md` makes it read the content once.\n- **MiniMax Code:** I couldn't find docs saying which file it reads. Treat its support as unconfirmed.\n\nSo `AGENTS.md` is the one shared file, `CLAUDE.md` is a symlink to it, and there are no `.rules` or `AGENTS.override.md` files that would shadow it. `AGENTS.md` is 15.9 KB, well under the Codex limit.\n\n**`AGENTS.md`**\nMy project section sits above the bootstrap's managed rules and covers:\n- **What it is:** the Splash engine stays unchanged in C++ and Metal. All of Splash's Python (`server/` and `install/`) is rebuilt in Rust. So it's \"no Python\", not \"engine rewritten in Rust\", which is what your plan says.\n- **Where to look:** which documents are the authority, current status (planned; Phase 0 first), the hard rules from Section 12, the planned layout and the Cargo commands.\n- **Desktop app, for Phase 6 only:** Tauri 2 with React 19 and Vite 8.\n  - Client state uses `@prometheus-ags/prometheus-entity-management`. Since 5.x it is just an alias for `@prometheus-ags/entity-graph-react`, so the file says to check which name its docs recommend at install time. It also rules out TanStack Query and SWR.\n  - The chat UI follows the assistant-ui manual-installation page: shadcn setup, the registry entry in `components.json`, then `npx shadcn@latest add @assistant-ui/thread @assistant-ui/thread-list`.\n  - That page notes `assistant-ui init` exits with code 2 for coding agents outside a setup session, so the file says to use `setup --unattended` or the shadcn route instead.\n  - The page's Next.js API route and provider keys are skipped; the chat talks to RustySplash's OpenAI-compatible endpoint instead.\n- **Cross-tool rules:** the file-naming points above, plus the OpenSpec command for each tool.\n\n**`README.md`**\nFor people rather than agents: why the project exists, how it relates to Splash (with Apache-2.0 credit), the planned architecture, the roadmap and the repo layout. It says the license for your own code hasn't been chosen, because there's no LICENSE file.\n\n**Things you should decide on**\n- **The bootstrap installed 40 UI skills into the repo.** That's 812 files, about 11 MB, copied into both `.agents/skills/` and `.claude/skills/`. Many are for Android, Expo, Flutter and SwiftUI, which this project will never use. The skill installs them by design, so I left them. I can keep them, keep only the React and web ones, or add them to `.gitignore`.\n- **The conflict audit reported 2 conflicts, both false.** Both point at the same line in the generated rules, line 180 (one hit through the `CLAUDE.md` symlink). That line says VLBV takes precedence over test-first workflows; it doesn't ask for test-first.\n- **Your global rules contradict the project.** Your global rules in `~/.claude/rules/common/` require test-first development and 80% coverage. This project forbids intermediate test gates. The audit only checks files inside the repo, so it didn't flag this.\n- **The skill-listing warnings come from this machine, not the repo.** About 2,568 skills are installed across all scopes, roughly 50 times what Claude Code has room to list, so some may not trigger automatically. Removing skills from the repo won't fix that.\n- **`versions.toml` is an empty stub, and agents are blocked from editing it.** Fill it in by hand. For reference, I saw `@assistant-ui/react` 0.15.42 and Splash 1.8.2 to\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:12:26.071681Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .gitignore\n- .agents/\n- .claude/\n- .kbd-orchestrator/\n- AGENTS.md\n- CLAUDE.md\n- README.md\n- versions.toml\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:12:28.985992Z",
+      "updated_at": "2026-12-18T18:12:28.985992Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-26eb863a968008e1",
+      "title": "Karpathy session 26eb863a9680",
+      "content": "## Delta\n\nThe validator passed: \"configuration valid; execution prerequisites ready\". I didn't use the default constraint template: this is a Rust project, and its rules come from your architecture plan.\n\n**What it found**\n- **Project:** splash-rs (RustySplash), a Rust project with Cargo. There's no `AGENTS.md`, `CLAUDE.md` or README, so I took the identity from `docs/splash-rs-architecture-spec-plan.md`.\n- **Spec engine:** OpenSpec, already set up. Spec paths are `openspec/specs/` plus the plan, `docs/decisions/` and `docs/discovery/`.\n- **Commands:** build `cargo check --workspace --all-targets`, test `cargo test --workspace`, lint `cargo clippy --workspace --all-targets -- -D warnings`. There's no dev command yet. Nothing in the project requires `CARGO_TARGET_DIR` or another command wrapper. Under VLBV these commands run only at the end-of-phase checkpoint.\n- **Verification method:** VLBV. There's no active phase and no `.code-workspace` file, so this is single-project mode.\n\n**`.kbd-orchestrator/constraints.md`**\nWith no `AGENTS.md`, I took the rules from Section 12 of the plan (the instructions for the build agent) and its security design.\n- **Blocking (11):**\n  - `vendor/splash` stays untouched.\n  - New code is Rust only, with no Python.\n  - Prompt and completion text is never logged.\n  - The engine is never reachable over the network.\n  - The server always sets the tenant cache salt.\n  - A client can't raise its own priority.\n  - Server code uses only the public `splash-core` API.\n  - Work stays inside the current phase.\n  - Phase 8 needs its gate met and your approval.\n  - No hardcoded secrets.\n  - The build passes.\n- **Warning (8):**\n  - Verification uses behaviour scenarios, not unit-test suites.\n  - Tests don't assert exact output text under concurrency.\n  - Where the Splash source and the plan disagree, the source wins.\n  - Open design choices go to you rather than being decided silently.\n  - Status uses only the six fixed words.\n  - Toolchain versions are recorded in `0001-toolchain.md`.\n  - No clippy warnings.\n  - No TODO or FIXME comments.\n\nI left out the TypeScript rules from the generic template (`console.log`, `any`) because nothing here uses TypeScript until the Phase 6 React client.\n\n**Things to know**\n- **OpenSpec refresh:** the refresh found nothing to update. It reports the pack's pinned version (2.3.0) and doesn't confirm it's the newest. The `openspec` command you ran earlier is 2.4.1, and the pinned 2.3.0 says its generated files already match.\n- **Agent settings:** with no `AGENTS.md`, the skill falls back to `antigravity` as the planning agent and an empty execution-agent list. That doesn't match your tools: OpenSpec is set up for Claude Code, Codex, OpenCode, Kimi, MiniMax, Zed and Goose. I can set these to your real agents if you tell me which.\n- **Nothing committed:** `.kbd-orchestrator/` is new and uncommitted. `.prometheus/` also shows as untracked; I didn't create it, the Prometheus learning tooling did.\n\nNext step: `/kbd-new-phase <name>`. Your plan says Phase 0, \"Discovery and baseline\", comes first.\n\nCompleted kbd-init — splash-rs\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:00:31.623331Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:00:32.636667Z",
+      "updated_at": "2026-12-18T18:00:32.636667Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-2862c310a47c7bda",
+      "title": "Karpathy session 2862c310a47c",
+      "content": "## Delta\n\nThe plan gate passed. I'm now writing the plan into KBD: `plan.md`, seven OpenSpec changes, and the phase contract the execute gate requires.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T19:07:22.873603Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/phases/phase-0-discovery/hooks-status.json\n- .kbd-orchestrator/phases/phase-0-discovery/hooks.log.jsonl\n- .kbd-orchestrator/phases/phase-0-discovery/prior-context.md\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.json\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.md\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T19:18:27.482346Z",
+      "updated_at": "2026-12-18T19:18:27.482346Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-324b44856d1f2e13",
+      "title": "Karpathy session 324b44856d1f",
+      "content": "## Delta\n\nThe assessment is written and passed the sycophancy check (score 0.02). I'm running the independent review now, then recording the stage handoff.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:50:40.252162Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/current-waypoint.json\n- .kbd-orchestrator/project.json\n- .kbd-orchestrator/model-preflight.json\n- .kbd-orchestrator/phases/\n- .kbd-orchestrator/position-reminder.txt\n- .kbd-orchestrator/position.json\n- .prometheus/project.json\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:56:39.961521Z",
+      "updated_at": "2026-12-18T18:56:39.961521Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-3c8f164f56b74c5e",
+      "title": "Karpathy session 3c8f164f56b7",
+      "content": "## Delta\n\nThe plan gate passed. I'm now writing the plan into KBD: `plan.md`, seven OpenSpec changes, and the phase contract the execute gate requires.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T19:06:32.191395Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/phases/phase-0-discovery/hooks-status.json\n- .kbd-orchestrator/phases/phase-0-discovery/hooks.log.jsonl\n- .kbd-orchestrator/phases/phase-0-discovery/prior-context.md\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.json\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.md\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T19:18:28.539315Z",
+      "updated_at": "2026-12-18T19:18:28.539315Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-3e314246a22ee982",
+      "title": "Karpathy session 3e314246a22e",
+      "content": "## Delta\n\nCompleted kbd-assess — phase-0-discovery (step 0 of 0)\n\nPhase 0 is partly done: the fork exists and two of the four discovery documents are written, but nothing has been built, measured or checked against a running engine. The full assessment is in `.kbd-orchestrator/phases/phase-0-discovery/assessment.md`.\n\n| Goal | Status | Detail |\n|---|---|---|\n| Fork and vendor Splash | Partial | Your fork `GQAdonis/splash` exists, so no new fork is needed. It isn't added at `vendor/splash` yet. |\n| Build the engine, record toolchain | Not started | `docs/decisions/0001-toolchain.md` isn't written. |\n| `engine-protocol.md` | Partial | 314 lines, written from source; lists 7 open items. |\n| `python-inventory.md` | Partial | 140 lines, written from source; some entries are marked as guesses and 4 questions are open. |\n| `baseline.md` | Not started | Needs the target Mac, the engine build and the Qwen4 model file. |\n| Reference transcripts | Not started | Needs a running upstream server. |\n| `verification.md` | Not started | Three of the plan's items to verify are answered in the existing documents; five are open. |\n| Draft model licenses | Not started | |\n| `inprocess-feasibility.md` | Not started | Only a hint exists (\"looks feasible\"). |\n| Your review of Section 11 | Done | Recorded in decision record 0000. |\n\nThe main risk is in the two existing documents. They were written from an uploaded copy of the Splash source, not from the fork commit that will be vendored, and neither has been checked against a running engine. The conclusion that the engine runs as a separate child process (decision D2) rests on that reading alone.\n\nTwo things did not complete:\n- **Independent review:** the review step refused to run because no second model is configured as a judge. I recorded it as pending in the stage handoff.\n- **Phase contract:** no adopted contract exists for this phase yet, so the method-context check failed at the start of the stage.\n\nRecording the stage also initialized the KBD runtime, which created new files under `.kbd-orchestrator/` and `.prometheus/project.json`. All of this is uncommitted.\n\nQuestions for you:\n1. Which machine is the target Mac for the baseline? This one is an M1 Max with 64 GB and Xcode 27.2.\n2. Is your fork level with upstream Splash 1.8.2? I didn't check.\n\nThe skill's next step is `/kbd-plan`, which turns these gaps into an ordered change list.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:56:23.901568Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/current-waypoint.json\n- .kbd-orchestrator/project.json\n- .kbd-orchestrator/model-preflight.json\n- .kbd-orchestrator/phases/\n- .kbd-orchestrator/position-reminder.txt\n- .kbd-orchestrator/position.json\n- .prometheus/project.json\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T19:00:50.967704Z",
+      "updated_at": "2026-12-18T19:00:50.967704Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-4e6c1b724a810512",
+      "title": "Karpathy session 4e6c1b724a81",
+      "content": "## Delta\n\nPR #6 merged as `ff138af`, and your local `main` now matches GitHub. I deleted the `chore/prometheus-knowledge` branch here and on GitHub, so `main` is the only branch left. Nothing is uncommitted.\n\nAll the setup work from this session is now on `main`: OpenSpec, the KBD configuration, `AGENTS.md` and the README, the 12-role agent team, and the tracked `.prometheus/` knowledge files.\n\nThe next step for the project is Phase 0 (discovery and baseline), which comes before any product code.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:47:25.911614Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:49:29.780650Z",
+      "updated_at": "2026-12-18T18:49:29.780650Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-52983cb0c320ecf6",
+      "title": "Karpathy session 52983cb0c320",
+      "content": "## Delta\n\nThe agent team hasn't reached `main` yet. GitHub reports both #3 and #4 as merged, but #4 merged into the `chore/project-foundation` branch, after #3 had already been merged into `main`. So `main` has the project foundation but not the agent team.\n\nTo fix it I opened **PR #5**, https://github.com/GQAdonis/splash-rs/pull/5. It goes from `chore/agent-team` straight to `main` and carries the same single team commit as #4. Once you merge it, the 12 agents and the routing block in `AGENTS.md` will be on `main`.\n\nYour local `main` now matches GitHub. `AGENTS.md` on disk has no team routing block right now, because `main` doesn't have it yet; merging #5 brings it back.\n\nThere are also new uncommitted `.prometheus/knowledge/` files: wiki session pages and prompt snapshots that the knowledge hooks keep writing. Since you want `.prometheus/` tracked, these will build up between commits. I can fold them into a small commit after #5 merges, or you can commit them yourself whenever you like.\n\nShould I clean up the branches once #5 is merged? That means deleting `chore/project-foundation` and `chore/agent-team` locally and on GitHub. I've left both alone for now: #5 needs `chore/agent-team`, and git won't safely delete the local `chore/project-foundation` while its latest commit (the #4 merge) isn't on `main`.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:44:34.097509Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:44:34.803437Z",
+      "updated_at": "2026-12-18T18:44:34.803437Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-58d7c145fcef775b",
+      "title": "Karpathy session 58d7c145fcef",
+      "content": "## Delta\n\nThe plan gate passed. I'm now writing the plan into KBD: `plan.md`, seven OpenSpec changes, and the phase contract the execute gate requires.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T19:01:54.516995Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/phases/phase-0-discovery/hooks-status.json\n- .kbd-orchestrator/phases/phase-0-discovery/hooks.log.jsonl\n- .kbd-orchestrator/phases/phase-0-discovery/prior-context.md\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.json\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.md\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T19:18:48.487285Z",
+      "updated_at": "2026-12-18T19:18:48.487285Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-5e0296a3d257979f",
+      "title": "Karpathy session 5e0296a3d257",
+      "content": "## Delta\n\nPR #6 merged as `ff138af`, and your local `main` now matches GitHub. I deleted the `chore/prometheus-knowledge` branch here and on GitHub, so `main` is the only branch left. Nothing is uncommitted.\n\nAll the setup work from this session is now on `main`: OpenSpec, the KBD configuration, `AGENTS.md` and the README, the 12-role agent team, and the tracked `.prometheus/` knowledge files.\n\nThe next step for the project is Phase 0 (discovery and baseline), which comes before any product code.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:49:28.276071Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:49:30.506412Z",
+      "updated_at": "2026-12-18T18:49:30.506412Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-648e65402af5e4aa",
+      "title": "Karpathy session 648e65402af5",
+      "content": "## Delta\n\nPR #2 is merged into `main` as `ba2a23a`. Your local `main` now matches it, the OpenSpec files are in place, and nothing is left uncommitted. I deleted the local `chore/openspec-init` branch.\n\nThe branch still exists on GitHub. Should I delete the remote `chore/openspec-init` branch from GQAdonis/splash-rs?\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:55:37.225395Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T17:56:57.786786Z",
+      "updated_at": "2026-12-18T17:56:57.786786Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-7aea41fa6f1c437a",
+      "title": "Karpathy session 7aea41fa6f1c",
+      "content": "## Delta\n\nPR #6 merged as `ff138af`, and your local `main` now matches GitHub. I deleted the `chore/prometheus-knowledge` branch here and on GitHub, so `main` is the only branch left. Nothing is uncommitted.\n\nAll the setup work from this session is now on `main`: OpenSpec, the KBD configuration, `AGENTS.md` and the README, the 12-role agent team, and the tracked `.prometheus/` knowledge files.\n\nThe next step for the project is Phase 0 (discovery and baseline), which comes before any product code.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:45:57.795921Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:49:31.483431Z",
+      "updated_at": "2026-12-18T18:49:31.483431Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-83f524a6e2f474d1",
+      "title": "Karpathy session 83f524a6e2f4",
+      "content": "## Delta\n\nThe validator passed: \"configuration valid; execution prerequisites ready\". I didn't use the default constraint template: this is a Rust project, and its rules come from your architecture plan.\n\n**What it found**\n- **Project:** splash-rs (RustySplash), a Rust project with Cargo. There's no `AGENTS.md`, `CLAUDE.md` or README, so I took the identity from `docs/splash-rs-architecture-spec-plan.md`.\n- **Spec engine:** OpenSpec, already set up. Spec paths are `openspec/specs/` plus the plan, `docs/decisions/` and `docs/discovery/`.\n- **Commands:** build `cargo check --workspace --all-targets`, test `cargo test --workspace`, lint `cargo clippy --workspace --all-targets -- -D warnings`. There's no dev command yet. Nothing in the project requires `CARGO_TARGET_DIR` or another command wrapper. Under VLBV these commands run only at the end-of-phase checkpoint.\n- **Verification method:** VLBV. There's no active phase and no `.code-workspace` file, so this is single-project mode.\n\n**`.kbd-orchestrator/constraints.md`**\nWith no `AGENTS.md`, I took the rules from Section 12 of the plan (the instructions for the build agent) and its security design.\n- **Blocking (11):**\n  - `vendor/splash` stays untouched.\n  - New code is Rust only, with no Python.\n  - Prompt and completion text is never logged.\n  - The engine is never reachable over the network.\n  - The server always sets the tenant cache salt.\n  - A client can't raise its own priority.\n  - Server code uses only the public `splash-core` API.\n  - Work stays inside the current phase.\n  - Phase 8 needs its gate met and your approval.\n  - No hardcoded secrets.\n  - The build passes.\n- **Warning (8):**\n  - Verification uses behaviour scenarios, not unit-test suites.\n  - Tests don't assert exact output text under concurrency.\n  - Where the Splash source and the plan disagree, the source wins.\n  - Open design choices go to you rather than being decided silently.\n  - Status uses only the six fixed words.\n  - Toolchain versions are recorded in `0001-toolchain.md`.\n  - No clippy warnings.\n  - No TODO or FIXME comments.\n\nI left out the TypeScript rules from the generic template (`console.log`, `any`) because nothing here uses TypeScript until the Phase 6 React client.\n\n**Things to know**\n- **OpenSpec refresh:** the refresh found nothing to update. It reports the pack's pinned version (2.3.0) and doesn't confirm it's the newest. The `openspec` command you ran earlier is 2.4.1, and the pinned 2.3.0 says its generated files already match.\n- **Agent settings:** with no `AGENTS.md`, the skill falls back to `antigravity` as the planning agent and an empty execution-agent list. That doesn't match your tools: OpenSpec is set up for Claude Code, Codex, OpenCode, Kimi, MiniMax, Zed and Goose. I can set these to your real agents if you tell me which.\n- **Nothing committed:** `.kbd-orchestrator/` is new and uncommitted. `.prometheus/` also shows as untracked; I didn't create it, the Prometheus learning tooling did.\n\nNext step: `/kbd-new-phase <name>`. Your plan says Phase 0, \"Discovery and baseline\", comes first.\n\nCompleted kbd-init — splash-rs\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:57:16.950626Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:00:33.265128Z",
+      "updated_at": "2026-12-18T18:00:33.265128Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-950dded6ba1e00e1",
+      "title": "Karpathy session 950dded6ba1e",
+      "content": "## Delta\n\nBoth PRs are open and everything is committed, with `.prometheus/` tracked as you asked.\n\n- **PR #3, project foundation:** https://github.com/GQAdonis/splash-rs/pull/3 (commit `22f81da`, 41 files, against `main`). It has the README, `AGENTS.md` without the team block, the `CLAUDE.md` symlink, the KBD config, the bootstrap hooks, rules and settings, `versions.toml`, and all of `.prometheus/`.\n- **PR #4, agent team:** https://github.com/GQAdonis/splash-rs/pull/4 (commit `fcb7a8a`, 51 files). It has the team manifest, the 12 agents for each of Claude Code, Codex, OpenCode and Kimi Code, and the routing block added to `AGENTS.md`. It targets PR #3's branch, so merge #3 first. If GitHub deletes that branch when #3 merges, it moves #4 onto `main` automatically.\n\nAll of `.prometheus/` is in PR #3, including the knowledge wiki, prompt snapshots and session logs; I scanned it for secrets first and found none. These are excluded through `.gitignore`:\n- **The 40 UI skills** in `.agents/skills/` and `.claude/skills/`: they're already installed on this machine under your home directory. On another machine they'd need reinstalling, for example by re-running the bootstrap.\n- **The team's runtime state** (`.agent-team/rustysplash-core/state.json`) and the installer's recovery copies. Your instruction covered `.prometheus/`, so I kept these out as recommended. If you want the team state available on other machines too, say so and I'll track it.\n- **Lock files:** the wiki's `.index.lock` and the bootstrap's own lock files, which the bootstrap already ignored.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:37:04.888241Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:42:32.785736Z",
+      "updated_at": "2026-12-18T18:42:32.785736Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-a42fe4b1f5198d30",
+      "title": "Karpathy session a42fe4b1f519",
+      "content": "## Delta\n\nThe plan gate passed. I'm now writing the plan into KBD: `plan.md`, seven OpenSpec changes, and the phase contract the execute gate requires.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T19:12:38.656943Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/phases/phase-0-discovery/hooks-status.json\n- .kbd-orchestrator/phases/phase-0-discovery/hooks.log.jsonl\n- .kbd-orchestrator/phases/phase-0-discovery/prior-context.md\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.json\n- .kbd-orchestrator/phases/phase-0-discovery/method-context.md\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T19:18:59.266926Z",
+      "updated_at": "2026-12-18T19:18:59.266926Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": null,
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-a7ddc66fc70608e2",
+      "title": "Karpathy session a7ddc66fc706",
+      "content": "## Delta\n\nBoth PRs are open and everything is committed, with `.prometheus/` tracked as you asked.\n\n- **PR #3, project foundation:** https://github.com/GQAdonis/splash-rs/pull/3 (commit `22f81da`, 41 files, against `main`). It has the README, `AGENTS.md` without the team block, the `CLAUDE.md` symlink, the KBD config, the bootstrap hooks, rules and settings, `versions.toml`, and all of `.prometheus/`.\n- **PR #4, agent team:** https://github.com/GQAdonis/splash-rs/pull/4 (commit `fcb7a8a`, 51 files). It has the team manifest, the 12 agents for each of Claude Code, Codex, OpenCode and Kimi Code, and the routing block added to `AGENTS.md`. It targets PR #3's branch, so merge #3 first. If GitHub deletes that branch when #3 merges, it moves #4 onto `main` automatically.\n\nAll of `.prometheus/` is in PR #3, including the knowledge wiki, prompt snapshots and session logs; I scanned it for secrets first and found none. These are excluded through `.gitignore`:\n- **The 40 UI skills** in `.agents/skills/` and `.claude/skills/`: they're already installed on this machine under your home directory. On another machine they'd need reinstalling, for example by re-running the bootstrap.\n- **The team's runtime state** (`.agent-team/rustysplash-core/state.json`) and the installer's recovery copies. Your instruction covered `.prometheus/`, so I kept these out as recommended. If you want the team state available on other machines too, say so and I'll track it.\n- **Lock files:** the wiki's `.index.lock` and the bootstrap's own lock files, which the bootstrap already ignored.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:31:01.045745Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:42:33.767306Z",
+      "updated_at": "2026-12-18T18:42:33.767306Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-b9e4d833401fea3e",
+      "title": "Karpathy session b9e4d833401f",
+      "content": "## Delta\n\nPR #2 is merged into `main` as `ba2a23a`. Your local `main` now matches it, the OpenSpec files are in place, and nothing is left uncommitted. I deleted the local `chore/openspec-init` branch.\n\nThe branch still exists on GitHub. Should I delete the remote `chore/openspec-init` branch from GQAdonis/splash-rs?\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:56:03.988683Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T17:56:58.211635Z",
+      "updated_at": "2026-12-18T17:56:58.211635Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-c03401d9edef9fa5",
+      "title": "Karpathy session c03401d9edef",
+      "content": "## Delta\n\nBoth PRs are open and everything is committed, with `.prometheus/` tracked as you asked.\n\n- **PR #3, project foundation:** https://github.com/GQAdonis/splash-rs/pull/3 (commit `22f81da`, 41 files, against `main`). It has the README, `AGENTS.md` without the team block, the `CLAUDE.md` symlink, the KBD config, the bootstrap hooks, rules and settings, `versions.toml`, and all of `.prometheus/`.\n- **PR #4, agent team:** https://github.com/GQAdonis/splash-rs/pull/4 (commit `fcb7a8a`, 51 files). It has the team manifest, the 12 agents for each of Claude Code, Codex, OpenCode and Kimi Code, and the routing block added to `AGENTS.md`. It targets PR #3's branch, so merge #3 first. If GitHub deletes that branch when #3 merges, it moves #4 onto `main` automatically.\n\nAll of `.prometheus/` is in PR #3, including the knowledge wiki, prompt snapshots and session logs; I scanned it for secrets first and found none. These are excluded through `.gitignore`:\n- **The 40 UI skills** in `.agents/skills/` and `.claude/skills/`: they're already installed on this machine under your home directory. On another machine they'd need reinstalling, for example by re-running the bootstrap.\n- **The team's runtime state** (`.agent-team/rustysplash-core/state.json`) and the installer's recovery copies. Your instruction covered `.prometheus/`, so I kept these out as recommended. If you want the team state available on other machines too, say so and I'll track it.\n- **Lock files:** the wiki's `.index.lock` and the bootstrap's own lock files, which the bootstrap already ignored.\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T18:41:51.670959Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:42:39.894817Z",
+      "updated_at": "2026-12-18T18:42:39.894817Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-eb4e6b367014c803",
+      "title": "Karpathy session eb4e6b367014",
+      "content": "## Delta\n\nPR #2 is merged into `main` as `ba2a23a`. Your local `main` now matches it, the OpenSpec files are in place, and nothing is left uncommitted. I deleted the local `chore/openspec-init` branch.\n\nThe branch still exists on GitHub. Should I delete the remote `chore/openspec-init` branch from GQAdonis/splash-rs?\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:55:01.699936Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- No changed paths detected.\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T17:56:59.535951Z",
+      "updated_at": "2026-12-18T17:56:59.535951Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    },
+    {
+      "id": "karpathy-session-feea5fb9b2b3c654",
+      "title": "Karpathy session feea5fb9b2b3",
+      "content": "## Delta\n\nThe validator passed: \"configuration valid; execution prerequisites ready\". I didn't use the default constraint template: this is a Rust project, and its rules come from your architecture plan.\n\n**What it found**\n- **Project:** splash-rs (RustySplash), a Rust project with Cargo. There's no `AGENTS.md`, `CLAUDE.md` or README, so I took the identity from `docs/splash-rs-architecture-spec-plan.md`.\n- **Spec engine:** OpenSpec, already set up. Spec paths are `openspec/specs/` plus the plan, `docs/decisions/` and `docs/discovery/`.\n- **Commands:** build `cargo check --workspace --all-targets`, test `cargo test --workspace`, lint `cargo clippy --workspace --all-targets -- -D warnings`. There's no dev command yet. Nothing in the project requires `CARGO_TARGET_DIR` or another command wrapper. Under VLBV these commands run only at the end-of-phase checkpoint.\n- **Verification method:** VLBV. There's no active phase and no `.code-workspace` file, so this is single-project mode.\n\n**`.kbd-orchestrator/constraints.md`**\nWith no `AGENTS.md`, I took the rules from Section 12 of the plan (the instructions for the build agent) and its security design.\n- **Blocking (11):**\n  - `vendor/splash` stays untouched.\n  - New code is Rust only, with no Python.\n  - Prompt and completion text is never logged.\n  - The engine is never reachable over the network.\n  - The server always sets the tenant cache salt.\n  - A client can't raise its own priority.\n  - Server code uses only the public `splash-core` API.\n  - Work stays inside the current phase.\n  - Phase 8 needs its gate met and your approval.\n  - No hardcoded secrets.\n  - The build passes.\n- **Warning (8):**\n  - Verification uses behaviour scenarios, not unit-test suites.\n  - Tests don't assert exact output text under concurrency.\n  - Where the Splash source and the plan disagree, the source wins.\n  - Open design choices go to you rather than being decided silently.\n  - Status uses only the six fixed words.\n  - Toolchain versions are recorded in `0001-toolchain.md`.\n  - No clippy warnings.\n  - No TODO or FIXME comments.\n\nI left out the TypeScript rules from the generic template (`console.log`, `any`) because nothing here uses TypeScript until the Phase 6 React client.\n\n**Things to know**\n- **OpenSpec refresh:** the refresh found nothing to update. It reports the pack's pinned version (2.3.0) and doesn't confirm it's the newest. The `openspec` command you ran earlier is 2.4.1, and the pinned 2.3.0 says its generated files already match.\n- **Agent settings:** with no `AGENTS.md`, the skill falls back to `antigravity` as the planning agent and an empty execution-agent list. That doesn't match your tools: OpenSpec is set up for Claude Code, Codex, OpenCode, Kimi, MiniMax, Zed and Goose. I can set these to your real agents if you tell me which.\n- **Nothing committed:** `.kbd-orchestrator/` is new and uncommitted. `.prometheus/` also shows as untracked; I didn't create it, the Prometheus learning tooling did.\n\nNext step: `/kbd-new-phase <name>`. Your plan says Phase 0, \"Discovery and baseline\", comes first.\n\nCompleted kbd-init — splash-rs\n\n## Root Cause\n\nNo explicit root-cause section was captured; preserve this as a session record, not an inferred diagnosis.\n\n## Corrective Actions\n\nReview and promote only reusable findings.\n\n## Session Metadata\n\n- Harness: claude-code\n- Session: 0755c595-16d3-40b7-8ce8-d98692a50280\n- Captured: 2026-12-18T17:57:40.395251Z\n- Project: /Volumes/T7/Projects/prometheus/splash-rs\n\n## Changed Paths\n\n- .kbd-orchestrator/\n",
+      "tags": [
+        "karpathy",
+        "session-learning"
+      ],
+      "links": [],
+      "sources": [
+        {
+          "resource": "session:0755c595-16d3-40b7-8ce8-d98692a50280"
+        }
+      ],
+      "created_at": "2026-12-18T18:00:33.759446Z",
+      "updated_at": "2026-12-18T18:00:33.759446Z",
+      "revision": 0,
+      "entry_type": "SessionRecord",
+      "description": null,
+      "generated_by": "pk/1.11.0",
+      "extra": {}
+    }
+  ]
+}

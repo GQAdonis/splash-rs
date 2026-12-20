@@ -1,0 +1,59 @@
+# rustysplashd configuration (YAML).
+#
+# Pass this file with --config FILE or RUSTYSPLASH_CONFIG=FILE. Neither of
+# those two, nor --home / RUSTYSPLASH_HOME (the directory of the discovery
+# record and the install salt), has a key in this file.
+#
+# Order, lowest to highest: built-in defaults, this file, RUSTYSPLASH_*
+# environment variables, command-line flags. An environment variable that is
+# set but empty sets nothing. A key that is not listed below is an error.
+#
+# Every key is commented out here; uncomment the ones you set. Each key is
+# followed by its environment variable and its flag (the flag in parentheses
+# is a shorter alias).
+
+server:
+  # The interface to listen on. Only "loopback" (127.0.0.1) is served in this
+  # phase; any other value stops the server at start.
+  #   RUSTYSPLASH_SERVER_BIND    --server-bind (--bind)
+  # bind: loopback
+
+  # The port to listen on; 0 takes a free one. Default 8080, or 0 with
+  # --sidecar.
+  #   RUSTYSPLASH_SERVER_PORT    --server-port (--port)
+  # port: 8080
+
+engine:
+  # The engine binary; splash.metallib must be beside it. Without it the
+  # variable RUSTYSPLASH_ENGINE is read, then splash-core looks for the
+  # engine itself. A leading ~ is not expanded.
+  #   RUSTYSPLASH_ENGINE_BINARY    --engine-binary
+  # binary: /opt/rustysplash/splash
+
+  # The installed model directory to serve. Required from one of the three
+  # sources.
+  #   RUSTYSPLASH_ENGINE_MODEL    --engine-model (--model)
+  # model: /opt/rustysplash/models/mlx-community/Qwen4-35B-A3B-4bit
+
+  # The context to serve, in tokens. Without it the engine plans the context.
+  #   RUSTYSPLASH_ENGINE_MAX_CONTEXT    --engine-max-context (--max-context)
+  # max_context: 32768
+
+  # The memory the engine may use: a number of bytes, or a number followed by
+  # K, M, G or T (powers of 1024). Without it the engine plans its memory.
+  #   RUSTYSPLASH_ENGINE_MAX_MEMORY    --engine-max-memory (--max-memory)
+  # max_memory: 48G
+
+  # Further engine arguments, passed through unchanged. The environment
+  # variable holds them separated by spaces; the flag is repeated, one
+  # argument each time. Quote an item that YAML would read as a number.
+  #   RUSTYSPLASH_ENGINE_EXTRA_ARGS    --engine-extra-args (--engine-arg)
+  # extra_args:
+  #   - "--example-engine-flag"
+  #   - "value"
+
+privacy:
+  # Must be false. Prompt and completion content is never logged; true stops
+  # the server at start.
+  #   RUSTYSPLASH_PRIVACY_LOG_CONTENT    --privacy-log-content (--log-content)
+  # log_content: false

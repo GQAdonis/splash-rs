@@ -1,0 +1,301 @@
+{
+  "contractVersion": "2",
+  "kind": "kbd.adopted-contract",
+  "identity": {
+    "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+    "runId": "phase-0-discovery-20261218T185557Z",
+    "phaseId": "phase-0-discovery",
+    "planRevision": null,
+    "contractDigest": null
+  },
+  "digestNormalization": {
+    "algorithm": "sha256",
+    "command": "jq -S -c 'del(.identity.contractDigest) | del(.identity.planRevision)'",
+    "stalenessRule": "digest mismatch against the latest non-superseded adoption decision for this contract path"
+  },
+  "adoptionSource": "Travis James, in the planning conversation of 2026-12-18: asked for a small contract built on upstream checks, to be shown before adoption",
+  "decisionOwner": "Travis James",
+  "amendmentPolicy": "Any change to scenarios, commands or scope needs a signed amend-contract manifest that supersedes this adoption.",
+  "releaseClaim": {
+    "userOperation": "Travis decides whether Phase 1 can start, from discovery documents that describe the pinned M1 engine and numbers measured on this Mac",
+    "supportedEnvironments": [
+      "Apple M1 Max, 64 GB, macOS 26.7.4, Xcode 27.2, Metal Toolchain 32023.922"
+    ],
+    "currentCapabilities": "Engine vendored at commit 4e1b206c; nothing built or run on this Mac; two of four discovery documents exist and describe protocol version 18.",
+    "explicitUnknowns": [
+      "Whether the M1 kernels compile and pass here",
+      "Whether the engine loads the 6-bit Qwen4-35B-A3B file",
+      "Whether macOS aborts long GPU commands on this Mac",
+      "Whether the engine checks need a system Python",
+      "How long the model test takes on an M1 Max"
+    ]
+  },
+  "statusVocabulary": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT_EXERCISED"
+  ],
+  "scenarioMatrix": [
+    {
+      "id": "SCN-ENGINE-1",
+      "name": "The pinned M1 engine builds and passes its Metal kernel tests on this Mac",
+      "actor": "Travis, choosing the target Mac",
+      "usefulOutcome": "Evidence from this machine that the M1 kernels work on its GPU",
+      "sourceRequirement": "openspec:p0-engine-build/engine-toolchain#toolchain-record",
+      "reasonNow": "Every measured result in Phase 0 depends on it, and the only local probe so far was blocked",
+      "likelihood": "UNKNOWN; other M1 Max users report success in upstream issue 131",
+      "mandatory": true,
+      "scopeRefs": [
+        "The pinned M1 engine builds and passes its Metal kernel tests on the target Mac"
+      ],
+      "ownerTask": "p0-engine-build/1.2",
+      "productionEntry": "make -C /Volumes/T7/Projects/references/splash check-native-metal",
+      "realCollaborators": [
+        "Apple M1 Max GPU",
+        "Xcode Metal Toolchain",
+        "engine source at commit 4e1b206c"
+      ],
+      "substitutedBoundaries": [],
+      "oracle": {
+        "observation": "Output of the Metal engine tests and the Metal sanitizer tests",
+        "expectedTruthSource": "Expected values in the upstream test sources under dev/tests at the pinned commit",
+        "comparator": "Every Metal kernel test is reported as passed; a run that skips them because the device is unsupported counts as FAIL"
+      },
+      "negativeControl": {
+        "input": "The same Makefile with XCRUN pointed at a path that does not exist",
+        "expectedRejection": "make stops in platform-check with \"error: Xcode with Metal tools is required\" and a non-zero status, before compiling anything",
+        "commandRef": "neg-engine-1"
+      },
+      "fixtures": "Checkout /Volumes/T7/Projects/references/splash at commit 4e1b206c",
+      "evidence": "argv, exit status, full output saved in a dated folder under docs/discovery/evidence",
+      "limitations": [
+        "Covers this Mac and this toolchain only",
+        "Upstream tests check the kernels against upstream expectations, not against the stock M3 kernels"
+      ],
+      "invalidationKeys": [
+        "vendor/splash",
+        "docs/decisions/0001-toolchain.md"
+      ],
+      "restoration": "make -C /Volumes/T7/Projects/references/splash clean removes build output; nothing outside that checkout is written"
+    },
+    {
+      "id": "SCN-MODEL-1",
+      "name": "The engine and the upstream server run the baseline model on this Mac",
+      "actor": "Travis, relying on the baseline and the reference transcripts",
+      "usefulOutcome": "Evidence that the unmodified engine and server serve Qwen4-35B-A3B here, so the baseline and transcripts can be taken",
+      "sourceRequirement": "openspec:p0-baseline/performance-baseline#baseline-record",
+      "reasonNow": "The baseline and transcripts are Phase 0 exit criteria",
+      "likelihood": "UNKNOWN",
+      "mandatory": true,
+      "scopeRefs": [
+        "The engine and the upstream server run the baseline model on the target Mac"
+      ],
+      "ownerTask": "p0-model-files/1.3+p0-baseline/1.2",
+      "productionEntry": "make -C /Volumes/T7/Projects/references/splash install test-real test-http-real MODEL=mlx-community/Qwen4-35B-A3B-4bit",
+      "realCollaborators": [
+        "Hugging Face download of the model and its draft",
+        "Apple M1 Max GPU",
+        "upstream Python server"
+      ],
+      "substitutedBoundaries": [],
+      "oracle": {
+        "observation": "Output of the runtime oracle runs and of the HTTP smoke test",
+        "expectedTruthSource": "The checks written in the upstream runtime oracle and dev/tests/smoke_real.py at the pinned commit",
+        "comparator": "Every oracle run and the HTTP smoke test report success, and the server returns a completed chat response"
+      },
+      "negativeControl": {
+        "input": "The install target with MODEL set to an empty value",
+        "expectedRejection": "make stops in model-selection with \"error: set MODEL to a model ID\" and a non-zero status, before any download",
+        "commandRef": "neg-model-1"
+      },
+      "fixtures": "Checkout /Volumes/T7/Projects/references/splash at commit 4e1b206c; model files in the cache the upstream installer chooses",
+      "evidence": "argv, exit status, full output; no generated text is copied into project logs",
+      "limitations": [
+        "Uses the 4-bit file; the 6-bit file is measured in the baseline, not required here",
+        "One model family"
+      ],
+      "invalidationKeys": [
+        "vendor/splash",
+        "docs/discovery/baseline.md"
+      ],
+      "restoration": "Model files stay installed for the baseline; removal is a separate decision"
+    }
+  ],
+  "functionalScope": [
+    "The pinned M1 engine builds and passes its Metal kernel tests on the target Mac",
+    "The engine and the upstream server run the baseline model on the target Mac",
+    {
+      "item": "Four discovery documents and the toolchain record",
+      "nonObservable": true,
+      "reason": "Accepted by review against the OpenSpec requirements; no command judges them"
+    }
+  ],
+  "resilienceScope": {
+    "policy": "Adopted requirements never defer via budget overflow.",
+    "deferredOptional": []
+  },
+  "exclusions": [
+    "Product code",
+    "Any change under vendor/splash",
+    "Speed thresholds",
+    "The 6-bit model as a required scenario",
+    "Comparison with other engines"
+  ],
+  "requiredSafetyChecks": [
+    {
+      "id": "SAFE-1",
+      "description": "No tracked file under vendor/splash changes; the build runs in the references checkout",
+      "scenarioIds": [
+        "SCN-ENGINE-1",
+        "SCN-MODEL-1"
+      ]
+    }
+  ],
+  "budgets": {
+    "timeMinutes": 480,
+    "toolCalls": 150,
+    "repairAttempts": 1,
+    "noProgressLimit": 2,
+    "firstRunFailures": 1,
+    "tokenBudget": "UNKNOWN",
+    "tokenFallback": "toolCalls ceiling",
+    "exhaustion": "checkpoint and BLOCKED; never a silent PASS"
+  },
+  "evidenceInvalidation": "Per-scenario invalidationKeys; a new engine commit invalidates both scenarios.",
+  "workerRoutes": {
+    "agent": "claude-code",
+    "model": "claude-fable-5-2"
+  },
+  "boundaryPacket": {
+    "postImplementationOnly": true,
+    "singleRun": true,
+    "commands": [
+      {
+        "id": "pin",
+        "kind": "run",
+        "argv": [
+          "git",
+          "-C",
+          "/Volumes/T7/Projects/references/splash",
+          "rev-parse",
+          "HEAD"
+        ]
+      },
+      {
+        "id": "build-engine",
+        "kind": "build",
+        "argv": [
+          "make",
+          "-C",
+          "/Volumes/T7/Projects/references/splash"
+        ]
+      },
+      {
+        "id": "scn-engine-1",
+        "kind": "scenario",
+        "argv": [
+          "make",
+          "-C",
+          "/Volumes/T7/Projects/references/splash",
+          "check-native-metal"
+        ],
+        "scenarioIds": [
+          "SCN-ENGINE-1"
+        ]
+      },
+      {
+        "id": "neg-engine-1",
+        "kind": "negativeControl",
+        "argv": [
+          "make",
+          "-C",
+          "/Volumes/T7/Projects/references/splash",
+          "platform-check",
+          "XCRUN=/nonexistent/xcrun"
+        ],
+        "scenarioIds": [
+          "SCN-ENGINE-1"
+        ]
+      },
+      {
+        "id": "neg-model-1",
+        "kind": "negativeControl",
+        "argv": [
+          "make",
+          "-C",
+          "/Volumes/T7/Projects/references/splash",
+          "install",
+          "MODEL="
+        ],
+        "scenarioIds": [
+          "SCN-MODEL-1"
+        ]
+      },
+      {
+        "id": "scn-model-1",
+        "kind": "scenario",
+        "argv": [
+          "make",
+          "-C",
+          "/Volumes/T7/Projects/references/splash",
+          "install",
+          "test-real",
+          "test-http-real",
+          "MODEL=mlx-community/Qwen4-35B-A3B-4bit"
+        ],
+        "scenarioIds": [
+          "SCN-MODEL-1"
+        ]
+      },
+      {
+        "id": "vendor-clean",
+        "kind": "run",
+        "argv": [
+          "git",
+          "-C",
+          "/Volumes/T7/Projects/prometheus/splash-rs",
+          "status",
+          "--porcelain",
+          "vendor/splash"
+        ]
+      }
+    ],
+    "expectedEffects": [
+      "build and .venv directories inside /Volumes/T7/Projects/references/splash",
+      "model and draft files downloaded by the upstream installer",
+      "no change in the project repository"
+    ],
+    "requiredApprovals": "Travis approves the acceptance run and the model download before scn-model-1",
+    "receipts": [
+      "boundary-results.json",
+      "docs/discovery/evidence"
+    ],
+    "cleanup": [
+      "none; build output and model files are kept for the baseline"
+    ],
+    "stopConditions": [
+      "A failed build stops the run",
+      "A FAIL in SCN-ENGINE-1 stops before any model download"
+    ]
+  },
+  "status": {
+    "implementationComplete": false
+  },
+  "calibration": {
+    "examplesPath": ".kbd-orchestrator/phases/phase-0-discovery/calibration.json",
+    "sha256": "1b5b265f43ae1b54e2170b7ff9456ff4ca813368c2014d549cf0c83ce9b2254d"
+  },
+  "method": {
+    "name": "VLBV",
+    "packVersion": "1.25.1",
+    "referenceSha256": "2377a56733c735e8bf92b3d6fe931da2c1c72ce930fdebd35a87b129065c3c67",
+    "openspecVersion": "2.3.0"
+  },
+  "closure": {
+    "implementationComplete": false,
+    "behaviorAccepted": false,
+    "releaseEligible": false,
+    "releaseAuthorized": false
+  }
+}

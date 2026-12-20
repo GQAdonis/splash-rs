@@ -1,0 +1,42 @@
+.venv/bin/python install/models.py --model "mlx-community/Qwen4-35B-A3B-6bit"     prepare
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 3617.34it/s]
+Installing mlx-community/Qwen4-35B-A3B-6bit as Qwen4-35B-A3B (mlx-affine); draft incoai/Qwen4-35B-A3B-DFlash2; vision enabled.
+Fetching 10 file(s), 35.94 GB, from mlx-community/Qwen4-35B-A3B-6bit@019909c5435a; cached files are reused.
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 10.11 of 46.05 GB (21%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 11.60 of 46.05 GB (25%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 12.84 of 46.05 GB (27%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 13.21 of 46.05 GB (28%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 13.83 of 46.05 GB (30%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 15.06 of 46.05 GB (32%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 15.89 of 46.05 GB (34%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 16.59 of 46.05 GB (36%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 18.20 of 46.05 GB (39%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 18.43 of 46.05 GB (40%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 18.45 of 46.05 GB (40%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 18.45 of 46.05 GB (40%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 18.45 of 46.05 GB (40%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 18.45 of 46.05 GB (40%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 18.45 of 46.05 GB (40%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 19.13 of 46.05 GB (41%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 20.26 of 46.05 GB (43%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 21.05 of 46.05 GB (45%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 21.80 of 46.05 GB (47%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 23.03 of 46.05 GB (50%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 23.95 of 46.05 GB (52%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 24.83 of 46.05 GB (53%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 25.26 of 46.05 GB (54%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 25.26 of 46.05 GB (54%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 25.26 of 46.05 GB (54%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 25.26 of 46.05 GB (54%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 25.27 of 46.05 GB (54%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 26.64 of 46.05 GB (57%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 27.61 of 46.05 GB (59%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 27.64 of 46.05 GB (60%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 28.77 of 46.05 GB (62%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 29.48 of 46.05 GB (64%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 30.06 of 46.05 GB (65%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 30.06 of 46.05 GB (65%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 30.06 of 46.05 GB (65%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 30.06 of 46.05 GB (65%)
+make: *** [install] Error 143
+ stopping run 1

@@ -1,0 +1,23 @@
+.venv/bin/python install/models.py --model "mlx-community/Qwen4-35B-A3B-6bit"     prepare
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|██████████| 2/2 [00:00<00:00, 2137.22it/s]
+Installing mlx-community/Qwen4-35B-A3B-6bit as Qwen4-35B-A3B (mlx-affine); draft incoai/Qwen4-35B-A3B-DFlash2; vision enabled.
+Fetching 7 file(s), 20.22 GB, from mlx-community/Qwen4-35B-A3B-6bit@019909c5435a; cached files are reused.
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 25.83 of 46.05 GB (56%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 27.45 of 46.05 GB (59%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 27.65 of 46.05 GB (60%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 29.04 of 46.05 GB (63%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 29.67 of 46.05 GB (64%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 30.54 of 46.05 GB (66%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 31.39 of 46.05 GB (68%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 32.24 of 46.05 GB (70%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 33.35 of 46.05 GB (72%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 34.17 of 46.05 GB (74%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 34.94 of 46.05 GB (75%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 36.46 of 46.05 GB (79%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 36.86 of 46.05 GB (80%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 37.44 of 46.05 GB (81%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 38.70 of 46.05 GB (84%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 38.86 of 46.05 GB (84%)
+Downloading mlx-community/Qwen4-35B-A3B-6bit: 38.86 of 46.05 GB (84%)
+make: *** [install] Error 143
+ stopping run 2

@@ -1,0 +1,11 @@
+{
+  "stage": "assess",
+  "completedAt": "2026-12-19T21:11:24Z",
+  "outputs": [
+    "assessment.md"
+  ],
+  "nextStage": "analyze",
+  "summaryForNext": "Nothing of Phase 1 exists; engine and models are ready. Open owner decisions: what replaces the Python reference and missing baseline in the P1 scenarios, dependency pins in versions.toml, 4-bit or 6-bit, binary names, Phase 1 cache salt, acceptance of two unexplained upstream test failures. Adversarial review PENDING: not sent to the external judge without owner consent.",
+  "skipped": false,
+  "skipReason": null
+}

@@ -1,0 +1,306 @@
+//! The engine child process and the two tasks on its pipes.
+
+use std::os::unix::process::ExitStatusExt;
+use std::process::{ExitStatus, Stdio};
+use std::time::Duration;
+
+use nix::sys::signal::{Signal as UnixSignal, kill};
+use nix::unistd::Pid;
+use splash_protocol::{Event, FrameDecoder, ProtocolError};
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::process::{Child, ChildStdin, ChildStdout, Command};
+use tokio::sync::mpsc;
+use tokio::time::{Instant, timeout};
+
+use crate::budgets::{STOP, WRITE_PROGRESS};
+use crate::config::EngineConfig;
+use crate::error::EngineError;
+
+/// Tells the engine to act on SIGTERM and SIGINT only when its parent sent
+/// them, as upstream's server sets it (`server/runtime.py` `_spawn`).
+const STOPPED_BY_PARENT: &str = "SPLASH_ENGINE_STOPPED_BY_PARENT";
+/// Bytes asked of stdout in one read.
+const READ_CHUNK_BYTES: usize = 64 * 1024;
+/// Encoded frames waiting for the writer task.
+const WRITER_QUEUE_FRAMES: usize = 16;
+/// Decoded events waiting for the supervisor.
+const SIGNAL_QUEUE: usize = 256;
+
+/// What the reader and writer tasks tell the supervisor.
+#[derive(Debug)]
+pub(crate) enum ProcessSignal {
+    /// A decoded engine event.
+    Event(Event),
+    /// stdout reached its end; `truncated` is set when it ended inside a frame.
+    OutputEnded { truncated: Option<ProtocolError> },
+    /// stdout carried a frame the codec refuses.
+    OutputInvalid(ProtocolError),
+    /// Reading stdout failed.
+    ReadFailed(std::io::ErrorKind),
+    /// Writing a frame to stdin failed.
+    WriteFailed(std::io::ErrorKind),
+    /// A frame write did not finish within the write-progress budget.
+    WriteStalled,
+}
+
+impl ProcessSignal {
+    /// The event, or why the engine's pipes can no longer be used.
+    pub(crate) fn into_event(self) -> Result<Event, EngineError> {
+        let io = |message: String| EngineError::Io { message };
+        let protocol = |error: ProtocolError| EngineError::Protocol {
+            message: error.to_string(),
+        };
+        match self {
+            Self::Event(event) => Ok(event),
+            Self::OutputEnded { truncated: None } => {
+                Err(io("the engine closed its output".to_owned()))
+            }
+            Self::OutputEnded {
+                truncated: Some(error),
+            }
+            | Self::OutputInvalid(error) => Err(protocol(error)),
+            Self::ReadFailed(kind) => {
+                Err(io(format!("reading the engine's output failed: {kind}")))
+            }
+            Self::WriteFailed(kind) => Err(io(format!("writing to the engine failed: {kind}"))),
+            Self::WriteStalled => Err(io(format!(
+                "a frame write to the engine did not finish within {} s",
+                WRITE_PROGRESS.as_secs()
+            ))),
+        }
+    }
+}
+
+/// Whether the child exited within a wait.
+enum Waited {
+    /// It exited; the status is missing when the system no longer had it.
+    Exited(Option<ExitStatus>),
+    StillRunning,
+}
+
+/// A running engine: the child, the queue to its stdin and the events from
+/// its stdout.
+///
+/// Dropping it kills the child (`kill_on_drop`) and closes its stdin.
+pub(crate) struct EngineProcess {
+    child: Child,
+    pid: u32,
+    /// Whole encoded frames for the writer task. Dropping it closes stdin.
+    pub(crate) frames: mpsc::Sender<Vec<u8>>,
+    /// Events and pipe failures from the reader and writer tasks.
+    pub(crate) signals: mpsc::Receiver<ProcessSignal>,
+    /// When the child was spawned.
+    pub(crate) spawned_at: Instant,
+}
+
+impl EngineProcess {
+    /// Starts the engine with piped stdin and stdout and a discarded stderr,
+    /// in the host's
+    /// process group and with the host's environment.
+    pub(crate) fn spawn(
+        config: &EngineConfig,
+        relaunch_context: Option<u32>,
+    ) -> Result<Self, EngineError> {
+        let mut command = Command::new(&config.binary);
+        command
+            .args(config.arguments(relaunch_context))
+            .env(STOPPED_BY_PARENT, "1")
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            // Discarded: nobody has confirmed that no engine log line carries
+            // token ids, and content never reaches a log.
+            .stderr(Stdio::null())
+            .kill_on_drop(true);
+        let mut child = command.spawn().map_err(|error| EngineError::Spawn {
+            message: format!("{}: {error}", config.binary.display()),
+        })?;
+        let spawned_at = Instant::now();
+        let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
+            return Err(EngineError::Spawn {
+                message: "the engine's pipes were not created".to_owned(),
+            });
+        };
+        let pid = child.id().unwrap_or_default();
+        let (frames, queued_frames) = mpsc::channel(WRITER_QUEUE_FRAMES);
+        let (signal_sender, signals) = mpsc::channel(SIGNAL_QUEUE);
+        tokio::spawn(read_events(stdout, signal_sender.clone()));
+        tokio::spawn(write_frames(stdin, queued_frames, signal_sender));
+        tracing::info!(pid, relaunch = relaunch_context.is_some(), "engine spawned");
+        Ok(Self {
+            child,
+            pid,
+            frames,
+            signals,
+            spawned_at,
+        })
+    }
+
+    /// The child's process id.
+    pub(crate) fn pid(&self) -> u32 {
+        self.pid
+    }
+
+    /// Stops a healthy engine: closes stdin, gives it the stop budget to exit
+    /// on that, then SIGTERM, then SIGKILL after the stop budget, then one
+    /// more stop budget for the exit.
+    pub(crate) async fn shutdown(self) -> String {
+        let Self {
+            mut child,
+            frames,
+            mut signals,
+            ..
+        } = self;
+        drop(frames);
+        let status = match wait_exit(&mut child, &mut signals, STOP).await {
+            Waited::Exited(status) => status,
+            Waited::StillRunning => end_child(&mut child, &mut signals, false).await,
+        };
+        describe_exit(status)
+    }
+
+    /// Stops a failed engine: SIGTERM, then SIGKILL after the stop budget, and
+    /// returns only once the process is reaped, so that a relaunch never runs
+    /// beside it.
+    pub(crate) async fn terminate(self) -> String {
+        let Self {
+            mut child,
+            frames,
+            mut signals,
+            ..
+        } = self;
+        drop(frames);
+        describe_exit(end_child(&mut child, &mut signals, true).await)
+    }
+}
+
+/// SIGTERM, the stop budget, SIGKILL, then the wait for the exit: one stop
+/// budget, or as long as it takes when `until_reaped` is set.
+async fn end_child(
+    child: &mut Child,
+    signals: &mut mpsc::Receiver<ProcessSignal>,
+    until_reaped: bool,
+) -> Option<ExitStatus> {
+    send_terminate(child);
+    if let Waited::Exited(status) = wait_exit(child, signals, STOP).await {
+        return status;
+    }
+    if let Err(error) = child.start_kill() {
+        tracing::debug!(error = %error.kind(), "SIGKILL was not delivered to the engine");
+    }
+    loop {
+        if let Waited::Exited(status) = wait_exit(child, signals, STOP).await {
+            return status;
+        }
+        tracing::warn!(
+            waited_seconds = STOP.as_secs(),
+            "the engine has not exited after SIGKILL"
+        );
+        if !until_reaped {
+            return None;
+        }
+    }
+}
+
+/// Sends SIGTERM to a child that has not been reaped.
+fn send_terminate(child: &Child) {
+    // `id` is `None` once the child was reaped, so a recycled pid is never signalled.
+    let Some(pid) = child.id().and_then(|id| i32::try_from(id).ok()) else {
+        return;
+    };
+    if let Err(errno) = kill(Pid::from_raw(pid), UnixSignal::SIGTERM) {
+        tracing::debug!(pid, error = %errno, "SIGTERM was not delivered to the engine");
+    }
+}
+
+/// Waits up to `budget` for the child to exit, draining its events meanwhile
+/// so that an engine writing its last frames is never blocked on a full pipe.
+async fn wait_exit(
+    child: &mut Child,
+    signals: &mut mpsc::Receiver<ProcessSignal>,
+    budget: Duration,
+) -> Waited {
+    let exit = async {
+        loop {
+            // Both branches are cancellation-safe: `Child::wait` may be
+            // dropped and called again, and `recv` loses no message.
+            tokio::select! {
+                status = child.wait() => return status.ok(),
+                Some(_) = signals.recv() => {}
+            }
+        }
+    };
+    match timeout(budget, exit).await {
+        Ok(status) => Waited::Exited(status),
+        Err(_) => Waited::StillRunning,
+    }
+}
+
+/// How the engine exited, for the log.
+fn describe_exit(status: Option<ExitStatus>) -> String {
+    match status {
+        None => "exit status unknown".to_owned(),
+        Some(status) => match (status.code(), status.signal()) {
+            (Some(code), _) => format!("exited with status {code}"),
+            (None, Some(signal)) => format!("ended by signal {signal}"),
+            (None, None) => "exited".to_owned(),
+        },
+    }
+}
+
+/// The reader task: owns stdout and the decoder.
+async fn read_events(mut stdout: ChildStdout, signals: mpsc::Sender<ProcessSignal>) {
+    let mut decoder = FrameDecoder::for_engine_events();
+    let mut chunk = vec![0u8; READ_CHUNK_BYTES];
+    loop {
+        let read = match stdout.read(&mut chunk).await {
+            Ok(0) => {
+                let truncated = decoder.finish().err();
+                let _ = signals.send(ProcessSignal::OutputEnded { truncated }).await;
+                return;
+            }
+            Ok(read) => read,
+            Err(error) => {
+                let _ = signals.send(ProcessSignal::ReadFailed(error.kind())).await;
+                return;
+            }
+        };
+        decoder.feed(&chunk[..read]);
+        loop {
+            match decoder.next_event() {
+                Ok(Some(event)) => {
+                    if signals.send(ProcessSignal::Event(event)).await.is_err() {
+                        return;
+                    }
+                }
+                Ok(None) => break,
+                Err(error) => {
+                    let _ = signals.send(ProcessSignal::OutputInvalid(error)).await;
+                    return;
+                }
+            }
+        }
+    }
+}
+
+/// The writer task: owns stdin and writes whole frames in the order queued.
+/// It ends, closing stdin, when the queue's sender is dropped.
+async fn write_frames(
+    mut stdin: ChildStdin,
+    mut frames: mpsc::Receiver<Vec<u8>>,
+    signals: mpsc::Sender<ProcessSignal>,
+) {
+    while let Some(frame) = frames.recv().await {
+        // A timeout may drop `write_all` after part of the frame was written.
+        // That is safe only because the task then stops for good: nothing
+        // more is written to this pipe and the supervisor replaces the engine.
+        let failure = match timeout(WRITE_PROGRESS, stdin.write_all(&frame)).await {
+            Ok(Ok(())) => continue,
+            Ok(Err(error)) => ProcessSignal::WriteFailed(error.kind()),
+            Err(_) => ProcessSignal::WriteStalled,
+        };
+        let _ = signals.send(failure).await;
+        return;
+    }
+    // The engine takes the end of its input as a request to shut down.
+    let _ = stdin.shutdown().await;
+}

@@ -2,36 +2,187 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 4,
-  "derivedRevision": 4,
+  "sourceRevision": 310,
+  "derivedRevision": 310,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 4
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 310
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-18T18:55:59.185023Z",
+  "updatedAt": "2026-12-19T23:47:28.768689Z",
   "cursor": [
-    "phase-0-discovery",
-    "assess"
+    "phase-1-rust-server",
+    "execute",
+    "p1-behaviour-scenarios",
+    "1.4"
   ],
   "root": {
     "type": "phase",
     "id": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
     "status": "ready",
     "progress": {
-      "done": 0,
-      "total": 0
+      "done": 12,
+      "total": 15
     },
     "children": [
       {
         "type": "phase",
         "id": "phase-0-discovery",
         "canonicalId": "phase-0-discovery",
-        "status": "PENDING",
+        "status": "COMPLETE",
         "progress": {
-          "done": 0,
-          "total": 0
+          "done": 5,
+          "total": 7
         },
-        "children": [],
+        "children": [
+          {
+            "type": "change",
+            "id": "p0-engine-build",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 3,
+              "total": 3
+            }
+          },
+          {
+            "type": "change",
+            "id": "p0-model-files",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 3,
+              "total": 3
+            }
+          },
+          {
+            "type": "change",
+            "id": "p0-engine-protocol",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 3,
+              "total": 3
+            }
+          },
+          {
+            "type": "change",
+            "id": "p0-python-inventory",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 3,
+              "total": 3
+            }
+          },
+          {
+            "type": "change",
+            "id": "p0-baseline",
+            "status": "PENDING",
+            "progress": {
+              "done": 1,
+              "total": 4
+            }
+          },
+          {
+            "type": "change",
+            "id": "p0-reference-transcripts",
+            "status": "SKIPPED",
+            "progress": {
+              "done": 0,
+              "total": 3
+            }
+          },
+          {
+            "type": "change",
+            "id": "p0-verification-and-d8",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 4,
+              "total": 4
+            }
+          }
+        ],
+        "annotations": []
+      },
+      {
+        "type": "phase",
+        "id": "phase-1-rust-server",
+        "canonicalId": "phase-1-rust-server",
+        "status": "IN_PROGRESS",
+        "progress": {
+          "done": 7,
+          "total": 8
+        },
+        "children": [
+          {
+            "type": "change",
+            "id": "p1-workspace-scaffold",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 3,
+              "total": 3
+            }
+          },
+          {
+            "type": "change",
+            "id": "p1-engine-protocol-codec",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 4,
+              "total": 4
+            }
+          },
+          {
+            "type": "change",
+            "id": "p1-engine-supervisor",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 4,
+              "total": 4
+            }
+          },
+          {
+            "type": "change",
+            "id": "p1-chat-minimal",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 4,
+              "total": 4
+            }
+          },
+          {
+            "type": "change",
+            "id": "p1-core-library",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 4,
+              "total": 4
+            }
+          },
+          {
+            "type": "change",
+            "id": "p1-http-api",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 3,
+              "total": 3
+            }
+          },
+          {
+            "type": "change",
+            "id": "p1-server-and-cli",
+            "status": "COMPLETE",
+            "progress": {
+              "done": 3,
+              "total": 3
+            }
+          },
+          {
+            "type": "change",
+            "id": "p1-behaviour-scenarios",
+            "status": "PENDING",
+            "progress": {
+              "done": 3,
+              "total": 4
+            }
+          }
+        ],
         "annotations": []
       }
     ],

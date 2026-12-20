@@ -1,6 +1,57 @@
-[package]
-name = "splash-rs"
+[workspace]
+resolver = "3"
+members = [
+    "crates/splash-protocol",
+    "crates/splash-engine",
+    "crates/splash-chat",
+    "crates/splash-core",
+    "crates/splash-api",
+    "bins/rustysplashd",
+    "bins/rustysplash",
+    "features",
+]
+
+[workspace.package]
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.100.1"
+license = "Apache-2.0"
+publish = false
 
-[dependencies]
+# Versions equal the pins proposed in docs/decisions/0002-phase-1-dependencies.md.
+# versions.toml is the authority; a difference between the two is a defect here.
+[workspace.dependencies]
+splash-protocol = { path = "crates/splash-protocol" }
+splash-engine = { path = "crates/splash-engine" }
+splash-chat = { path = "crates/splash-chat" }
+splash-core = { path = "crates/splash-core", default-features = false }
+splash-api = { path = "crates/splash-api" }
+rustysplashd = { path = "bins/rustysplashd" }
+
+tokio = { version = "1.54.2", default-features = false }
+tokio-util = { version = "0.7.20", default-features = false }
+tokio-stream = { version = "0.1.19", default-features = false }
+futures = { version = "0.3.34", default-features = false, features = ["std"] }
+bytes = "1.12.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", default-features = false, features = ["fmt", "env-filter", "ansi"] }
+axum = "0.8.9"
+tower = "0.5.3"
+clap = { version = "4.6.10", features = ["derive", "env"] }
+uuid = { version = "1.29.3", features = ["v4"] }
+rand = "0.10.5"
+nix = { version = "0.32.0", default-features = false }
+tokenizers = { version = "1.0.0", default-features = false, features = ["bpe", "convert", "regex"] }
+minijinja = { version = "3.1.0", features = ["json"] }
+reqwest = { version = "0.13.5", default-features = false }
+serde-saphyr = { version = "3.1.0", default-features = false, features = ["deserialize"] }
+cucumber = { git = "https://github.com/GQAdonis/cucumber", rev = "08b5448accc94b3cc63e7bd1a9a56c80e88f5389" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

@@ -1,0 +1,11 @@
+# Project setup
+
+Open this card when creating a crate or editing `Cargo.toml`, the workspace layout, features or lint configuration. Its rules extend the rule card in `SKILL.md`: the same scope tags apply, and `rules/<id>.md` (relative to the skill folder) holds each rule's upstream text.
+
+- `additive-features` `[lib]` Make features additive: any combination compiles, a `std` feature instead of `no-std`, no feature removes or changes a public item or needs another enabled by hand, and feature names have no placeholder words. _Cargo unifies features across the whole dependency graph._
+- `builds-anywhere` `[lib]` A library builds on every Tier-1 platform (unless it is expressly platform-specific) with only `cargo` and `rustc`: no required external tools or environment variables, and generated code ships inside the crate. _Every downstream user inherits your build requirements._
+- `static-verification` Run rustfmt and clippy (`lints.toml` and `clippy.toml` in this skill hold the recommended configuration), plus cargo-audit, cargo-hack and cargo-udeps; skip formatting with `#[rustfmt::skip]` only for manual alignment or generated code. _Tools catch what review misses._
+- `no-deny-warnings` Don't put `#![deny(warnings)]` in source; deny warnings in CI (`RUSTFLAGS="-D warnings"`) or through `[lints]`. _A new compiler release would break downstream builds._
+- `workspace-config` Related crates share one workspace: members inherit metadata, lints and dependency versions from `[workspace.*]`; every crate is a member listed in `[workspace.dependencies]` and siblings depend on it with `.workspace = true`, not `path =`; workspace entries set `default-features = false`. _One canonical version and configuration per dependency._
+- `crate-layout` Keep all crates as siblings in one folder such as `crates/` (one level of grouping for large workspaces), related by name prefix (`foo`, `foo_util`); never put a crate inside another crate. _The layout stays predictable for people and tools._
+- `edition-and-msrv` Start new crates on the latest stable edition (2024 or later) without a `resolver` field; libraries declare an MSRV kept a few releases behind stable and raise it in minor releases. _Old editions add friction and no compatibility._
