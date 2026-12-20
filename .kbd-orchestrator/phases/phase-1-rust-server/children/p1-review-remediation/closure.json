@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "kind": "kbd.closure-view",
+  "generatedAt": "2026-12-20T13:12:10.052Z",
+  "authority": "derived view; the canonical disposition recorded by prometheus kbd phase close is authoritative",
+  "phaseId": "phase-1-rust-server::p1-review-remediation",
+  "contractVersion": "2",
+  "contractDigest": "5c8ab83fea0871636e2d773719c2195cfa80ffc059546644579e3bbc5b327603",
+  "operatorExit": {
+    "schemaVersion": "1",
+    "kind": "kbd.scope-authority",
+    "namespace": "prometheus-kbd-scope-amendment",
+    "action": "supersede-exit",
+    "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+    "runId": "phase-0-discovery-20261218T185557Z",
+    "phaseId": "phase-1-rust-server::p1-review-remediation",
+    "boundContractDigest": "5c8ab83fea0871636e2d773719c2195cfa80ffc059546644579e3bbc5b327603",
+    "operatorDecision": {
+      "reference": "KBD-EXIT-p1-review-remediation-return-to-parent",
+      "text": "Yes, return all acceptance to Phase 1 by signed child exit"
+    },
+    "exercised": [],
+    "withdrawn": [
+      {
+        "id": "PROTO-1",
+        "kind": "scenario",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "CHAT-1",
+        "kind": "scenario",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "ENG-1",
+        "kind": "scenario",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "LIB-1",
+        "kind": "scenario",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "LIB-2",
+        "kind": "scenario",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "LIB-3",
+        "kind": "scenario",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "SIDE-1",
+        "kind": "scenario",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "SIDE-2",
+        "kind": "scenario",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "The engine frame codec reproduces upstream's golden frames",
+        "kind": "scope",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "A user streams a chat completion through rustysplashd with no Python process running",
+        "kind": "scope",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "A killed engine yields engine_recovering and service resumes",
+        "kind": "scope",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "A Rust host generates text through splash-core with no TCP listener",
+        "kind": "scope",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "Dropping a stream stops generation in the engine",
+        "kind": "scope",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "A managed engine exits with its host",
+        "kind": "scope",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "A second application attaches to a running sidecar and one engine holds the weights",
+        "kind": "scope",
+        "destination": "phase-1-rust-server"
+      },
+      {
+        "id": "A sidecar accepts loopback connections only",
+        "kind": "scope",
+        "destination": "phase-1-rust-server"
+      }
+    ],
+    "budgetAccounting": {
+      "class": "unmetered"
+    },
+    "limits": [
+      "This is an implementation child. No B4 or B5 run and no scenario verdict. An empty exercised list yields CLOSED_UNMET for the child only.",
+      "Return all observations and functional scope to phase-1-rust-server. Do not close the parent, start a successor, authorize execution or reset any inherited usage.",
+      "Child wall time and tool consumption are not fully metered. No fresh parent budget is inferred.",
+      "Independent review by source only. No build, lint, runtime, speed or acceptance claim. S1–S3 remain subject to the separate signed parent amendment."
+    ],
+    "reason": "Return all eight unexercised outcomes to the single owner-approved Phase 1 acceptance boundary after the remediation child source review.",
+    "approver": "travis@tribehealthsolutions.com",
+    "timestamp": "2026-12-20T12:18:02Z",
+    "nonce": "757f8a0a6568f6acd5fb06db96e354c2"
+  },
+  "evidenceDigest": null,
+  "disposition": "CLOSED_UNMET",
+  "reason": "operator-decision",
+  "states": {
+    "implementationComplete": false,
+    "behaviorAccepted": false,
+    "releaseEligible": false,
+    "releaseAuthorized": false
+  },
+  "method": {
+    "name": "VLBV",
+    "source": "project-pin",
+    "deviation": null
+  },
+  "executedBy": null,
+  "candidate": {
+    "status": "not-recorded",
+    "recorded": null,
+    "current": null,
+    "reason": "boundary-results.json records no candidate"
+  },
+  "venue": null,
+  "preAuthorizationArtifacts": {
+    "status": "no-globs",
+    "authorizedAt": null,
+    "globs": [],
+    "scanned": 0,
+    "artifacts": []
+  },
+  "scenarios": [
+    {
+      "id": "PROTO-1",
+      "name": "The codec reproduces upstream's golden frames",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "Evidence that the Rust codec and the engine agree byte for byte before a model is loaded",
+      "mandatory": true,
+      "verdict": "WITHDRAWN",
+      "currentCandidateVerdict": "WITHDRAWN",
+      "evidenceRefs": null,
+      "limitations": [
+        "Covers the frames in upstream's fixture only",
+        "Does not show the built engine accepts the frames"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "upstream golden frames at vendor/splash/dev/tests/engine/protocol_golden.txt"
+      ]
+    },
+    {
+      "id": "CHAT-1",
+      "name": "A single user chats without Python",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "A person can chat with Qwen4 through the Rust server",
+      "mandatory": true,
+      "verdict": "WITHDRAWN",
+      "currentCandidateVerdict": "WITHDRAWN",
+      "evidenceRefs": null,
+      "limitations": [
+        "One model, one Mac, one request in flight",
+        "Says nothing about speed; the run only records it"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "ENG-1",
+      "name": "The engine recovers from a crash",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "A crash costs the user an error and a retry, not the service",
+      "mandatory": true,
+      "verdict": "WITHDRAWN",
+      "currentCandidateVerdict": "WITHDRAWN",
+      "evidenceRefs": null,
+      "limitations": [
+        "One crash only; the crash-loop stop is not exercised",
+        "Kill is SIGKILL from the test, not a real Metal fault"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "LIB-1",
+      "name": "A Rust host generates text with no HTTP listener",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "A Rust application can embed generation without opening a port",
+      "mandatory": true,
+      "verdict": "WITHDRAWN",
+      "currentCandidateVerdict": "WITHDRAWN",
+      "evidenceRefs": null,
+      "limitations": [
+        "Checks listening TCP sockets only"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "LIB-2",
+      "name": "Dropping a stream cancels generation",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "A host that stops reading stops paying for generation",
+      "mandatory": true,
+      "verdict": "WITHDRAWN",
+      "currentCandidateVerdict": "WITHDRAWN",
+      "evidenceRefs": null,
+      "limitations": [
+        "Cancel latency inside a GPU command is recorded, not judged"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "LIB-3",
+      "name": "A managed engine does not outlive its host",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "No engine is left holding 30 GB after an application quits or crashes",
+      "mandatory": true,
+      "verdict": "WITHDRAWN",
+      "currentCandidateVerdict": "WITHDRAWN",
+      "evidenceRefs": null,
+      "limitations": [
+        "SIGKILL of the host only; power loss and sleep are not covered"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "SIDE-1",
+      "name": "Two local applications share one engine",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "Two applications on one Mac do not load the weights twice",
+      "mandatory": true,
+      "verdict": "WITHDRAWN",
+      "currentCandidateVerdict": "WITHDRAWN",
+      "evidenceRefs": null,
+      "limitations": [
+        "Sidecar plus one host; two managed hosts with no server are not covered"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "SIDE-2",
+      "name": "A sidecar is local only",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "The model is not reachable from the network in Phase 1",
+      "mandatory": true,
+      "verdict": "WITHDRAWN",
+      "currentCandidateVerdict": "WITHDRAWN",
+      "evidenceRefs": null,
+      "limitations": [
+        "Probed from the same Mac, not from a second device",
+        "BLOCKED if the Mac has no non-loopback address at run time"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    }
+  ]
+}

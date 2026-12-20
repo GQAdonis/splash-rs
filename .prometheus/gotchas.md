@@ -31,3 +31,7 @@ Waiting on a process can return an I/O error. Mapping it to an absent status and
 ## 2026-12-20 — Nested exit validation
 
 The adoption tool stored the frozen snapshot under phases/phase-1-rust-server/children/p1-review-remediation/adopted. The exit validator looked under phases/phase-1-rust-server::p1-review-remediation/adopted. A local relative link for the single digest filename points to the identical frozen file. The validator accepted the unsigned manifest with that link. The link is local to this checkout. Preserve the hash check and signature requirement.
+
+## 2026-12-20 — Returning to the parent
+
+The first-run reflection helper declined the registered nested phase ID even though phase disposition recognized it. Child exit consumed the signed terminal disposition and the written reflection. The parent method-context generator reads the historical adopted-contract.json regardless of the amended binding path. Resolve phase disposition and supply its binding.contractPath to the package readiness checker. Retain the old document and frozen snapshots.

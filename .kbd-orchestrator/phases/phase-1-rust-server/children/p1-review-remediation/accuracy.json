@@ -1,0 +1,12 @@
+{
+  "contractAmendments": 0,
+  "contractCausedBlocks": null,
+  "notExercised": 8,
+  "repairAttempts": {
+    "used": 0,
+    "allowed": 3
+  },
+  "postClosureEscapes": null,
+  "staticQa": null,
+  "boundaryRun": false
+}

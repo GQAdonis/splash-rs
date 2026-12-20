@@ -45,3 +45,9 @@ EXECUTION LOG
 - Supersedes the B1 pin blocker above. versions.toml holds the owner’s 22 pins. B2 has a local source review recorded in .agent-team/rustysplash-core/reviews/2026-12-20-phase-1-pre-boundary-review.md. External review remains unauthorized.
 - The signed binding is revision 2 (40f81d48). The original contract and handoff snapshots are historical. All three task counts agree at 28/29. Task 1.4 waits for B4. The two interrupted dependency builds supply no scenario verdict. Retain unknown consumption and existing evidence.
 - Travis directed p1-review-remediation before B4. A source review found seven high risks and three acceptance defects. Preserve the single parent boundary and require signed changes to the parent contract.
+
+## 2026-12-20 — Return from review remediation
+
+- Signed KBD-EXIT-p1-review-remediation-return-to-parent recorded CLOSED_UNMET at revision 401. The child handed all eight outcomes back without running them. Its reflection documents an auxiliary finalizer incompatibility with the registered nested ID. The parent resumed at revision 403.
+- Binding 3 (016f4a8f) supersedes binding 2. Its path is review-amendment-candidate.json. The runtime accepted the signed S1–S3 manifest and both signature blockers were cleared by revision 406. The advisory method generator reads the original adopted-contract.json and reports a mismatch. The package readiness check with --contract and the bound path returned READY and the current digest. The signed owner amendment and canonical phase disposition govern.
+- The owner separately approved one Phase 1 B4 run with other applications closed. Previous interrupted dependency builds have no workspace or scenario verdict. Preserve their pin.txt and build.txt. Prior tool and time usage are incompletely metered. No fresh budget is assumed.

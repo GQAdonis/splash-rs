@@ -4,7 +4,9 @@
   "identity": {
     "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
     "runId": "phase-0-discovery-20261218T185557Z",
-    "phaseId": "phase-1-rust-server"
+    "phaseId": "phase-1-rust-server",
+    "planRevision": 1,
+    "contractDigest": "016f4a8fc0b0905d251d48a3e389eed25397314a146b2871bdd0584f78964e8c"
   },
   "digestNormalization": {
     "algorithm": "sha256",
