@@ -1,0 +1,11 @@
+    Checking globwalk v0.9.1
+    Checking rustysplashd v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/bins/rustysplashd)
+    Checking splash-api v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-api)
+    Checking splash-core v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-core)
+    Checking splash-engine v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-engine)
+    Checking splash-chat v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-chat)
+    Checking splash-features v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/features)
+    Checking splash-protocol v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-protocol)
+    Checking cucumber v0.23.0 (https://github.com/GQAdonis/cucumber?rev=08b5448accc94b3cc63e7bd1a9a56c80e88f5389#08b5448a)
+    Checking rustysplash v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/bins/rustysplash)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.48s

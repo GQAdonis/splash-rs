@@ -1,0 +1,32 @@
+{
+  "argv": [
+    "cargo",
+    "test",
+    "-p",
+    "splash-features",
+    "--test",
+    "p1",
+    "--",
+    "--tags",
+    "@LIB-1"
+  ],
+  "id": "scn-lib-1",
+  "kind": "scenario",
+  "scenarioIds": [
+    "LIB-1"
+  ],
+  "scope": "p1-behaviour-scenarios",
+  "gate": {
+    "gateId": "34a28d877786c7ae15cc227618121bc578ce738e7110fdf4fea37bd02d88a981",
+    "outcome": "blocked",
+    "reason": "another Cargo/rustc process is active (unrelated process arguments omitted)",
+    "revision": 475,
+    "exitCode": null
+  },
+  "runnerExit": 1,
+  "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-2-016f4a8f/scn-lib-1",
+  "accepted": false,
+  "observation": null,
+  "originalStdoutSha256": "8a9b5ebe971f7470d6ebabd5064c4fb31532fbe186ddcdc5fa427fb30921fbe3",
+  "dispatched": false
+}

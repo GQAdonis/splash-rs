@@ -1,0 +1,22 @@
+Feature: A Rust server drives the engine
+  Scenario: A single user chats without Python
+   ✔  Given a rustysplashd that serves the installed model
+   ✔  When a client streams a chat completion
+   ✔  Then the stream carries at least two content chunks
+   ✔  And the stream ends with a finish reason of stop or length
+   ✔  And the stream's last event is the done marker
+   ✔  And the usage reports more than one completion token
+   ✔  And no process named python runs below the server
+   ✔  And the measured usage and timings are written as evidence
+[Summary]
+1 feature
+1 scenario (1 passed)
+8 steps (8 passed)
+{
+  "gateId": "84228d52ace0c2596139996c000d30dd5ae692089257ec6997e39bfc97514c47",
+  "outcome": "passed",
+  "exitCode": 0,
+  "durationMs": 91670,
+  "summary": "integration gate passed",
+  "revision": 467
+}

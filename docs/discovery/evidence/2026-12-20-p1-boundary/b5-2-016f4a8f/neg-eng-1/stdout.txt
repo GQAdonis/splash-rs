@@ -1,0 +1,23 @@
+Feature: A Rust server drives the engine
+  Scenario: The engine recovers from a crash
+   ✔  Given a rustysplashd that serves the installed model
+   ✔  When the engine process is killed while a client streams a chat completion
+   ✔  And the client waits for the server to be ready again
+   ✔  And the client sends a new chat completion
+   ✘  Then the interrupted stream ends with the error code engine_recovering
+      Step failed:
+      Defined: features/server.feature:22:5
+      Matched: features/tests/steps/server.rs:274:1
+      Step panicked. Captured output: uninterrupted_stream
+[Summary]
+1 feature
+1 scenario (1 failed)
+5 steps (4 passed, 1 failed)
+{
+  "gateId": "1e168fbe4c6c2d1de324f710152cf916d2a2374ac0d664c6baa40fb43fe5d8eb",
+  "outcome": "failed",
+  "exitCode": 101,
+  "durationMs": 62351,
+  "summary": "command exited with 101",
+  "revision": 473
+}

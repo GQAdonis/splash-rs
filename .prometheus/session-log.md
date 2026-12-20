@@ -416,3 +416,7 @@ The plan was to fix two protocol diagnostics and resume once at Clippy. Candidat
 - Exact next work: /kbd-status
 - Verification:
   - none recorded
+
+## 2026-12-20 — Phase 1 B5 attempt 2
+
+The one-line daemon change passed Clippy. The packet continued through ENG-1 and its control. KBD stopped before launching LIB-1 due to concurrent Rust work. Revision 484 records three PASS, one BLOCKED and four NOT_EXERCISED. No other job was disturbed and no retry occurred. Preserve the same source candidate and resume at LIB-1 on owner instruction. No code repair indicated for the block.

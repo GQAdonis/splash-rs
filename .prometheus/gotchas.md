@@ -43,3 +43,7 @@ Comparing lint declarations by version did not predict diagnostics at the actual
 ## 2026-12-20 — B5 attempt 1
 
 The daemon exit_code method duplicates the must_use annotation on its return type ExitCode. The first Clippy run stopped in the protocol crate before reaching this method. Resolve the specific annotation without weakening warnings if authorized.
+
+## 2026-12-20 — B5 attempt 2
+
+KBD checks concurrent Cargo and rustc processes before launching a Cargo gate. It can block even when the other jobs use different targets. The wrapper can exit with a blocked receipt while the actual child has no exit code. Keep the raw process listing private and distinguish this from a product failure.

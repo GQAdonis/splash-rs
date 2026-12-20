@@ -1,0 +1,12 @@
+{
+  "completion_tokens": 128,
+  "content_chunks": 44,
+  "decode_micros": 2169806,
+  "finish_reason": "length",
+  "max_tokens": 128,
+  "model_dir": "/Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit",
+  "prefill_micros": 301998,
+  "prompt_tokens": 50,
+  "scenario": "CHAT-1",
+  "wall_micros": 2472819
+}

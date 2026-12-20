@@ -1,0 +1,26 @@
+{
+  "assertion": "the interrupted stream ends with the error code engine_recovering",
+  "cause": "uninterrupted_stream",
+  "cleanup_failures": 0,
+  "command": "neg-eng-1",
+  "exit": 101,
+  "failed_steps": 1,
+  "observations": {
+    "completion_tokens": 512,
+    "content_chunks": 123,
+    "done_markers": 1,
+    "error_code": null,
+    "finish_reason": "length",
+    "follow_up_status": 200,
+    "follow_up_tokens": 16,
+    "http_status": 200,
+    "killed_pid": null,
+    "original_pid": 81113,
+    "ready_pid": 81113
+  },
+  "outcome": "rejected",
+  "passed_steps": 4,
+  "run": "b5-2-016f4a8f-137012f70786",
+  "scenario": "ENG-1",
+  "selected": 1
+}

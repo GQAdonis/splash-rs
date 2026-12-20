@@ -2,16 +2,16 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 459,
-  "derivedRevision": 459,
+  "sourceRevision": 475,
+  "derivedRevision": 475,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 459
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 475
   },
   "conflictCount": 0,
   "phase": "phase-1-rust-server",
   "phaseId": "phase-1-rust-server",
   "parentPhase": null,
-  "last_updated": "2026-12-20T14:05:41.085886Z",
+  "last_updated": "2026-12-20T14:12:53.205964Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 8,
   "changes_completed": 7,

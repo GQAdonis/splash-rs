@@ -86,3 +86,7 @@ Candidate 6b261d2 resumed at Clippy only. The command cargo clippy --workspace -
 ### B5 attempt 2 — daemon lint
 
 Travis authorized one repair and resumption at Clippy. KBD recorded KBD-B5-phase-1-rust-server-2-lint at revision 451 against the failed shared prerequisite. No behavior case has run. The native gateway engineer removed only the redundant must_use annotation from bins/rustysplashd/src/serve.rs. The exit-code mapping is unchanged. No new external calls. KBD and OpenSpec reconciled at 31/32 tasks. Following the recalled evidence guidance, retain the earlier attempts and their original paths and store this one separately.
+
+Candidate 137012f resumed at command 5. Clippy exited 0. PROTO-1, CHAT-1 and ENG-1 each passed with one positive observation and one intended rejection after cleanup. The 128-token streaming request produced 44 chunks and one done marker. Engine recovery used a different PID and the follow-up returned HTTP 200. See boundary-results-b5-2.json and the corresponding dated command directories.
+
+At command 12, KBD blocked scn-lib-1 before launch because other Cargo and rustc processes were active. It recorded no child exit. The original local gate output includes unrelated process arguments. Only its digest and redacted blocked.json are suitable for this public repository. No retry or additional source change. Two of three repairs used. The next unexecuted command is scn-lib-1. No baseline task completion or closure is claimed.

@@ -1,0 +1,21 @@
+Feature: A Rust server drives the engine
+  Scenario: A single user chats without Python
+   ✔  Given a rustysplashd that serves the installed model
+   ✔  When a client streams a chat completion
+   ✘  Then the stream carries at least two content chunks
+      Step failed:
+      Defined: features/server.feature:9:5
+      Matched: features/tests/steps/server.rs:86:1
+      Step panicked. Captured output: one_token_limit
+[Summary]
+1 feature
+1 scenario (1 failed)
+3 steps (2 passed, 1 failed)
+{
+  "gateId": "03a4598a78d93b57360ea3d868ba026face00a8e43f8454b17e2156aed24cfd1",
+  "outcome": "failed",
+  "exitCode": 101,
+  "durationMs": 51546,
+  "summary": "command exited with 101",
+  "revision": 469
+}

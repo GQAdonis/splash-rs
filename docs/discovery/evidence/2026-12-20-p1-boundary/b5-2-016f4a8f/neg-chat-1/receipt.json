@@ -1,0 +1,26 @@
+{
+  "assertion": "the stream carries at least two content chunks",
+  "cause": "one_token_limit",
+  "cleanup_failures": 0,
+  "command": "neg-chat-1",
+  "exit": 101,
+  "failed_steps": 1,
+  "observations": {
+    "completion_tokens": 1,
+    "content_chunks": 1,
+    "decode_micros": 46,
+    "done_markers": 1,
+    "finish_reason": "length",
+    "http_status": 200,
+    "max_tokens": 1,
+    "prefill_micros": 298648,
+    "prompt_tokens": 50,
+    "python_processes": 0,
+    "wall_micros": 299853
+  },
+  "outcome": "rejected",
+  "passed_steps": 2,
+  "run": "b5-2-016f4a8f-137012f70786",
+  "scenario": "CHAT-1",
+  "selected": 1
+}
