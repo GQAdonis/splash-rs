@@ -39,3 +39,9 @@ EXECUTION LOG
 - 2026-12-19: contract amended by signed manifest amendments/amend-contract-40f81d48.json (decision contract-adoption-phase-1-rust-server-40f81d48, digest 40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e): vocabulary requirement in p1-chat-minimal corrected to the source rule. No scenario changed. Readiness READY (exit 0).
 - 2026-12-19: p1-workspace-scaffold 3/3, p1-engine-protocol-codec 4/4, p1-chat-minimal 4/4 written; p1-engine-supervisor dispatched. Nothing built or run.
 - 2026-12-19: all seven production changes written (25 tasks) and scenarios authored (p1-behaviour-scenarios 3/4; 1.4 waits for the boundary run). Nothing built or run. Boundary run needs the owner: approval, other applications closed, pins in versions.toml.
+
+2026-12-20 — Codex handoff at a9f24a6, revision 310
+
+- Supersedes the B1 pin blocker above. versions.toml holds the owner’s 22 pins. B2 has a local source review recorded in .agent-team/rustysplash-core/reviews/2026-12-20-phase-1-pre-boundary-review.md. External review remains unauthorized.
+- The signed binding is revision 2 (40f81d48). The original contract and handoff snapshots are historical. All three task counts agree at 28/29. Task 1.4 waits for B4. The two interrupted dependency builds supply no scenario verdict. Retain unknown consumption and existing evidence.
+- Travis directed p1-review-remediation before B4. A source review found seven high risks and three acceptance defects. Preserve the single parent boundary and require signed changes to the parent contract.

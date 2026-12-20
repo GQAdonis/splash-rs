@@ -11,3 +11,7 @@ Append-only. Dated entries. Mark superseded entries; do not delete them.
 - `make check-native-metal` stops at the first failing test group, so one failure hides the results of every later target.
 - Operator exit (2026-12-19, phase-0-discovery): `phase validate-exit` refuses until the phase status is `in-progress`, the owner decision is recorded under the manifest's `operatorDecision.reference`, and every `functionalScope` item is referenced by an exercised entry's `scopeRefs` or withdrawn with kind `scope`. An exit with a non-empty `exercised` list closes as `CLOSED_SUPERSEDED` even when every verdict is FAIL; `CLOSED_UNMET` needs an empty list.
 - Upstream's `test-real` oracle on Qwen4-35B-A3B-4bit fails on this Mac at "production B4 replay: prompt ended right after prefill" after 42 passing checks (measured 2026-12-19). Cause unverified.
+
+## 2026-12-20 — Recovery
+
+The historical handoff predates the branch commit and skill links. Its assessment command survived in operator intent after Execute began. Use canonical activePath and phase disposition. The method index at revision 181 still named the old contract until regenerated at revision 310.

@@ -50,3 +50,7 @@ Learned constraints:
 - ~/.codex/skills lacks kbd-apply, kbd-status and kbd-process-orchestrator (reported by kbd-handoff dry run).
 
 Unverified: everything about compilation, clippy and run-time behaviour. Review findings: see .agent-team/rustysplash-core/reviews/2026-12-20-phase-1-pre-boundary-review.md.
+
+## 2026-12-20 — Codex handoff at a9f24a6
+
+Phase 1 Execute, revision 310. Refreshed the recovery index from binding 2, corrected the project phase and recorded the pre-boundary review. The owner requested a nested remediation phase. Runtime, projection and OpenSpec all report 28/29 tasks. Acceptance and the first Rust baseline remain outstanding. The GitHub team intake search returned zero open issues.

@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-19T22:03:51.075Z",
+  "generatedAt": "2026-12-20T11:39:21.069Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-1-rust-server",
-  "sourceRevision": 181,
+  "sourceRevision": 310,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-1-rust-server",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-1-rust-server/adopted-contract.json",
     "observation": "observed",
-    "sha256": "3e7093210d36421fb53705d1a7565b4f7e628bbd70b41f54e1135d36b21481ac",
-    "contractDigest": "3449cfa16b3c6ad0245ccbe60dbb69837f6ef5aedf94a9d6ac11c6360f77de01",
+    "sha256": "40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e",
+    "contractDigest": "40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e",
     "binding": {
-      "contractPath": ".kbd-orchestrator/phases/phase-1-rust-server/adopted-contract.json",
-      "contractDigest": "3449cfa16b3c6ad0245ccbe60dbb69837f6ef5aedf94a9d6ac11c6360f77de01",
+      "contractPath": ".kbd-orchestrator/phases/phase-1-rust-server/contract-amendment-candidate.json",
+      "contractDigest": "40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e",
       "scenarioDigests": {
         "CHAT-1": "096ebadaee67e9c3de7c2c29ce43389c95eb8169e13506a3e001cd3aeb923b05",
         "ENG-1": "c5f58fa8c2b912afd203da8c8e4622e42944cfa674b28374ecdbfe7ab8ac36d0",
@@ -27,15 +27,21 @@
         "SIDE-2": "4f54a86768a9558adad819cceff92a78b7b71c87b3877fc0e3a085f000820609"
       },
       "planRevision": 1,
-      "adoptionDecisionId": "contract-adoption-phase-1-rust-server-3449cfa1",
-      "bindingRevision": 1
+      "adoptionDecisionId": "contract-adoption-phase-1-rust-server-40f81d48",
+      "bindingRevision": 2,
+      "authority": {
+        "manifestRaw": "{\"action\":\"amend-contract\",\"approver\":\"travis@tribehealthsolutions.com\",\"contractPath\":\".kbd-orchestrator/phases/phase-1-rust-server/contract-amendment-candidate.json\",\"kind\":\"kbd.scope-authority\",\"namespace\":\"prometheus-kbd-scope-amendment\",\"newContractDigest\":\"40f81d48625a86c2b0d1d2be0a7d7198ca900b47c05f415d509822539b77dd8e\",\"nonce\":\"7199b67268fa1077ae86188b5841a60c\",\"phaseId\":\"phase-1-rust-server\",\"previousContractDigest\":\"3449cfa16b3c6ad0245ccbe60dbb69837f6ef5aedf94a9d6ac11c6360f77de01\",\"projectId\":\"a5731dbb-f9fb-41d2-9d99-7576c302c59d\",\"reason\":\"Correct the vocabulary requirement in p1-chat-minimal: the source requires tokenizer ids below the engine vocabulary size, not equality (248077 against 248320). No scenario, oracle, budget or packet command changes.\",\"runId\":\"phase-0-discovery-20261218T185557Z\",\"scenarioChanges\":{\"added\":[],\"modified\":[],\"removed\":[]},\"schemaVersion\":\"1\",\"timestamp\":\"2026-12-19T22:40:44Z\"}",
+        "manifestSha256": "0ad30b249a8b03b5d4643cfe6c7bb9bf5eb531259ccdbc8e5c6b8fae0f31660d",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgsgqOvzJMpDfEY0CKRyfxixLl97\nUxT+bg/r6Jl4BBHFcAAAAecHJvbWV0aGV1cy1rYmQtc2NvcGUtYW1lbmRtZW50AAAAAAAA\nAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQC6CisVmE0sj8Sy4cO8i0l/wfIR59W\nSIzPRANIRjMN245YysTZl5dWHit8JDz+ZCrSjVyH6LKA6K0bRooAwkAQo=\n-----END SSH SIGNATURE-----\n",
+        "approver": "travis@tribehealthsolutions.com",
+        "namespace": "prometheus-kbd-scope-amendment",
+        "allowedSignersSha256": "4c32adefb70e281e6c78f3ecb562088ef82209c54a9a01b1ed630ba3ed78a573"
+      }
     },
     "identity": {
-      "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
-      "runId": "phase-0-discovery-20261218T185557Z",
       "phaseId": "phase-1-rust-server",
-      "planRevision": 1,
-      "contractDigest": "3449cfa16b3c6ad0245ccbe60dbb69837f6ef5aedf94a9d6ac11c6360f77de01"
+      "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+      "runId": "phase-0-discovery-20261218T185557Z"
     }
   },
   "selectedMethod": "VLBV",
@@ -77,12 +83,12 @@
     {
       "path": "AGENTS.md",
       "observation": "observed",
-      "sha256": "d18b745f0a0b8def9e2325f789bafcd3649cdb32acaffecebf66ed9974e00dba"
+      "sha256": "f45fb06595e06a8f87501cd34c3c95803ee71ebd5823dd1f85454207dade5c59"
     },
     {
       "path": "CLAUDE.md",
       "observation": "observed",
-      "sha256": "d18b745f0a0b8def9e2325f789bafcd3649cdb32acaffecebf66ed9974e00dba"
+      "sha256": "f45fb06595e06a8f87501cd34c3c95803ee71ebd5823dd1f85454207dade5c59"
     },
     {
       "path": ".kbd-orchestrator/constraints.md",
@@ -110,14 +116,14 @@
   },
   "budgets": {
     "adopted": {
-      "timeMinutes": 900,
-      "toolCalls": 600,
-      "repairAttempts": 3,
-      "noProgressLimit": 2,
+      "exhaustion": "checkpoint and BLOCKED; never a silent PASS",
       "firstRunFailures": 4,
+      "noProgressLimit": 2,
+      "repairAttempts": 3,
+      "timeMinutes": 900,
       "tokenBudget": "UNKNOWN",
       "tokenFallback": "toolCalls ceiling",
-      "exhaustion": "checkpoint and BLOCKED; never a silent PASS"
+      "toolCalls": 600
     },
     "consumption": "UNKNOWN; recover original canonical/evidence receipts before execution"
   },
@@ -130,6 +136,14 @@
         "subject": "p0-baseline",
         "sourceRevision": 118,
         "exactSignal": "Starting change 5 out of 7: Record the upstream baseline on the target Mac"
+      },
+      "change:p1-behaviour-scenarios": {
+        "key": "change:p1-behaviour-scenarios",
+        "receiptId": "4baeec219956a4dcb80c62316575a036425a2bcfd9baecd1da25a18a6e98562a",
+        "boundary": "change",
+        "subject": "p1-behaviour-scenarios",
+        "sourceRevision": 298,
+        "exactSignal": "Starting change 8 out of 8: Write the Phase 1 behaviour scenarios and take the first baseline"
       },
       "phase:phase-1-rust-server": {
         "key": "phase:phase-1-rust-server",
@@ -151,7 +165,7 @@
   ],
   "hostCapabilities": {
     "platform": "darwin",
-    "nodeVersion": "v26.5.0",
+    "nodeVersion": "v24.21.0",
     "observedInterfaces": [
       "canonical status",
       "typed phase disposition",
