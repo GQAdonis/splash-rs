@@ -220,11 +220,11 @@ impl Engine for ProcessEngine {
 
     fn shutdown(&self) -> BoxFuture<'_, ()> {
         Box::pin(async move {
-            let (reply, stopped) = oneshot::channel();
-            if self.commands.send(Command::Shutdown { reply }).await.is_ok() {
-                // An error here means the supervisor ended, which is the stop.
-                let _ = stopped.await;
-            }
+            let _ = self.commands.send(Command::Shutdown).await;
+            // The inbox closes before cleanup. Only dropping the supervisor's
+            // state sender acknowledges teardown, including concurrent stops.
+            let mut state = self.state.clone();
+            while state.changed().await.is_ok() {}
         })
     }
 }

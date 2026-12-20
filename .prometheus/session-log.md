@@ -174,3 +174,31 @@ Travis selected HTTP 503 frontend_overloaded for a full queue and typed EngineBu
 - Exact next work: /kbd-status
 - Verification:
   - none recorded
+
+<!-- karpathy-progress-event:kpm-2dfcd5614824ba2170cc613d5dfab23c -->
+## Progress boundary — 2026-12-20T11:56:01.333155Z
+
+- Event: `kpm-2dfcd5614824ba2170cc613d5dfab23c`
+- Boundary: `task` / `complete`
+- Position: `phase-1-rust-server::p1-review-remediation` / `p1r-stop` / `1.1`
+- Class and elapsed time: `product` / `0.0` hours
+- Commit: `0c0d1ebf024e80cfae6427e881af322a935b97da`
+- Files: `.kbd-orchestrator/current-waypoint.json`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/execution.md`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/prior-context.md`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/progress.json`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/task-recall.md`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/tasks.md`, `.kbd-orchestrator/phases/phase-1-rust-server/hooks-status.json`, `.kbd-orchestrator/phases/phase-1-rust-server/hooks.log.jsonl`, `.kbd-orchestrator/phases/phase-1-rust-server/progress.json`, `.kbd-orchestrator/phases/phase-1-rust-server/tasks.md`, `.kbd-orchestrator/position-reminder.txt`, `.kbd-orchestrator/position.json`, `.prometheus/knowledge/.prompt-snapshots/project/current`, `.prometheus/knowledge/.prompt-snapshots/project/generations/0e9c483528344061e99802eb23c65cbec7e96d782ac1715021d37ee9d3f0cc33.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/25d189a9f11dd36b69d5ea45322a148c9f421b194fb4b9bea0063bb2ba6e4ab6.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/3999efe0e9776d929d8b53aa55ddbd1d30047058378a1620c79372a403dd4db9.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/8139ad829ec39230b6f79dec71ab42547eeb8c0c3cffa34a6716cf69ef542c04.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/8a724794a4810be81b2685d225e11437ccced740487b78586fb217c3a22c6491.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/e1cf9438857331fb93a52546015e57798a1b17dcdc2dcbcca72ffc6bb6f83c23.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/e8d9d093b27e48cc18432684c0829b3bcfba164ff4d665eed60690b7ed3a7a87.json`, `.prometheus/knowledge/wiki/index.md`, `.prometheus/knowledge/wiki/karpathy-session-09ab9d62a9e2a05f.md`, `.prometheus/knowledge/wiki/karpathy-session-1d95730c0536071e.md`, `.prometheus/knowledge/wiki/karpathy-session-840e562404d9fc25.md`, `.prometheus/knowledge/wiki/karpathy-session-8c038ed0e88cc656.md`, `.prometheus/knowledge/wiki/karpathy-session-95d70aa0f933b341.md`, `.prometheus/knowledge/wiki/karpathy-session-9ece4b6d54fbbcfa.md`, `.prometheus/knowledge/wiki/karpathy-session-e53b184f9b918b69.md`, `.prometheus/knowledge/wiki/log.md`, `crates/splash-engine/src/engine.rs`, `crates/splash-engine/src/supervisor.rs`, `openspec/changes/p1-engine-supervisor/design.md`, `openspec/changes/p1r-stop/tasks.md`
+- Blocker: none
+- Exact next work: /kbd-status
+- Verification:
+  - none recorded
+
+<!-- karpathy-progress-event:kpm-e979c35477bbe8047c958fbef7c3ef11 -->
+## Progress boundary — 2026-12-20T11:56:03.366473Z
+
+- Event: `kpm-e979c35477bbe8047c958fbef7c3ef11`
+- Boundary: `change` / `complete`
+- Position: `phase-1-rust-server::p1-review-remediation` / `p1r-stop` / `-`
+- Class and elapsed time: `product` / `0.0` hours
+- Commit: `0c0d1ebf024e80cfae6427e881af322a935b97da`
+- Files: `.kbd-orchestrator/current-waypoint.json`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/execution.md`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/prior-context.md`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/progress.json`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/task-recall.md`, `.kbd-orchestrator/phases/phase-1-rust-server/children/p1-review-remediation/tasks.md`, `.kbd-orchestrator/phases/phase-1-rust-server/hooks-status.json`, `.kbd-orchestrator/phases/phase-1-rust-server/hooks.log.jsonl`, `.kbd-orchestrator/phases/phase-1-rust-server/progress.json`, `.kbd-orchestrator/phases/phase-1-rust-server/tasks.md`, `.kbd-orchestrator/position-reminder.txt`, `.kbd-orchestrator/position.json`, `.prometheus/knowledge/.prompt-snapshots/project/current`, `.prometheus/knowledge/.prompt-snapshots/project/generations/0e9c483528344061e99802eb23c65cbec7e96d782ac1715021d37ee9d3f0cc33.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/25d189a9f11dd36b69d5ea45322a148c9f421b194fb4b9bea0063bb2ba6e4ab6.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/3999efe0e9776d929d8b53aa55ddbd1d30047058378a1620c79372a403dd4db9.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/8139ad829ec39230b6f79dec71ab42547eeb8c0c3cffa34a6716cf69ef542c04.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/8a724794a4810be81b2685d225e11437ccced740487b78586fb217c3a22c6491.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/e1cf9438857331fb93a52546015e57798a1b17dcdc2dcbcca72ffc6bb6f83c23.json`, `.prometheus/knowledge/.prompt-snapshots/project/generations/e8d9d093b27e48cc18432684c0829b3bcfba164ff4d665eed60690b7ed3a7a87.json`, `.prometheus/knowledge/wiki/index.md`, `.prometheus/knowledge/wiki/karpathy-session-09ab9d62a9e2a05f.md`, `.prometheus/knowledge/wiki/karpathy-session-1d95730c0536071e.md`, `.prometheus/knowledge/wiki/karpathy-session-840e562404d9fc25.md`, `.prometheus/knowledge/wiki/karpathy-session-8c038ed0e88cc656.md`, `.prometheus/knowledge/wiki/karpathy-session-95d70aa0f933b341.md`, `.prometheus/knowledge/wiki/karpathy-session-9ece4b6d54fbbcfa.md`, `.prometheus/knowledge/wiki/karpathy-session-e53b184f9b918b69.md`, `.prometheus/knowledge/wiki/log.md`, `crates/splash-engine/src/engine.rs`, `crates/splash-engine/src/supervisor.rs`, `openspec/changes/p1-engine-supervisor/design.md`, `openspec/changes/p1r-stop/tasks.md`
+- Blocker: none
+- Exact next work: /kbd-status
+- Verification:
+  - none recorded

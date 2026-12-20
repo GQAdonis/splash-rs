@@ -4,7 +4,7 @@
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
 
-use tokio::sync::{mpsc, oneshot, watch};
+use tokio::sync::{mpsc, watch};
 use tokio::time::{Instant, sleep_until};
 
 use crate::budgets::{CRASH_LOOP_FAILURES, PROBATION};
@@ -22,8 +22,8 @@ use crate::stream::Control;
 pub(crate) enum Command {
     /// Something only a serving engine can do.
     Call(Call),
-    /// Stop the engine and the supervisor; answered once both are done.
-    Shutdown { reply: oneshot::Sender<()> },
+    /// Stop the engine and the supervisor. Closing the state watch acknowledges it.
+    Shutdown,
 }
 
 /// The two channels the supervisor listens on.
@@ -34,20 +34,17 @@ pub(crate) struct Inbox {
     pub(crate) controls: mpsc::UnboundedReceiver<Control>,
 }
 
-/// Who asked for the stop, if anyone waits for it.
-type ShutdownReply = Option<oneshot::Sender<()>>;
-
 /// Why serving on one engine ended.
 enum ServeEnd {
     Failed(Fatal),
-    Shutdown(ShutdownReply),
+    Shutdown,
 }
 
 /// How a recovery ended.
 enum RecoverEnd {
     Ready(Box<Launched>),
     GaveUp(String),
-    Shutdown(ShutdownReply),
+    Shutdown,
 }
 
 /// Publishes a state and logs the change.
@@ -112,9 +109,8 @@ impl Supervisor {
             let mut serving = Serving::new(self.config.pending_limit);
             let reason = match self.serve(&mut process, &mut serving).await {
                 ServeEnd::Failed(reason) => reason,
-                ServeEnd::Shutdown(reply) => {
-                    serving.fail_all(&EngineError::Stopped);
-                    stop(&self.state, Some(process), reply).await;
+                ServeEnd::Shutdown => {
+                    self.stop(Some(process), serving, None).await;
                     return;
                 }
             };
@@ -137,12 +133,7 @@ impl Supervisor {
                      starting; the last failure: {reason}",
                     PROBATION.as_secs()
                 );
-                serving.fail_all(&EngineError::Failed {
-                    reason: reason.clone(),
-                });
-                let exit = process.terminate().await;
-                tracing::info!(exit = %exit, "failed engine stopped");
-                publish(&self.state, EngineState::Failed { reason });
+                self.stop(Some(process), serving, Some(reason)).await;
                 return;
             };
             lock(&self.clock).relaunch_due(failed_at + delay);
@@ -162,14 +153,48 @@ impl Supervisor {
                     process = relaunched;
                 }
                 RecoverEnd::GaveUp(reason) => {
-                    publish(&self.state, EngineState::Failed { reason });
+                    self.stop(None, serving, Some(reason)).await;
                     return;
                 }
-                RecoverEnd::Shutdown(reply) => {
-                    stop(&self.state, None, reply).await;
+                RecoverEnd::Shutdown => {
+                    self.stop(None, serving, None).await;
                     return;
                 }
             }
+        }
+    }
+
+    /// End admission before waiting for the last child. Only a recovery that
+    /// will spawn another engine needs an unbounded wait for the old one.
+    async fn stop(
+        mut self,
+        process: Option<EngineProcess>,
+        mut serving: Serving,
+        failure: Option<String>,
+    ) {
+        let (state, error) = match failure {
+            Some(reason) => (
+                EngineState::Failed {
+                    reason: reason.clone(),
+                },
+                EngineError::Failed { reason },
+            ),
+            None => (EngineState::Stopped, EngineError::Stopped),
+        };
+        publish(&self.state, state);
+        self.inbox.commands.close();
+        serving.fail_all(&error);
+        // Drain through None to include sends that acquired a permit just
+        // before close. Concurrent shutdown callers share the state watch.
+        while let Some(command) = self.inbox.commands.recv().await {
+            if let Command::Call(call) = command {
+                call.refuse(error.clone());
+            }
+        }
+        if let Some(process) = process {
+            let pid = process.pid();
+            let exit = process.shutdown().await;
+            tracing::info!(pid, exit = %exit, "engine stopped");
         }
     }
 
@@ -201,8 +226,7 @@ impl Supervisor {
                     Some(Command::Call(call)) => {
                         serving.on_call(call, &mut self.ids, &self.controls);
                     }
-                    Some(Command::Shutdown { reply }) => return ServeEnd::Shutdown(Some(reply)),
-                    None => return ServeEnd::Shutdown(None),
+                    Some(Command::Shutdown) | None => return ServeEnd::Shutdown,
                 },
                 Some(control) = self.inbox.controls.recv() => serving.end(control),
                 permit = process.frames.reserve(), if serving.has_outbound() => match permit {
@@ -268,31 +292,12 @@ impl Supervisor {
                         call.refuse(EngineError::Recovering { retry_after_seconds });
                     }
                     // Dropping the relaunch kills whichever engine it holds.
-                    Some(Command::Shutdown { reply }) => return RecoverEnd::Shutdown(Some(reply)),
-                    None => return RecoverEnd::Shutdown(None),
+                    Some(Command::Shutdown) | None => return RecoverEnd::Shutdown,
                 },
                 // Every request of the failed engine has ended already.
                 Some(_) = inbox.controls.recv() => {}
             }
         }
-    }
-}
-
-/// Stops the engine, if one runs, and publishes `Stopped`.
-async fn stop(
-    state: &watch::Sender<EngineState>,
-    process: Option<EngineProcess>,
-    reply: ShutdownReply,
-) {
-    if let Some(process) = process {
-        let pid = process.pid();
-        let exit = process.shutdown().await;
-        tracing::info!(pid, exit = %exit, "engine stopped");
-    }
-    publish(state, EngineState::Stopped);
-    if let Some(reply) = reply {
-        // The caller may have stopped waiting.
-        let _ = reply.send(());
     }
 }
 

@@ -68,3 +68,12 @@ The recall described older Phase 1 work. The signed binding still governs. No un
 - openspec/changes/p1-engine-supervisor/design.md
 - openspec/changes/p1-http-api/design.md
 - openspec/changes/p1-server-and-cli/design.md
+
+## p1r-stop · 1.1
+
+H6 confirmed. supervisor.rs publishes Stopped or Failed, closes and drains the inbox including outstanding permits and refuses work before bounded cleanup. engine.rs waits for completion through watch closure. Updated the supervisor design. Tokio 1.54.2 sync/mpsc/bounded.rs:438–478 and sync/watch.rs:795–836 confirm the operations. Recovery cancellation follows under M5.
+
+The recall described older Phase 1 work. The signed binding still governs. No unrequested functionality. Build, lint and behavior remain unverified until owner-approved B4. Source inventory follows.
+- crates/splash-engine/src/engine.rs
+- crates/splash-engine/src/supervisor.rs
+- openspec/changes/p1-engine-supervisor/design.md

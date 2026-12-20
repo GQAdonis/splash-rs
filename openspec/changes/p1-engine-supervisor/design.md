@@ -22,6 +22,7 @@ Upstream behaviour: `docs/discovery/engine-protocol.md` sections 1, 6, 8, 9 and 
 - Restart policy: 60 s of serving resets the streak; first failure relaunches at once; later ones wait min(60, 5 x 2^(streak-2)) s; the sixth short-lived failure in a row stops relaunching and the state becomes Failed, after which requests get `EngineFailed`. Memory start failures back off without counting.
 - Not in Phase 1: re-running a request that had produced no output on the new engine, quarantine of request fingerprints, and the display-stall prefill change. Upstream does all three. They are listed as follow-on work.
 - Shutdown: close stdin, wait up to 15 s for exit 0, then SIGTERM, then SIGKILL after 15 s. `kill_on_drop` is set as a last resort. If the host dies without shutdown, the kernel closes the pipe and the engine sees EOF.
+- Shutdown and terminal failure publish Stopped or Failed before closing admission. The supervisor refuses queued and in-flight calls before the bounded final stop. Concurrent shutdown callers wait for cleanup. A recoverable fault still answers Recovering while the previous engine is reaped.
 - State is published on a `tokio::sync::watch` channel: Starting (with warm-up steps), Ready (with the Ready values), Recovering (with the next attempt time), Failed, Stopped.
 
 ## Risks / Trade-offs
