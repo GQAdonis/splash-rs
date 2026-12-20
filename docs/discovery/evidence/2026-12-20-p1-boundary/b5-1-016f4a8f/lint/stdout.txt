@@ -1,0 +1,8 @@
+{
+  "gateId": "2fc8202ea794a4f3e1806e41990624021e166247a869dcff7a58d5515caf9e7b",
+  "outcome": "failed",
+  "exitCode": 101,
+  "durationMs": 12335,
+  "summary": "command exited with 101",
+  "revision": 441
+}

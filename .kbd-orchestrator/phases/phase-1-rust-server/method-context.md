@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-1-rust-server; revision: 430; status: BLOCKED.
+Method: VLBV (project-pin); phase: phase-1-rust-server; revision: 450; status: BLOCKED.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,12 +8,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-20T13:26:37.693Z",
+  "generatedAt": "2026-12-20T14:03:33.306Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-1-rust-server",
-  "sourceRevision": 430,
+  "sourceRevision": 450,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-1-rust-server",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-1-rust-server/adopted-contract.json",
@@ -181,12 +181,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
     },
     "blockers": [
       {
-        "id": "p1-b4-lint",
-        "summary": "Phase 1 stopped at lint exit 101 on two splash-protocol diagnostics. All eight scenarios BLOCKED. Await Travis's authorization for a bounded repair and resumption. Preserve successful gates and original output.",
+        "id": "p1-b5-1-lint",
+        "summary": "Attempt 1 of 3 spent. Command 5 stopped on double_must_use in rustysplashd serve.rs:75. Await owner authorization before removing the redundant attribute or rerunning Clippy.",
         "resolved": false,
         "resolution": null,
         "class": "approval-wait",
-        "evidenceRef": "docs/discovery/evidence/2026-12-20-p1-boundary/b4-016f4a8f/lint/stderr.txt"
+        "evidenceRef": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-1-016f4a8f/lint/stderr.txt"
       }
     ],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."

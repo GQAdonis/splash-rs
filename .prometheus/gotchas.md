@@ -39,3 +39,7 @@ The first-run reflection helper declined the registered nested phase ID even tho
 ## 2026-12-20 — B4 Clippy prerequisite
 
 Comparing lint declarations by version did not predict diagnostics at the actual call sites. Clippy treats a closure around already available values and a fixed four-byte chunks_exact iterator as warnings, which this packet denies. Earlier assumptions about a warning-free build have no evidentiary value. Clippy stopped at splash-protocol, so later crates may have additional findings.
+
+## 2026-12-20 — B5 attempt 1
+
+The daemon exit_code method duplicates the must_use annotation on its return type ExitCode. The first Clippy run stopped in the protocol crate before reaching this method. Resolve the specific annotation without weakening warnings if authorized.

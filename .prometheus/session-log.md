@@ -384,3 +384,7 @@ Planned one 23-command packet. Candidate 75cb7bc reached both pinned checkouts, 
 - Exact next work: /kbd-status
 - Verification:
   - none recorded
+
+## 2026-12-20 — Phase 1 B5 attempt 1
+
+The plan was to fix two protocol diagnostics and resume once at Clippy. Candidate 6b261d2 removed both reported diagnostics. A new double_must_use error in rustysplashd stopped the packet at command 5. All eight scenarios remain BLOCKED. See the separate boundary-results-b5-1.json. No other packet commands, repairs or phase changes followed. Await owner authorization.
