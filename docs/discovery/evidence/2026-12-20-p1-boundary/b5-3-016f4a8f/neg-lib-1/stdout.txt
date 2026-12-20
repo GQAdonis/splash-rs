@@ -1,0 +1,23 @@
+Feature: A Rust application embeds the engine
+  Scenario: A Rust host generates text with no HTTP listener
+   ✔  Given a Rust host program that asks for a managed engine
+   ✔  When the host streams a chat completion through the library
+   ✔  Then the host received at least one content event and then one done event
+   ✔  And the done event reports more than one completion token
+   ✘  And neither the host nor the engine listens on a TCP port
+      Step failed:
+      Defined: features/library.feature:11:5
+      Matched: features/tests/steps/library.rs:140:1
+      Step panicked. Captured output: host_listener
+[Summary]
+1 feature
+1 scenario (1 failed)
+5 steps (4 passed, 1 failed)
+{
+  "gateId": "f6b4431e1378db982848bbfd7be41e7669cb35d486cb67d653cb59bf9d96de56",
+  "outcome": "failed",
+  "exitCode": 101,
+  "durationMs": 50141,
+  "summary": "command exited with 101",
+  "revision": 551
+}

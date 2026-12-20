@@ -1,0 +1,21 @@
+Feature: A Rust server drives the engine
+  Scenario: The engine recovers from a crash
+   ✔  Given a rustysplashd that serves the installed model
+   ✔  When the engine process is killed while a client streams a chat completion
+   ✔  And the client waits for the server to be ready again
+   ✔  And the client sends a new chat completion
+   ✔  Then the interrupted stream ends with the error code engine_recovering
+   ✔  And the server became ready again
+   ✔  And the new chat completion returns 200 with more than one completion token
+[Summary]
+1 feature
+1 scenario (1 passed)
+7 steps (7 passed)
+{
+  "gateId": "0a8bcc6abcb934b79b477ebd09a3164641084bb50f4772e674b913f36fd6a40a",
+  "outcome": "passed",
+  "exitCode": 0,
+  "durationMs": 93909,
+  "summary": "integration gate passed",
+  "revision": 545
+}

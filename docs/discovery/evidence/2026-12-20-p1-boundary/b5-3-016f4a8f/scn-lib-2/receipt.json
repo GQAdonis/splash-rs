@@ -1,0 +1,37 @@
+{
+  "assertion": "the generation did not finish by itself",
+  "cause": "assertion_satisfied",
+  "cleanup_failures": 0,
+  "command": "scn-lib-2",
+  "exit": 0,
+  "failed_steps": 0,
+  "observations": {
+    "after": {
+      "active": 0,
+      "cancelled": 1,
+      "completed": 0,
+      "failed": 0,
+      "pid": 96675,
+      "submitted": 1,
+      "timed_out": 0
+    },
+    "before": {
+      "active": 1,
+      "cancelled": 0,
+      "completed": 0,
+      "failed": 0,
+      "pid": 96675,
+      "submitted": 1,
+      "timed_out": 0
+    },
+    "dropped": true,
+    "first_content": true,
+    "idle_after_millis": 253,
+    "normal_done": false
+  },
+  "outcome": "passed",
+  "passed_steps": 4,
+  "run": "b5-3-016f4a8f-a931b7a96ec9",
+  "scenario": "LIB-2",
+  "selected": 1
+}

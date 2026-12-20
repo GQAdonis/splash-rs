@@ -125,3 +125,19 @@ Source changes invalidate prior verdicts. Do not sign the earlier phase-1-closur
 Native api_gateway_engineer implemented p1-server-and-cli/1.5. The resolved daemon host list must include 127.0.0.1. Earlier recall about Phase 0 does not change configuration precedence, the default host list, or Origin rejection. No unconfirmed external calls. Independent read-only confirmation of the combined diff found both findings resolved. KBD, projection and backend agree on 34/34 tasks and the binding 3 readiness checker returned READY.
 
 The five directly affected cases are CHAT-1 and ENG-1 for daemon chat, LIB-1 and LIB-2 for managed generation and cancellation, and SIDE-1 for Attach. The harness starts target/debug/rustysplashd as a separate binary so it must be rebuilt for this candidate. No change to codec, managed host termination or socket binding. All prior receipts are historical under binding 3. A partial run cannot claim full Phase 1 acceptance.
+
+### Attempt 3 outcome · 2026-12-20
+
+The owner confirmed five affected scenarios and their controls once, leaving the other three stale. Candidate a931b7a changed only four splash-core source files and daemon config.rs among the 111 tracked inputs. The engine identities matched. The fresh daemon prerequisite `cargo build -p rustysplashd --bin rustysplashd` exited 0. The scenario commands used `cargo test -p splash-features --test p1 -- --tags @ID` with the respective signed environment switch for each control. Exact argument lists and gate receipts are in [the attempt ledger](boundary-results-b5-3.json) and [command directories](../../../docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/).
+
+| Case | Result | Control observation |
+|---|---|---|
+| CHAT-1 | PASS · 43 chunks, 128 tokens, HTTP 200 | One token and one chunk |
+| ENG-1 | PASS · engine_recovering, replacement PID, HTTP 200 | Uninterrupted completion on original PID |
+| LIB-1 | PASS · 64 tokens without listeners | One host listener |
+| LIB-2 | PASS · idle after 253 ms, one cancellation | One completion, no cancellation |
+| SIDE-1 | PASS · attached to one engine | Managed with no sidecar |
+
+All five positive commands exited 0. Each negative control exited 101 on exactly the adopted assertion with no cleanup failures. No repeat. No standalone lint or workspace checks. KBD recorded outcomes at 560–567. PROTO-1, LIB-3 and SIDE-2 are NOT_EXERCISED on this candidate. The signed cases do not inject a slow consumer, a stalled response or an invalid host list. The source review confirmed both fixes. It cannot establish those edge cases at runtime.
+
+Phase 1 remains open at revision 568 with phase-1-stale-scenarios unresolved and 3/3 repairs consumed. This supersedes the earlier review hold. The original baseline remains a measurement of 137012f. The previous unsigned closure and successor drafts are stale. No transition or further execution.

@@ -2,13 +2,13 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 537,
-  "derivedRevision": 537,
+  "sourceRevision": 568,
+  "derivedRevision": 568,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 537
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 568
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-20T16:27:49.271371Z",
+  "updatedAt": "2026-12-20T16:43:36.416493Z",
   "cursor": [
     "phase-1-rust-server"
   ],

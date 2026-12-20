@@ -1,0 +1,26 @@
+{
+  "assertion": "the stream carries at least two content chunks",
+  "cause": "assertion_satisfied",
+  "cleanup_failures": 0,
+  "command": "scn-chat-1",
+  "exit": 0,
+  "failed_steps": 0,
+  "observations": {
+    "completion_tokens": 128,
+    "content_chunks": 43,
+    "decode_micros": 2663528,
+    "done_markers": 1,
+    "finish_reason": "length",
+    "http_status": 200,
+    "max_tokens": 128,
+    "prefill_micros": 253132,
+    "prompt_tokens": 50,
+    "python_processes": 0,
+    "wall_micros": 2918051
+  },
+  "outcome": "passed",
+  "passed_steps": 8,
+  "run": "b5-3-016f4a8f-a931b7a96ec9",
+  "scenario": "CHAT-1",
+  "selected": 1
+}

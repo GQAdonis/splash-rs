@@ -1,0 +1,22 @@
+{
+  "assertion": "the host reports that it attached to the running engine",
+  "cause": "assertion_satisfied",
+  "cleanup_failures": 0,
+  "command": "scn-side-1",
+  "exit": 0,
+  "failed_steps": 0,
+  "observations": {
+    "completion_tokens": 64,
+    "done_events": 1,
+    "engine_count": 1,
+    "engine_pid": 98249,
+    "host_pid": 98366,
+    "mode": "attach",
+    "sidecar_pid": 98241
+  },
+  "outcome": "passed",
+  "passed_steps": 6,
+  "run": "b5-3-016f4a8f-a931b7a96ec9",
+  "scenario": "SIDE-1",
+  "selected": 1
+}

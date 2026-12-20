@@ -1,0 +1,22 @@
+Feature: A Rust application embeds the engine
+  Scenario: Dropping a stream cancels generation
+   ✔  Given a Rust host program that asks for a managed engine
+   ✔  When the host starts a long generation and drops its stream
+   ✔  Then the engine holds no active request within 30 seconds of the drop
+   ✘  And the generation did not finish by itself
+      Step failed:
+      Defined: features/library.feature:18:5
+      Matched: features/tests/steps/library.rs:215:1
+      Step panicked. Captured output: normal_completion
+[Summary]
+1 feature
+1 scenario (1 failed)
+4 steps (3 passed, 1 failed)
+{
+  "gateId": "91f468b318eacc9a7e7b042eb372ea71f9b6acb084fb7ec3ef934b095c7868e0",
+  "outcome": "failed",
+  "exitCode": 101,
+  "durationMs": 51317,
+  "summary": "command exited with 101",
+  "revision": 555
+}

@@ -55,3 +55,9 @@ A failed negative-control gate counts only when the receipt matches the adopted 
 The Attach timer starts after headers and Managed timing starts after preparation. The daemon can publish a loopback IP excluded by its own allowed host list. Both issues were identified by source review outside the eight exercised cases. No runtime reproduction was authorized.
 
 The method index reads the historical adopted-contract.json after an amendment. Use the canonical binding and its frozen snapshot. The ordinary closure evaluator requires cumulative accounting. Keep unknown totals explicit and distinguish a signed operator exit from ordinary PASS closure.
+
+## 2026-12-20 · B5 attempt 3
+
+The scenario package compiles its own host but starts the daemon from target/debug/rustysplashd. A repaired daemon requires a fresh binary before exercising that path. A valid targeted verdict does not restore evidence invalidated by binding 3. Keep earlier signature drafts tied to their historical candidate.
+
+A single deadline across setup and event delivery must release the response or engine stream before waiting to enqueue a terminal error. A blocking tokenizer already running can finish after expiry. Its result is discarded.

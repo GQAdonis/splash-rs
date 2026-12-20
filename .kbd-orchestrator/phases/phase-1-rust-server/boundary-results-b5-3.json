@@ -1,0 +1,909 @@
+{
+  "phase": "phase-1-rust-server",
+  "phaseId": "phase-1-rust-server",
+  "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+  "runId": "phase-0-discovery-20261218T185557Z",
+  "contractDigest": "016f4a8fc0b0905d251d48a3e389eed25397314a146b2871bdd0584f78964e8c",
+  "sourceDigests": {
+    "Cargo.lock": "0ff2c1a253eff67e0cbd7c53dcab988e939c53ca74f826b33cb05b4453e306c3",
+    "Cargo.toml": "9a900cd7b11309f3515b3451a299acffa2ed932c8b2c3ebfeaa225987053ef47",
+    "bins/rustysplash/Cargo.toml": "8fcece6028fc4861a9d4bc971010fb6aff06c9d715744961f2be6a85335f5299",
+    "bins/rustysplash/src/main.rs": "53685a037d383e0ab97dd24cdeb8ff8e753563583eae9c3c986ab9e61173057c",
+    "bins/rustysplashd/Cargo.toml": "d3816ad0cb55dc78b0229bb67b672db7b092b1b40b6fff9a205d9b7252f81cde",
+    "bins/rustysplashd/rustysplashd.example.yaml": "8bf2cbaf2bfcc3a6760518cec691ef25103a6a0487efe21af3ee6c0110ee7af0",
+    "bins/rustysplashd/src/config.rs": "d0275d3ff2e3340207e482f09fc55118792ea7d529a156781e857d00597cc77d",
+    "bins/rustysplashd/src/lib.rs": "1b5f70500dcd343938335de38aae5eaf480187ca46c4c7490d3f5d77df49c5c9",
+    "bins/rustysplashd/src/logging.rs": "025ab537ac493c4f1c6d147addafd63d9ccc57aec56f604fd7ded750dc49fcb9",
+    "bins/rustysplashd/src/main.rs": "97c4defb0b6f348cf3a0add80127740d3e0bd3c0af07abca403c6de6d4566dce",
+    "bins/rustysplashd/src/serve.rs": "5767c9286278f7e308a44404342669e9820988d23970fa4816b083a93226e65b",
+    "crates/splash-api/Cargo.toml": "21d6198e24622e0f292acb892746f8afc45abe9bf1119395431d9b31199dee2d",
+    "crates/splash-api/src/authority.rs": "08e7c2e19394771a3ff3f0e7308abe5e88039987fa091ec5333e1e2b13e3aa4d",
+    "crates/splash-api/src/chat.rs": "97b42d1038b60f677476c48bbd8a634113d2b10de7b3cb909f2b09a2154b7df0",
+    "crates/splash-api/src/error.rs": "5e4694a814d94da057469fb250219a90e4ad579a6d91d443203ff8d2827ab4dd",
+    "crates/splash-api/src/lib.rs": "90c689195ce3d3416f9f426ab6313e29f08fae2671199c1a57d67b578512ae92",
+    "crates/splash-api/src/log.rs": "dc172149a90829aaa13c33a0b63974fcebb44aeb00fcd29f622cca68bed51725",
+    "crates/splash-api/src/request.rs": "ac315e373679993c27676ad8c424f34311db6b927c3d84978dc36f3aac2fb2dc",
+    "crates/splash-api/src/routes.rs": "210c411f29edfa1c08b8db50c8285ccb4b29f5b9970b32ba14d826234546faa8",
+    "crates/splash-api/src/state.rs": "24b69b5c2619bae2c4f23e8eecfb0c798cc5ab0a53b075eaefe4e3e05b1b3994",
+    "crates/splash-api/src/stream.rs": "a7b2e20a247d448866c51c72b98f8b529f412b8527c6b08d4d72e77a35c2d56d",
+    "crates/splash-chat/Cargo.toml": "2d3016ca579f1ae6dfca0239a5bf0aeec1e1feb6905bfc8a8e328576e1241c68",
+    "crates/splash-chat/src/decode.rs": "d0e37548b8c73cb585f48fa3dd4ba8f8bbab441f9aab972db60d69bd82938d6e",
+    "crates/splash-chat/src/error.rs": "65aa36d3e58751c79512cd7c3419a29c1e330844a5f720bb17d781e999abcf90",
+    "crates/splash-chat/src/family.rs": "e6828db5cc29fb001de44c1d2420cab6b1947376fb40a603e7b551377f82c280",
+    "crates/splash-chat/src/json_span.rs": "c231619c7a7d021fe53ac1103adbe14eae917b4a9135644b062040d0cdf589b5",
+    "crates/splash-chat/src/lib.rs": "617fef1bb17fb832ae6eb4c9c5647410edc732ed37ec1725663085fe80be41e1",
+    "crates/splash-chat/src/model_files.rs": "fcd35bd73bba2ab47960a244ec28ff9ff051e6e4f7d35b55cfd29408ffd99090",
+    "crates/splash-chat/src/prepare.rs": "fad3e89e55f56e4d49cc587c844510c7d57a7b2a5fb038be2ebf68c6dc1ce257",
+    "crates/splash-chat/src/prompt_tokenizer.rs": "350424add1f6ac0848319f4e5558a9537af632c869e2dd7aafcd75900ef6ddf2",
+    "crates/splash-chat/src/request.rs": "4995f3b6d2d753b42e84c1be20f2e3a04c45f581ca9c33f83a1484ea1c61e421",
+    "crates/splash-chat/src/sampling.rs": "7f870b050f35851d85431014fc758524052d792a14ff82ca521c6ff9c0189661",
+    "crates/splash-chat/src/template.rs": "e3126ef118b80518b87137a2e265d09e48ca8a73aae7d853943385173ed018dc",
+    "crates/splash-core/Cargo.toml": "9d4fb031a5943c1f0221fd7ab1cbd28e33294f3f83c782447d930485d3f1e3eb",
+    "crates/splash-core/src/attach.rs": "6593c3286f0d6760d08baf661b614ae176200eeea96cc7d4f32b478346cd31d8",
+    "crates/splash-core/src/builder.rs": "eae91b4a14c01084cde7d7699ede7feb2a61ee14eb25c6a6a534a94d51fc772e",
+    "crates/splash-core/src/discovery.rs": "4d8560367081e6ec0c06505c92f938067833dc950a247e672256fac2ea5aedec",
+    "crates/splash-core/src/error.rs": "26b1334d9f9e184f2c138a0a19b1f5244d16bde7b7462aab782bf018059a7217",
+    "crates/splash-core/src/generate.rs": "b4f81e6ea99ef33040677b30c1194abbabe8f48526999f3146e418d2f8ae7669",
+    "crates/splash-core/src/home.rs": "6208bdda85027ebc3ec7de84ae9418a805c74ef50f5d41239fd0fcf5c1c53862",
+    "crates/splash-core/src/lib.rs": "082f347a0080c752b86aa2c84b8dde40a0c24772eccc315f670fc020c182c922",
+    "crates/splash-core/src/locate.rs": "48d8ee1cffc10d03f5c1c37ff66af5c3d2167506a0692ac84ed8c55b72b3fe65",
+    "crates/splash-core/src/managed.rs": "5f1fa0326b979a07d2186fa993ce86792917cd3e9e4683a7ae2f371e177449ae",
+    "crates/splash-core/src/salt.rs": "e406468838b989cfdb6cdbaa2d5e69cbce07b7f5467e013ee9e1c124a4fb2df0",
+    "crates/splash-core/src/splash.rs": "39148c156274f47723b5be6e0fa31111b641152f1dee1e4d6cb01e8bacdd0585",
+    "crates/splash-core/src/sse.rs": "4fb20ad9e9ebb0e4d4cdac9b6d931142bb51badddf0ab247707ccf8a9c22a870",
+    "crates/splash-core/src/status.rs": "e49e679162af0951fe65776413a119a93bedc2a5ef130bb0a5ebc5a608acd339",
+    "crates/splash-core/src/stream.rs": "f3a1137c0f501feb7345bb14660596764b5f32badbce80b7eabd7c4357708693",
+    "crates/splash-core/src/types.rs": "3e2dca10034c4df7709fb230f6d4d531fa9fa7fd05776119d7d66db5c6817081",
+    "crates/splash-engine/Cargo.toml": "5a111e1134ab1874492f5f541c3a8e0838ea080dd073142a129efe18ba10767d",
+    "crates/splash-engine/src/budgets.rs": "b921c7716571d149732946a58cfe66547ca1b85b624bc85238fa8ae414e434e8",
+    "crates/splash-engine/src/clock.rs": "dbabd8cf0ac8a4edeb6f8ac067a9e3efb8046c998bb0181bfcfaef05a5cb9362",
+    "crates/splash-engine/src/config.rs": "ac1d4b7e0d7fa284840bb4646bf1cd64d1ff95572b70b9575702a8bc4d86a4ec",
+    "crates/splash-engine/src/engine.rs": "90b082fe9c24dc4794357f722f9b948d4ba3db9684a1b719a36c502963b4dd52",
+    "crates/splash-engine/src/error.rs": "bb0b34e5930ffa5e3fd3b7428d5921ee89460a36651f06085c41860ca725d27d",
+    "crates/splash-engine/src/launch.rs": "cea303a6f6232ebaa664d19ab773ef2239113bfbf6696659a99e272c5edfccbc",
+    "crates/splash-engine/src/lib.rs": "1d3fff16035079b3d8e8f5f41f95372e789c49329bf144ee265d3f85a44b1eea",
+    "crates/splash-engine/src/process.rs": "3522892eb72ccbe041c0672bbed7194e469b91833ae62d208264431008f67730",
+    "crates/splash-engine/src/request.rs": "b5ddea94775a49f82e9f2a49ce5f3497e323fed25b064c201671a7095923e8a0",
+    "crates/splash-engine/src/restart.rs": "6bbb5dcac8de9924ea84ca302bffff9ce05fd7ed8641211e8ca52cc5d9792b20",
+    "crates/splash-engine/src/routes.rs": "101c8c0fbe11f7e85dd45043b974a3333ae53846636d4b45a4ca80e05a11bf43",
+    "crates/splash-engine/src/serving.rs": "3747c555beab1726ed221124d1b22e00ea3db651062ed8f01d8f0f894ecfc04e",
+    "crates/splash-engine/src/shutdown.rs": "07889641063aea1a2141a8aeafff506200ad22cd9e8cbf993f8b315bc41ceaf8",
+    "crates/splash-engine/src/state.rs": "b48e498150b7d079f1ce904f2dd03093b5a94981716b9286d0f0285203d107a7",
+    "crates/splash-engine/src/stream.rs": "4c0230a6b07767d3cb0c482ece4bdf27ffaafee532774477ff88fbd8b070d0f4",
+    "crates/splash-engine/src/supervisor.rs": "dc7612678a1a44482231d222743244059c8d55e3e3a5d128f89bf7dd5f0249d2",
+    "crates/splash-protocol/Cargo.toml": "74bca51d6b0390ed12bc64fd1272e51c2e3483841bc70e7742a2c21fed49c372",
+    "crates/splash-protocol/src/client.rs": "6035846a21685af147eb1bfcce719df6335a9bf32a41105328935fe9ceaa7944",
+    "crates/splash-protocol/src/decoder.rs": "fe559d4ac7d12911b0bf87d8ab8b9c3152fb38d474c53cf05b40fa0028fa2cbe",
+    "crates/splash-protocol/src/enums.rs": "dde1f3c2da486673ec5c64970d18ea03f6ee25e10f3eaac73105cbbba345e56e",
+    "crates/splash-protocol/src/error.rs": "7a3450bce053e846058e7898cba20e76790fd8e640feb42f6a112bbbdff61a38",
+    "crates/splash-protocol/src/event.rs": "c93544bbddae0e4c1625be93ee9cbe9557351bcb81e7253ed95966cb55835421",
+    "crates/splash-protocol/src/event_decode.rs": "c9291c10fe98db02b14098266b99e57bf4b6c8ff8599ba36ef1c5bbd38422b93",
+    "crates/splash-protocol/src/header.rs": "5de599d8e5cbb37ef31ad71215d10fd2032a885adab34cddd97f5571f095c9bc",
+    "crates/splash-protocol/src/lib.rs": "65985067808250cd07adbaf1b121e1d00eb5e8a729d9a6d057c9a092be1a9494",
+    "crates/splash-protocol/src/limits.rs": "9acec756c6ec54b0abff04cbafb905ecb6e06dc3c29ba3020186036a6e26acd1",
+    "crates/splash-protocol/src/request.rs": "abce79ea6ec828e175e7be3fd04e8ef8e7202dbb91c605aed9cf9fd053dbda4c",
+    "crates/splash-protocol/src/request_rules.rs": "17dd319263e0d99af954869c54e96c355995c38bb01cb26938585349e3bf47e8",
+    "crates/splash-protocol/src/status.rs": "362d5ced37770da54ec8ae3b3bd583f7eb4a340b3d1d189392b73bb91c86cdb9",
+    "crates/splash-protocol/src/text_request.rs": "3789a524bd1f3d6a680594fa082e323ff4ea0b40c6ec1532ee658c436dbbba9f",
+    "crates/splash-protocol/src/wire.rs": "957c8dd2a92cb054d522024551e28c8169cbc8e9b55b67cce51f75830dc6daad",
+    "features/Cargo.toml": "024f11eb8a5d0a5ba970ab3bc22d2a19c8ddefa92fc2dc0fea964b49bb2f786e",
+    "features/features/library.feature": "8142a46026984e360c3c7098a78f295559e8be950dd23a3a12148de8dc8cec20",
+    "features/features/protocol.feature": "b45195a0c64a91cb242208fc7559521de26a47b60a691ddaea8060a7b0f997bc",
+    "features/features/server.feature": "e4c76524f2b3a1c905ffd0ffc401ad88297373f807891a24bf98ec284341b358",
+    "features/features/sidecar.feature": "1ed2ef7ef0fe9a3210d41fe41bd4778fa5dfef7f2143182d7ebb63af4201b97a",
+    "features/src/bin/p1-host.rs": "74cbc6f1350e3fe85d5be5e897363500f9482f6c0d3dbbda61e9d1ac69f2774c",
+    "features/src/codec.rs": "4556bf306b553bc0ceb6fd8eaed9452e0f0b917ff690fd0a9687267c1352972d",
+    "features/src/error.rs": "e22e9ef4ed844db298a3eb65829df825f233d2c8a765afac6b957d063964c653",
+    "features/src/evidence.rs": "576c8bf86bf5cc50885350179a7a5f467b3310ff000a4c91a3976d01d6280288",
+    "features/src/fixtures.rs": "d6b657d7789ac4af3d22feb091d30f4828491378f3694b7f315cc44dc60c3afb",
+    "features/src/golden.rs": "d69fe8ed497b09d4637855455c3441953c677c1819a3d14e2685cd62c11bad78",
+    "features/src/host.rs": "1245fcc36fafa58512fdfc5373977971d91f3d6173600aae06a9eeb370d49db9",
+    "features/src/http.rs": "f1f544f799c9b5cb2ceb885062ad9a1606f2ab8bb8353a9bcbd6f251bc60cee9",
+    "features/src/lib.rs": "99904f8cd556da15a84453484b6bd7e95dda2992f36a0b682127ac6d97e64424",
+    "features/src/probe.rs": "1f79851b511da558f5c37b9aaa7d194ae1f05f1bcc974a9b0e2ea5f0df3d10ce",
+    "features/src/procs.rs": "33e5c0c2109d2d68632aed1d1fa434108f7d5117113d55fba9f49078249fe938",
+    "features/src/scratch.rs": "6277b0c4fcec9e635f6ed0ecd5b766e74a90211d5e35eb9f8fab6f9001d7b2fc",
+    "features/src/server.rs": "0900c340f2ac425aa3adb6cab86294747c02c74936c125ded52200bd67a75afd",
+    "features/tests/p1.rs": "6c171f3ff218211ca21ba0a2640e620992fe8dd3ac47b277c29a9f554bec6f1b",
+    "features/tests/steps/library.rs": "85aa1aa1deab9717c897e601a3b2c623bd171a5827a722bb20408f0fcd281bd0",
+    "features/tests/steps/mod.rs": "1629e00ea54262ecea603628c3b2ed9e869a2dc225c44fffe657e30871d9d0b1",
+    "features/tests/steps/proto.rs": "43bafa01feaf57cd5ef5f16604e33b649f697ff0b7c5b719e687eefae38e02d8",
+    "features/tests/steps/receipt.rs": "dd68e7fe8fa8efc2eb75b9178bdd16685ac8bf51ed6ce3bf3be4b64585987134",
+    "features/tests/steps/server.rs": "91ee0e2bdf26d29f0fc7c550491f2a7d3292275dbb619f006cc57b71a9bbf78d",
+    "features/tests/steps/sidecar.rs": "0d800b2ab8fea6dd82c90c52916438b6e2e604e31e0d2d10c31b76e43b5332ca",
+    "features/tests/steps/world.rs": "50bfea9470fd33bcc8e2ffb6276b68c16fc3f1e5a560908f6fde9c38044fa641",
+    "rust-toolchain.toml": "509474c2e917ad89cf2ced34ba4ebc276d6a0e0eea7d4ad07a2d158901d24ba1",
+    "versions.toml": "30aa34d6486251296663cc501a9fd1268ebe62f2fc1a6d6438858ce965de0cbf",
+    "vendor/splash/dev/tests/engine/protocol_golden.txt": "ba22c238989d9bec0eb785f4b2a486f2ff95563f8f6113f9e4371549e962c3e9",
+    ".kbd-orchestrator/phases/phase-1-rust-server/adopted/016f4a8fc0b0905d251d48a3e389eed25397314a146b2871bdd0584f78964e8c.json": "016f4a8fc0b0905d251d48a3e389eed25397314a146b2871bdd0584f78964e8c"
+  },
+  "executedBy": {
+    "harness": "Codex",
+    "version": "0.179.0-alpha.5.1",
+    "model": "GPT-6"
+  },
+  "boundary": "B5",
+  "repairAttempt": 3,
+  "authorization": "KBD-B5-phase-1-rust-server-3-review",
+  "scopeConfirmation": "Run the five directly affected scenarios and controls once. Leave the other three stale.",
+  "scope": [
+    "CHAT-1",
+    "ENG-1",
+    "LIB-1",
+    "LIB-2",
+    "SIDE-1"
+  ],
+  "stale": [
+    "PROTO-1",
+    "LIB-3",
+    "SIDE-2"
+  ],
+  "candidateFile": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/candidate.json",
+  "identity": {
+    "vendor": "4e1b206cf26bef6f6b897a04bb91c05f39651b55",
+    "reference": "4e1b206cf26bef6f6b897a04bb91c05f39651b55",
+    "engine": "e9e9d0e2f523e91720628672e1082fc5219753ba55b125a0033359939892bc07",
+    "metallib": "0fad90fc102c7fd799cd3623db4d5513f4386926233f8e2570c7e409003d1e69",
+    "conflictingOverrides": false
+  },
+  "priorAttempt": {
+    "results": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-2-016f4a8f-resume-lib-1/boundary-results.json",
+    "sha256": "dcf5739a35932e3ddee09b71de093ed5b82d210b7d8b7f32a06db1e23cff0401",
+    "effect": "All earlier scenario evidence is historical after source changes."
+  },
+  "remainingCommandIds": [],
+  "packetStatus": "BLOCKED",
+  "targetedStatus": "PASS",
+  "candidate": {
+    "baseHead": "a931b7a96ec9bbd944589ea548094a47168681af",
+    "treeDigest": "739176147227d40ef7933713f645e3aeaa6f10a2"
+  },
+  "venue": "Local macOS workspace, serialized KBD integration gates",
+  "run": "b5-3-016f4a8f-a931b7a96ec9",
+  "startedAt": "2026-12-20T16:28:19Z",
+  "finishedAt": "2026-12-20T16:43:12Z",
+  "recordedAt": "2026-12-20T16:43:12Z",
+  "summary": "All selected scenarios and controls met their adopted oracles. The signed cases do not directly inject withheld response headers or a localhost-only configuration. No standalone lint or safety checks repeated.",
+  "commands": [
+    {
+      "id": "daemon-build",
+      "kind": "build",
+      "argv": [
+        "cargo",
+        "build",
+        "-p",
+        "rustysplashd",
+        "--bin",
+        "rustysplashd"
+      ],
+      "prerequisiteFor": "features/src/fixtures.rs:32 target/debug/rustysplashd",
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "55016120ac933d34339f8e102f60e2225628c83201a52672ff352f93fa0c7cf0",
+        "outcome": "passed",
+        "exitCode": 0,
+        "durationMs": 191723,
+        "summary": "integration gate passed",
+        "revision": 539
+      },
+      "runnerExit": 0,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/daemon-build",
+      "accepted": true,
+      "observation": null
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@CHAT-1"
+      ],
+      "id": "scn-chat-1",
+      "kind": "scenario",
+      "scenarioIds": [
+        "CHAT-1"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "81ec635640007417867d2c90540add9d98c77f2af0d7fef4fc76a3061665757a",
+        "outcome": "passed",
+        "exitCode": 0,
+        "durationMs": 61706,
+        "summary": "integration gate passed",
+        "revision": 541
+      },
+      "runnerExit": 0,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-chat-1",
+      "accepted": true,
+      "observation": {
+        "assertion": "the stream carries at least two content chunks",
+        "cause": "assertion_satisfied",
+        "cleanup_failures": 0,
+        "command": "scn-chat-1",
+        "exit": 0,
+        "failed_steps": 0,
+        "observations": {
+          "completion_tokens": 128,
+          "content_chunks": 43,
+          "decode_micros": 2663528,
+          "done_markers": 1,
+          "finish_reason": "length",
+          "http_status": 200,
+          "max_tokens": 128,
+          "prefill_micros": 253132,
+          "prompt_tokens": 50,
+          "python_processes": 0,
+          "wall_micros": 2918051
+        },
+        "outcome": "passed",
+        "passed_steps": 8,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "CHAT-1",
+        "selected": 1
+      }
+    },
+    {
+      "argv": [
+        "env",
+        "SPLASH_P1_CHAT_MAX_TOKENS=1",
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@CHAT-1"
+      ],
+      "id": "neg-chat-1",
+      "kind": "negativeControl",
+      "scenarioIds": [
+        "CHAT-1"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "52d6e9bd0f5165080e12d6646aa078002dde9d917509532c74d12f57bdfd82af",
+        "outcome": "failed",
+        "exitCode": 101,
+        "durationMs": 49235,
+        "summary": "command exited with 101",
+        "revision": 543
+      },
+      "runnerExit": 1,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-chat-1",
+      "accepted": true,
+      "observation": {
+        "assertion": "the stream carries at least two content chunks",
+        "cause": "one_token_limit",
+        "cleanup_failures": 0,
+        "command": "neg-chat-1",
+        "exit": 101,
+        "failed_steps": 1,
+        "observations": {
+          "completion_tokens": 1,
+          "content_chunks": 1,
+          "decode_micros": 47,
+          "done_markers": 1,
+          "finish_reason": "length",
+          "http_status": 200,
+          "max_tokens": 1,
+          "prefill_micros": 243660,
+          "prompt_tokens": 50,
+          "python_processes": 0,
+          "wall_micros": 244568
+        },
+        "outcome": "rejected",
+        "passed_steps": 2,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "CHAT-1",
+        "selected": 1
+      }
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@ENG-1"
+      ],
+      "id": "scn-eng-1",
+      "kind": "scenario",
+      "scenarioIds": [
+        "ENG-1"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "0a8bcc6abcb934b79b477ebd09a3164641084bb50f4772e674b913f36fd6a40a",
+        "outcome": "passed",
+        "exitCode": 0,
+        "durationMs": 93909,
+        "summary": "integration gate passed",
+        "revision": 545
+      },
+      "runnerExit": 0,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-eng-1",
+      "accepted": true,
+      "observation": {
+        "assertion": "the interrupted stream ends with the error code engine_recovering",
+        "cause": "assertion_satisfied",
+        "cleanup_failures": 0,
+        "command": "scn-eng-1",
+        "exit": 0,
+        "failed_steps": 0,
+        "observations": {
+          "completion_tokens": null,
+          "content_chunks": 1,
+          "done_markers": 0,
+          "error_code": "engine_recovering",
+          "finish_reason": null,
+          "follow_up_status": 200,
+          "follow_up_tokens": 16,
+          "http_status": 200,
+          "killed_pid": 92843,
+          "original_pid": 92843,
+          "ready_pid": 93054
+        },
+        "outcome": "passed",
+        "passed_steps": 7,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "ENG-1",
+        "selected": 1
+      }
+    },
+    {
+      "argv": [
+        "env",
+        "SPLASH_P1_SKIP_KILL=1",
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@ENG-1"
+      ],
+      "id": "neg-eng-1",
+      "kind": "negativeControl",
+      "scenarioIds": [
+        "ENG-1"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "ab8b232c9cbf72c6f9f3d85ca56d38a9e8fa851d04b44df4b9f4db99a37de79c",
+        "outcome": "failed",
+        "exitCode": 101,
+        "durationMs": 55798,
+        "summary": "command exited with 101",
+        "revision": 547
+      },
+      "runnerExit": 1,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-eng-1",
+      "accepted": true,
+      "observation": {
+        "assertion": "the interrupted stream ends with the error code engine_recovering",
+        "cause": "uninterrupted_stream",
+        "cleanup_failures": 0,
+        "command": "neg-eng-1",
+        "exit": 101,
+        "failed_steps": 1,
+        "observations": {
+          "completion_tokens": 512,
+          "content_chunks": 143,
+          "done_markers": 1,
+          "error_code": null,
+          "finish_reason": "length",
+          "follow_up_status": 200,
+          "follow_up_tokens": 16,
+          "http_status": 200,
+          "killed_pid": null,
+          "original_pid": 93785,
+          "ready_pid": 93785
+        },
+        "outcome": "rejected",
+        "passed_steps": 4,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "ENG-1",
+        "selected": 1
+      }
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@LIB-1"
+      ],
+      "id": "scn-lib-1",
+      "kind": "scenario",
+      "scenarioIds": [
+        "LIB-1"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "ee088039b455f2154c1c226c195bb51d3d800382f6296d72ffa214dff29c8de2",
+        "outcome": "passed",
+        "exitCode": 0,
+        "durationMs": 50015,
+        "summary": "integration gate passed",
+        "revision": 549
+      },
+      "runnerExit": 0,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-1",
+      "accepted": true,
+      "observation": {
+        "assertion": "neither the host nor the engine listens on a TCP port",
+        "cause": "assertion_satisfied",
+        "cleanup_failures": 0,
+        "command": "scn-lib-1",
+        "exit": 0,
+        "failed_steps": 0,
+        "observations": {
+          "completion_tokens": 64,
+          "content_events": 22,
+          "done_events": 1,
+          "engine_listeners": 0,
+          "engine_pid": 94840,
+          "host_listeners": 0,
+          "host_pid": 94813,
+          "listener_opened": false
+        },
+        "outcome": "passed",
+        "passed_steps": 5,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "LIB-1",
+        "selected": 1
+      }
+    },
+    {
+      "argv": [
+        "env",
+        "SPLASH_P1_HOST_OPEN_LISTENER=1",
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@LIB-1"
+      ],
+      "id": "neg-lib-1",
+      "kind": "negativeControl",
+      "scenarioIds": [
+        "LIB-1"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "f6b4431e1378db982848bbfd7be41e7669cb35d486cb67d653cb59bf9d96de56",
+        "outcome": "failed",
+        "exitCode": 101,
+        "durationMs": 50141,
+        "summary": "command exited with 101",
+        "revision": 551
+      },
+      "runnerExit": 1,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-1",
+      "accepted": true,
+      "observation": {
+        "assertion": "neither the host nor the engine listens on a TCP port",
+        "cause": "host_listener",
+        "cleanup_failures": 0,
+        "command": "neg-lib-1",
+        "exit": 101,
+        "failed_steps": 1,
+        "observations": {
+          "completion_tokens": 64,
+          "content_events": 22,
+          "done_events": 1,
+          "engine_listeners": 0,
+          "engine_pid": 95730,
+          "host_listeners": 1,
+          "host_pid": 95722,
+          "listener_opened": true
+        },
+        "outcome": "rejected",
+        "passed_steps": 4,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "LIB-1",
+        "selected": 1
+      }
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@LIB-2"
+      ],
+      "id": "scn-lib-2",
+      "kind": "scenario",
+      "scenarioIds": [
+        "LIB-2"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "165f9b96b536a671fc0d812b1b3bd61a9206dcac3dd00c50886768890ae67553",
+        "outcome": "passed",
+        "exitCode": 0,
+        "durationMs": 48725,
+        "summary": "integration gate passed",
+        "revision": 553
+      },
+      "runnerExit": 0,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-2",
+      "accepted": true,
+      "observation": {
+        "assertion": "the generation did not finish by itself",
+        "cause": "assertion_satisfied",
+        "cleanup_failures": 0,
+        "command": "scn-lib-2",
+        "exit": 0,
+        "failed_steps": 0,
+        "observations": {
+          "after": {
+            "active": 0,
+            "cancelled": 1,
+            "completed": 0,
+            "failed": 0,
+            "pid": 96675,
+            "submitted": 1,
+            "timed_out": 0
+          },
+          "before": {
+            "active": 1,
+            "cancelled": 0,
+            "completed": 0,
+            "failed": 0,
+            "pid": 96675,
+            "submitted": 1,
+            "timed_out": 0
+          },
+          "dropped": true,
+          "first_content": true,
+          "idle_after_millis": 253,
+          "normal_done": false
+        },
+        "outcome": "passed",
+        "passed_steps": 4,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "LIB-2",
+        "selected": 1
+      }
+    },
+    {
+      "argv": [
+        "env",
+        "SPLASH_P1_SKIP_DROP=1",
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@LIB-2"
+      ],
+      "id": "neg-lib-2",
+      "kind": "negativeControl",
+      "scenarioIds": [
+        "LIB-2"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "91f468b318eacc9a7e7b042eb372ea71f9b6acb084fb7ec3ef934b095c7868e0",
+        "outcome": "failed",
+        "exitCode": 101,
+        "durationMs": 51317,
+        "summary": "command exited with 101",
+        "revision": 555
+      },
+      "runnerExit": 1,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-2",
+      "accepted": true,
+      "observation": {
+        "assertion": "the generation did not finish by itself",
+        "cause": "normal_completion",
+        "cleanup_failures": 0,
+        "command": "neg-lib-2",
+        "exit": 101,
+        "failed_steps": 1,
+        "observations": {
+          "after": {
+            "active": 0,
+            "cancelled": 0,
+            "completed": 1,
+            "failed": 0,
+            "pid": 97438,
+            "submitted": 1,
+            "timed_out": 0
+          },
+          "before": {
+            "active": 1,
+            "cancelled": 0,
+            "completed": 0,
+            "failed": 0,
+            "pid": 97438,
+            "submitted": 1,
+            "timed_out": 0
+          },
+          "dropped": false,
+          "first_content": true,
+          "idle_after_millis": 3608,
+          "normal_done": true
+        },
+        "outcome": "rejected",
+        "passed_steps": 3,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "LIB-2",
+        "selected": 1
+      }
+    },
+    {
+      "argv": [
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@SIDE-1"
+      ],
+      "id": "scn-side-1",
+      "kind": "scenario",
+      "scenarioIds": [
+        "SIDE-1"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "3fe33efd19b672e2a619bf5a5a511ad82d92092546fe065f578ce6efd8d20515",
+        "outcome": "passed",
+        "exitCode": 0,
+        "durationMs": 50510,
+        "summary": "integration gate passed",
+        "revision": 557
+      },
+      "runnerExit": 0,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-side-1",
+      "accepted": true,
+      "observation": {
+        "assertion": "the host reports that it attached to the running engine",
+        "cause": "assertion_satisfied",
+        "cleanup_failures": 0,
+        "command": "scn-side-1",
+        "exit": 0,
+        "failed_steps": 0,
+        "observations": {
+          "completion_tokens": 64,
+          "done_events": 1,
+          "engine_count": 1,
+          "engine_pid": 98249,
+          "host_pid": 98366,
+          "mode": "attach",
+          "sidecar_pid": 98241
+        },
+        "outcome": "passed",
+        "passed_steps": 6,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "SIDE-1",
+        "selected": 1
+      }
+    },
+    {
+      "argv": [
+        "env",
+        "SPLASH_P1_SKIP_SIDECAR=1",
+        "cargo",
+        "test",
+        "-p",
+        "splash-features",
+        "--test",
+        "p1",
+        "--",
+        "--tags",
+        "@SIDE-1"
+      ],
+      "id": "neg-side-1",
+      "kind": "negativeControl",
+      "scenarioIds": [
+        "SIDE-1"
+      ],
+      "scope": "p1-behaviour-scenarios",
+      "gate": {
+        "gateId": "eb401bc0996b503d0fbe33cb22359c6fd30127f9a05f3fbfc9cbad76b67e71bb",
+        "outcome": "failed",
+        "exitCode": 101,
+        "durationMs": 49783,
+        "summary": "command exited with 101",
+        "revision": 559
+      },
+      "runnerExit": 1,
+      "directory": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-side-1",
+      "accepted": true,
+      "observation": {
+        "assertion": "the host reports that it attached to the running engine",
+        "cause": "managed_without_sidecar",
+        "cleanup_failures": 0,
+        "command": "neg-side-1",
+        "exit": 101,
+        "failed_steps": 1,
+        "observations": {
+          "completion_tokens": 64,
+          "done_events": 1,
+          "engine_count": 1,
+          "engine_pid": 99092,
+          "host_pid": 99087,
+          "mode": "managed",
+          "sidecar_pid": null
+        },
+        "outcome": "rejected",
+        "passed_steps": 4,
+        "run": "b5-3-016f4a8f-a931b7a96ec9",
+        "scenario": "SIDE-1",
+        "selected": 1
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "PROTO-1",
+      "scopeRef": "The engine frame codec reproduces upstream's golden frames",
+      "oracleRef": "openspec:p1-engine-protocol-codec/engine-frame-codec#golden-frames",
+      "fixtureRef": "vendor/splash at commit 4e1b206c, read only",
+      "evidence": [],
+      "status": "NOT_EXERCISED",
+      "attempted": "None on this candidate.",
+      "observed": "Outside the direct B5 repair scope. Binding 3 invalidated the previous PASS on source change."
+    },
+    {
+      "id": "CHAT-1",
+      "scopeRef": "A user streams a chat completion through rustysplashd with no Python process running",
+      "oracleRef": "openspec:p1-behaviour-scenarios/phase-1-acceptance#a-single-user-chats-without-python",
+      "fixtureRef": "Engine build at /Volumes/T7/Projects/references/splash; model directory /Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit; scratch RUSTYSPLASH_HOME per scenario",
+      "evidence": [
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-chat-1/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-chat-1/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-chat-1/stderr.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-chat-1/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-chat-1/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-chat-1/stderr.txt"
+      ],
+      "status": "PASS",
+      "attempted": "Ran CHAT-1 and its signed negative control once.",
+      "observed": "HTTP 200, 43 chunks, 128 output tokens, finish length, 1 done marker and 0 Python processes. Control produced 1 token and 1 chunk."
+    },
+    {
+      "id": "ENG-1",
+      "scopeRef": "A killed engine yields engine_recovering and service resumes",
+      "oracleRef": "openspec:p1-behaviour-scenarios/phase-1-acceptance#the-engine-recovers-from-a-crash",
+      "fixtureRef": "Engine build at /Volumes/T7/Projects/references/splash; model directory /Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit; scratch RUSTYSPLASH_HOME per scenario",
+      "evidence": [
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-eng-1/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-eng-1/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-eng-1/stderr.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-eng-1/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-eng-1/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-eng-1/stderr.txt"
+      ],
+      "status": "PASS",
+      "attempted": "Ran ENG-1 and its signed negative control once.",
+      "observed": "The stream reported engine_recovering after killing 92843. Replacement PID 93054 and follow-up HTTP 200 with 16 tokens. Control completed uninterrupted on PID 93785."
+    },
+    {
+      "id": "LIB-1",
+      "scopeRef": "A Rust host generates text through splash-core with no TCP listener",
+      "oracleRef": "openspec:p1-behaviour-scenarios/phase-1-acceptance#a-rust-host-generates-text-with-no-http-listener",
+      "fixtureRef": "Engine build at /Volumes/T7/Projects/references/splash; model directory /Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit; scratch RUSTYSPLASH_HOME per scenario",
+      "evidence": [
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-1/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-1/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-1/stderr.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-1/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-1/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-1/stderr.txt"
+      ],
+      "status": "PASS",
+      "attempted": "Ran LIB-1 and its signed negative control once.",
+      "observed": "Managed generation delivered 22 content events, 64 tokens and 1 Done. Host and engine listeners 0 and 0. Control host listeners 1."
+    },
+    {
+      "id": "LIB-2",
+      "scopeRef": "Dropping a stream stops generation in the engine",
+      "oracleRef": "openspec:p1-behaviour-scenarios/phase-1-acceptance#dropping-a-stream-cancels-generation",
+      "fixtureRef": "Engine build at /Volumes/T7/Projects/references/splash; model directory /Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit; scratch RUSTYSPLASH_HOME per scenario",
+      "evidence": [
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-2/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-2/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-2/stderr.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-2/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-2/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-2/stderr.txt"
+      ],
+      "status": "PASS",
+      "attempted": "Ran LIB-2 and its signed negative control once.",
+      "observed": "PID 96675 stayed unchanged. Active 1 to 0, cancelled 0 to 1, idle after 253 ms. Other counters unchanged. Retained control completed 1 with 0 cancellations."
+    },
+    {
+      "id": "LIB-3",
+      "scopeRef": "A managed engine exits with its host",
+      "oracleRef": "openspec:p1-behaviour-scenarios/phase-1-acceptance#a-managed-engine-does-not-outlive-its-host",
+      "fixtureRef": "Engine build at /Volumes/T7/Projects/references/splash; model directory /Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit; scratch RUSTYSPLASH_HOME per scenario",
+      "evidence": [],
+      "status": "NOT_EXERCISED",
+      "attempted": "None on this candidate.",
+      "observed": "Outside the direct B5 repair scope. Binding 3 invalidated the previous PASS on source change."
+    },
+    {
+      "id": "SIDE-1",
+      "scopeRef": "A second application attaches to a running sidecar and one engine holds the weights",
+      "oracleRef": "openspec:p1-behaviour-scenarios/phase-1-acceptance#two-local-applications-share-one-engine",
+      "fixtureRef": "Engine build at /Volumes/T7/Projects/references/splash; model directory /Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit; scratch RUSTYSPLASH_HOME per scenario",
+      "evidence": [
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-side-1/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-side-1/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-side-1/stderr.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-side-1/receipt.json",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-side-1/stdout.txt",
+        "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-side-1/stderr.txt"
+      ],
+      "status": "PASS",
+      "attempted": "Ran SIDE-1 and its signed negative control once.",
+      "observed": "Mode attach, sidecar 98241, 1 engine, 64 tokens and 1 Done. Control mode managed with 1 engine and no sidecar."
+    },
+    {
+      "id": "SIDE-2",
+      "scopeRef": "A sidecar accepts loopback connections only",
+      "oracleRef": "openspec:p1-behaviour-scenarios/phase-1-acceptance#a-sidecar-is-local-only",
+      "fixtureRef": "Engine build at /Volumes/T7/Projects/references/splash; model directory /Volumes/T7/Projects/references/splash/install/models/mlx-community/Qwen4-35B-A3B-4bit; scratch RUSTYSPLASH_HOME per scenario",
+      "evidence": [],
+      "status": "NOT_EXERCISED",
+      "attempted": "None on this candidate.",
+      "observed": "Outside the direct B5 repair scope. Binding 3 invalidated the previous PASS on source change."
+    }
+  ],
+  "budgetConsumption": {
+    "source": "Final owner-authorized repair for two review findings. Historical metering remains incomplete.",
+    "timeMinutes": {
+      "class": "unknown",
+      "value": null
+    },
+    "toolCalls": {
+      "class": "unknown",
+      "value": null
+    },
+    "repairAttempts": {
+      "class": "measured",
+      "value": 3
+    },
+    "noProgress": {
+      "class": "unknown",
+      "value": null
+    }
+  }
+}

@@ -1,0 +1,18 @@
+Feature: A Rust application embeds the engine
+  Scenario: Dropping a stream cancels generation
+   ✔  Given a Rust host program that asks for a managed engine
+   ✔  When the host starts a long generation and drops its stream
+   ✔  Then the engine holds no active request within 30 seconds of the drop
+   ✔  And the generation did not finish by itself
+[Summary]
+1 feature
+1 scenario (1 passed)
+4 steps (4 passed)
+{
+  "gateId": "165f9b96b536a671fc0d812b1b3bd61a9206dcac3dd00c50886768890ae67553",
+  "outcome": "passed",
+  "exitCode": 0,
+  "durationMs": 48725,
+  "summary": "integration gate passed",
+  "revision": 553
+}

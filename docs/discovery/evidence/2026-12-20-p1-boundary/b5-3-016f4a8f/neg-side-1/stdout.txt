@@ -1,0 +1,23 @@
+Feature: A sidecar shares one engine on this Mac
+  Scenario: Two local applications share one engine
+   ✔  Given a rustysplashd sidecar that serves the installed model
+   ✔  And a Rust host program that asks for a managed engine
+   ✔  When the host streams a chat completion through the library
+   ✔  Then exactly one engine process runs below the scenario's processes
+   ✘  And the host reports that it attached to the running engine
+      Step failed:
+      Defined: features/sidecar.feature:11:5
+      Matched: features/tests/steps/sidecar.rs:27:1
+      Step panicked. Captured output: managed_without_sidecar
+[Summary]
+1 feature
+1 scenario (1 failed)
+5 steps (4 passed, 1 failed)
+{
+  "gateId": "eb401bc0996b503d0fbe33cb22359c6fd30127f9a05f3fbfc9cbad76b67e71bb",
+  "outcome": "failed",
+  "exitCode": 101,
+  "durationMs": 49783,
+  "summary": "command exited with 101",
+  "revision": 559
+}

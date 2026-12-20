@@ -496,3 +496,9 @@ Revision 521 holds closure for the independent review findings in .agent-team/ru
 - Exact next work: /kbd-status
 - Verification:
   - none recorded
+
+## 2026-12-20 · B5 attempt 3
+
+The owner limited acceptance to the five directly affected cases with their controls. Commits 91d4302 and a931b7a implement the shared deadline and daemon host-list repairs. Independent source confirmation resolved both review findings. KBD reconciled 34/34 tasks. Memory delivery queued locally after pk exited 1.
+
+The targeted run passed once. See .kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3.json. Binding 3 invalidates the previous candidate. PROTO-1, LIB-3 and SIDE-2 remain stale by owner direction. KBD revision 568 holds closure with all three repairs consumed. No signatures, phase transitions or release.

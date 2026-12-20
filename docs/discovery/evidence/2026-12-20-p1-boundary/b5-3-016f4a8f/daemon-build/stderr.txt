@@ -1,0 +1,53 @@
+   Compiling memchr v2.8.4
+   Compiling stable_deref_trait v1.2.1
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling zerofrom v0.1.8
+   Compiling rustix v1.1.6
+   Compiling regex-syntax v0.8.12
+   Compiling syn v2.0.119
+   Compiling either v1.19.0
+   Compiling clap_builder v4.6.10
+   Compiling aho-corasick v1.1.5
+   Compiling futures-util v0.3.34
+   Compiling serde_json v1.0.157
+   Compiling yoke v0.8.4
+   Compiling mem_dbg-derive v0.3.4
+   Compiling itertools v0.15.0
+   Compiling mem_dbg v0.4.4
+   Compiling clap v4.6.10
+   Compiling tempfile v3.27.0
+   Compiling tower v0.5.3
+   Compiling hyper-util v0.1.22
+   Compiling futures v0.3.34
+   Compiling tk-convert v0.1.0
+   Compiling regex-automata v0.4.19
+   Compiling zerovec v0.11.9
+   Compiling zerotrie v0.2.5
+   Compiling splash-protocol v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-protocol)
+   Compiling ptr_hash v2.1.5
+   Compiling axum v0.8.9
+   Compiling splash-engine v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-engine)
+   Compiling fancy-regex v0.19.2
+   Compiling matchers v0.2.0
+   Compiling tinystr v0.8.5
+   Compiling potential_utf v0.1.6
+   Compiling tracing-subscriber v0.3.24
+   Compiling tk-encode v0.1.0
+   Compiling icu_collections v2.4.0
+   Compiling icu_locale_core v2.4.0
+   Compiling tk-serialize v0.1.0
+   Compiling icu_provider v2.4.0
+   Compiling tokenizers v1.0.0
+   Compiling icu_properties v2.4.0
+   Compiling icu_normalizer v2.4.0
+   Compiling splash-chat v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-chat)
+   Compiling idna_adapter v1.2.2
+   Compiling idna v1.1.0
+   Compiling url v2.5.9
+   Compiling tower-http v0.6.11
+   Compiling reqwest v0.13.5
+   Compiling splash-core v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-core)
+   Compiling splash-api v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/crates/splash-api)
+   Compiling rustysplashd v0.1.0 (/Volumes/T7/Projects/prometheus/splash-rs/bins/rustysplashd)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 11s

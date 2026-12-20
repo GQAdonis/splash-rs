@@ -1,0 +1,127 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running tests/p1.rs (/Volumes/T7/rust/cargo-build/24/58fa7147eccfbd/debug/build/splash-features/3a2ab512d8c2776a/out/p1-3a2ab512d8c2776a)
+2026-12-20T16:34:00.977352Z  INFO rustysplashd::serve: listening on loopback; the engine is starting port=50936 sidecar=false
+2026-12-20T16:34:01.461813Z  INFO splash_api::log: request request_id=28e2d10986a1483993dab44f3eee6ad4 method=GET path="/ready" status=503 elapsed_micros=69
+2026-12-20T16:34:01.963606Z  INFO splash_api::log: request request_id=25b26d696e91471aa517fb293c8c0539 method=GET path="/ready" status=503 elapsed_micros=62
+2026-12-20T16:34:02.286706Z  INFO splash_core::salt: install salt created
+2026-12-20T16:34:02.287392Z  INFO splash_engine::process: engine spawned pid=91962 relaunch=false
+2026-12-20T16:34:02.465654Z  INFO splash_api::log: request request_id=cde56628cc404e4d8abb648d673bf195 method=GET path="/ready" status=503 elapsed_micros=70
+2026-12-20T16:34:02.966986Z  INFO splash_api::log: request request_id=d8402ca4e9e54d0aa615313ccc6a52f1 method=GET path="/ready" status=503 elapsed_micros=67
+2026-12-20T16:34:03.495475Z  INFO splash_api::log: request request_id=e556efba86344320a3f3ed12783ffc64 method=GET path="/ready" status=503 elapsed_micros=65
+2026-12-20T16:34:04.000924Z  INFO splash_api::log: request request_id=b6d9c6a7344a4453b9a8272f8422990a method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:04.503447Z  INFO splash_api::log: request request_id=024d668fe48544bab2c917e161736169 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:05.006169Z  INFO splash_api::log: request request_id=a1b6e802b9764beabae5d23906a6fd8b method=GET path="/ready" status=503 elapsed_micros=114
+2026-12-20T16:34:05.509116Z  INFO splash_api::log: request request_id=dd72a95c333f455e86450f3bd2eee833 method=GET path="/ready" status=503 elapsed_micros=51
+2026-12-20T16:34:06.012049Z  INFO splash_api::log: request request_id=675ec6e1d36c45bfb2203bf00d637e44 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:06.515440Z  INFO splash_api::log: request request_id=d67af71d8903452f8e99ebd833c77b38 method=GET path="/ready" status=503 elapsed_micros=226
+2026-12-20T16:34:07.018060Z  INFO splash_api::log: request request_id=f176bef0aab94f25b4334c7eed2b0b19 method=GET path="/ready" status=503 elapsed_micros=55
+2026-12-20T16:34:07.520558Z  INFO splash_api::log: request request_id=84f2141431694f0f9883a0da0d41f926 method=GET path="/ready" status=503 elapsed_micros=51
+2026-12-20T16:34:08.022268Z  INFO splash_api::log: request request_id=af9bc28338b04de4b1d0edae358b4277 method=GET path="/ready" status=503 elapsed_micros=54
+2026-12-20T16:34:08.523931Z  INFO splash_api::log: request request_id=8de5d57ee91d490d94324d14887fa75f method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:09.026196Z  INFO splash_api::log: request request_id=2c45e727d59442ce9ec3e2e92f65253e method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:09.529289Z  INFO splash_api::log: request request_id=5ab566ba9f894e71bac56c235542153a method=GET path="/ready" status=503 elapsed_micros=60
+2026-12-20T16:34:10.032090Z  INFO splash_api::log: request request_id=c67f38581a414de6953d7a1efcccec65 method=GET path="/ready" status=503 elapsed_micros=61
+2026-12-20T16:34:10.533744Z  INFO splash_api::log: request request_id=e42fb57fc752471ab32ad39ab19d94b5 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:11.036045Z  INFO splash_api::log: request request_id=66ee4508ff1045e0b0fb2fdd425716f8 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:11.537623Z  INFO splash_api::log: request request_id=1b4efdfce84541b4b72a9a9774407550 method=GET path="/ready" status=503 elapsed_micros=56
+2026-12-20T16:34:12.039358Z  INFO splash_api::log: request request_id=b37319e8ef1c4a668a6117a4c57e11bc method=GET path="/ready" status=503 elapsed_micros=56
+2026-12-20T16:34:12.541671Z  INFO splash_api::log: request request_id=14e50a26d04f4b4d91e15715390bc964 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:13.043873Z  INFO splash_api::log: request request_id=924c91c3e1c74208aa5d0ada557c63b7 method=GET path="/ready" status=503 elapsed_micros=55
+2026-12-20T16:34:13.546181Z  INFO splash_api::log: request request_id=e84d1c51024d4f299a2fb944454acc5c method=GET path="/ready" status=503 elapsed_micros=67
+2026-12-20T16:34:14.049062Z  INFO splash_api::log: request request_id=02a62db94fac4e5697f3de9c8fc18748 method=GET path="/ready" status=503 elapsed_micros=146
+2026-12-20T16:34:14.550855Z  INFO splash_api::log: request request_id=344974e9b7ae40c4afa65829f8c1a837 method=GET path="/ready" status=503 elapsed_micros=56
+2026-12-20T16:34:15.053298Z  INFO splash_api::log: request request_id=0c6544993b4349b2a1d81e8de203f1be method=GET path="/ready" status=503 elapsed_micros=56
+2026-12-20T16:34:15.555937Z  INFO splash_api::log: request request_id=336793cbb81f4056a1c0277d95389fe7 method=GET path="/ready" status=503 elapsed_micros=67
+2026-12-20T16:34:16.058536Z  INFO splash_api::log: request request_id=3e60330242574145b480dbe7a4d181bf method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:16.559981Z  INFO splash_api::log: request request_id=9b69dfcaa8234f39950abda171cdfd2f method=GET path="/ready" status=503 elapsed_micros=51
+2026-12-20T16:34:17.062583Z  INFO splash_api::log: request request_id=65b94332052e4d7988fb864afba8d920 method=GET path="/ready" status=503 elapsed_micros=58
+2026-12-20T16:34:17.565145Z  INFO splash_api::log: request request_id=22971ca5010745aab19e03027243e0eb method=GET path="/ready" status=503 elapsed_micros=57
+2026-12-20T16:34:18.067777Z  INFO splash_api::log: request request_id=6553e762e36c488282e6026e9ef56fce method=GET path="/ready" status=503 elapsed_micros=55
+2026-12-20T16:34:18.569379Z  INFO splash_api::log: request request_id=3227f1c9579147ba92d02d28f421774a method=GET path="/ready" status=503 elapsed_micros=53
+2026-12-20T16:34:19.071377Z  INFO splash_api::log: request request_id=53d6a57e4dfe4816be11e04aab306823 method=GET path="/ready" status=503 elapsed_micros=53
+2026-12-20T16:34:19.573125Z  INFO splash_api::log: request request_id=d2f39cb38add4fe8a2717eb154ed3004 method=GET path="/ready" status=503 elapsed_micros=51
+2026-12-20T16:34:20.075642Z  INFO splash_api::log: request request_id=4225d02f7de2417696561509b99f96e8 method=GET path="/ready" status=503 elapsed_micros=57
+2026-12-20T16:34:20.578251Z  INFO splash_api::log: request request_id=ab1b4f354fbb4bdc8e2625d7c2633386 method=GET path="/ready" status=503 elapsed_micros=56
+2026-12-20T16:34:21.079991Z  INFO splash_api::log: request request_id=c2e891080eba452498f49d3bbb841626 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:21.582682Z  INFO splash_api::log: request request_id=547ce2b749d140c9b02ef5d6f8398978 method=GET path="/ready" status=503 elapsed_micros=55
+2026-12-20T16:34:22.084457Z  INFO splash_api::log: request request_id=2201285c59e04f80ae180b3c8b205812 method=GET path="/ready" status=503 elapsed_micros=62
+2026-12-20T16:34:22.586473Z  INFO splash_api::log: request request_id=040eb0c12a5040299d1888039e335948 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:23.087953Z  INFO splash_api::log: request request_id=60d1fe08e78e4a9f9b93076300b38b86 method=GET path="/ready" status=503 elapsed_micros=55
+2026-12-20T16:34:23.591302Z  INFO splash_api::log: request request_id=20c86900e87748d5beda58044e24f6cc method=GET path="/ready" status=503 elapsed_micros=53
+2026-12-20T16:34:24.093886Z  INFO splash_api::log: request request_id=9c46c1d7bf3340ad9da53ce1552c4400 method=GET path="/ready" status=503 elapsed_micros=90
+2026-12-20T16:34:24.594751Z  INFO splash_api::log: request request_id=aedff81dbac84d9a995aa195e1d29ce8 method=GET path="/ready" status=503 elapsed_micros=51
+2026-12-20T16:34:25.097349Z  INFO splash_api::log: request request_id=4b790621404e436896429ba6726330a2 method=GET path="/ready" status=503 elapsed_micros=58
+2026-12-20T16:34:25.598820Z  INFO splash_api::log: request request_id=a9584372fefb4f2ca7fef929ff2579a7 method=GET path="/ready" status=503 elapsed_micros=57
+2026-12-20T16:34:26.101401Z  INFO splash_api::log: request request_id=b23ae7801e424d62aa4701bb0a6e8b55 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:26.603943Z  INFO splash_api::log: request request_id=3b836e4b7d72426184dd41307e99320f method=GET path="/ready" status=503 elapsed_micros=55
+2026-12-20T16:34:27.104944Z  INFO splash_api::log: request request_id=ceaa7b673d294c63a5e1ec02361b820b method=GET path="/ready" status=503 elapsed_micros=54
+2026-12-20T16:34:27.606200Z  INFO splash_api::log: request request_id=9a6e66b139ab408c9191979c6edb506c method=GET path="/ready" status=503 elapsed_micros=55
+2026-12-20T16:34:28.109164Z  INFO splash_api::log: request request_id=18552fdf7f0747e4a6f6f9dd1644b1c7 method=GET path="/ready" status=503 elapsed_micros=54
+2026-12-20T16:34:28.611318Z  INFO splash_api::log: request request_id=8196df1b0c3a428fb982bec6cbd0537c method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:29.113745Z  INFO splash_api::log: request request_id=31aa8562444846639a2933015a37021c method=GET path="/ready" status=503 elapsed_micros=63
+2026-12-20T16:34:29.615992Z  INFO splash_api::log: request request_id=838ac4b4e6c041bcb1b12bb4de91d53d method=GET path="/ready" status=503 elapsed_micros=69
+2026-12-20T16:34:30.118583Z  INFO splash_api::log: request request_id=f1b05413a57e4a4190db37abea4aeef7 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:30.625483Z  INFO splash_api::log: request request_id=fb01f35af1704f14b36e7fce28d6f3ef method=GET path="/ready" status=503 elapsed_micros=69
+2026-12-20T16:34:31.128150Z  INFO splash_api::log: request request_id=706dc116ed8f48c9b538d05b61e4f57a method=GET path="/ready" status=503 elapsed_micros=55
+2026-12-20T16:34:31.630735Z  INFO splash_api::log: request request_id=b749c7dfe26242379f9cf2cdae965384 method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:32.132407Z  INFO splash_api::log: request request_id=3c8dc9fd2cba4812ac7ad524a3f83c67 method=GET path="/ready" status=503 elapsed_micros=54
+2026-12-20T16:34:32.634247Z  INFO splash_api::log: request request_id=d8471a38fca541a4987470e4213af49d method=GET path="/ready" status=503 elapsed_micros=54
+2026-12-20T16:34:33.137014Z  INFO splash_api::log: request request_id=a08e8aab46fd44028aad5ef708b543e6 method=GET path="/ready" status=503 elapsed_micros=101
+2026-12-20T16:34:33.639726Z  INFO splash_api::log: request request_id=6cdb6a2e1ab949bb9483a149e80c1cd3 method=GET path="/ready" status=503 elapsed_micros=59
+2026-12-20T16:34:34.142429Z  INFO splash_api::log: request request_id=615c05fa4e174b81bb5c791879a0f24e method=GET path="/ready" status=503 elapsed_micros=53
+2026-12-20T16:34:34.645012Z  INFO splash_api::log: request request_id=56e56c792d064284a42b7fc49e94dc22 method=GET path="/ready" status=503 elapsed_micros=56
+2026-12-20T16:34:35.147602Z  INFO splash_api::log: request request_id=4bd57245be204177882ae90b53d9c3b1 method=GET path="/ready" status=503 elapsed_micros=59
+2026-12-20T16:34:35.649762Z  INFO splash_api::log: request request_id=d1d94c9d7326434e995f3016075dcb7a method=GET path="/ready" status=503 elapsed_micros=89
+2026-12-20T16:34:36.152477Z  INFO splash_api::log: request request_id=595071b0dd1844acb7ab7fe1e7a8b28d method=GET path="/ready" status=503 elapsed_micros=54
+2026-12-20T16:34:36.654846Z  INFO splash_api::log: request request_id=957ea2a3477e4db7994e13235c41afa4 method=GET path="/ready" status=503 elapsed_micros=50
+2026-12-20T16:34:37.156501Z  INFO splash_api::log: request request_id=67f9562264f24f7c99f8e7aab137ba29 method=GET path="/ready" status=503 elapsed_micros=53
+2026-12-20T16:34:37.659169Z  INFO splash_api::log: request request_id=2c0092fa016043ea86569f2ef2afbd7e method=GET path="/ready" status=503 elapsed_micros=54
+2026-12-20T16:34:38.161808Z  INFO splash_api::log: request request_id=502bce5073024114ac13a8a98149cc10 method=GET path="/ready" status=503 elapsed_micros=60
+2026-12-20T16:34:38.663587Z  INFO splash_api::log: request request_id=1a8ccab0eaf24aabb7a105ff4dc33437 method=GET path="/ready" status=503 elapsed_micros=61
+2026-12-20T16:34:39.165405Z  INFO splash_api::log: request request_id=7e4396bf4072407fbfdd2a896901403e method=GET path="/ready" status=503 elapsed_micros=81
+2026-12-20T16:34:39.667120Z  INFO splash_api::log: request request_id=ec3318acfdd54d7890ec48137090496f method=GET path="/ready" status=503 elapsed_micros=60
+2026-12-20T16:34:40.168833Z  INFO splash_api::log: request request_id=8dbb060e794f49ebbf39d4b85f0462af method=GET path="/ready" status=503 elapsed_micros=60
+2026-12-20T16:34:40.670787Z  INFO splash_api::log: request request_id=e2b561d68156425d8d2b37a0493c6e6e method=GET path="/ready" status=503 elapsed_micros=50
+2026-12-20T16:34:41.172500Z  INFO splash_api::log: request request_id=da34de684ed540699f76b6db3ac2295d method=GET path="/ready" status=503 elapsed_micros=53
+2026-12-20T16:34:41.675059Z  INFO splash_api::log: request request_id=516da91b908646dc9d46d84a280c8309 method=GET path="/ready" status=503 elapsed_micros=54
+2026-12-20T16:34:42.177634Z  INFO splash_api::log: request request_id=dbfba8d0e6d74f73a956ba7881a23b37 method=GET path="/ready" status=503 elapsed_micros=61
+2026-12-20T16:34:42.680259Z  INFO splash_api::log: request request_id=bb87639c368a46a28291a46933174145 method=GET path="/ready" status=503 elapsed_micros=56
+2026-12-20T16:34:43.183285Z  INFO splash_api::log: request request_id=4db2a783c4bf46a4b03b55eb3705a5ba method=GET path="/ready" status=503 elapsed_micros=52
+2026-12-20T16:34:43.686205Z  INFO splash_api::log: request request_id=d9dd24b7ba9e42f4a6927ae417290b09 method=GET path="/ready" status=503 elapsed_micros=76
+2026-12-20T16:34:43.854711Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:44.193783Z  INFO splash_api::log: request request_id=02626c8427e3402eb79fbb2bf7847b77 method=GET path="/ready" status=503 elapsed_micros=56
+2026-12-20T16:34:44.695009Z  INFO splash_api::log: request request_id=b239b608cd1b4214a76a1b95b8c5937e method=GET path="/ready" status=503 elapsed_micros=51
+2026-12-20T16:34:45.197770Z  INFO splash_api::log: request request_id=893ec699856043e6a7292fee23321f70 method=GET path="/ready" status=503 elapsed_micros=57
+2026-12-20T16:34:45.703530Z  INFO splash_api::log: request request_id=02081401e3be43968294fb4698584e62 method=GET path="/ready" status=503 elapsed_micros=59
+2026-12-20T16:34:46.073502Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:46.205928Z  INFO splash_api::log: request request_id=a8cf022addc344a1a5898ba18f132ddf method=GET path="/ready" status=503 elapsed_micros=55
+2026-12-20T16:34:46.372195Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:46.412380Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:46.449855Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:46.499727Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:46.563180Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:46.661216Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:46.708553Z  INFO splash_api::log: request request_id=9c1f21780d174cba902bd8a1e0034c5f method=GET path="/ready" status=503 elapsed_micros=64
+2026-12-20T16:34:46.805427Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:47.211187Z  INFO splash_api::log: request request_id=188dbb8be72448469d721098ad371efb method=GET path="/ready" status=503 elapsed_micros=53
+2026-12-20T16:34:47.375099Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:47.521612Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:47.713780Z  INFO splash_api::log: request request_id=5c35a8e37b0d4b55a9273c2de18a0c57 method=GET path="/ready" status=503 elapsed_micros=53
+2026-12-20T16:34:47.717289Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:47.961237Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:48.149450Z  INFO splash_engine::supervisor: engine state changed state="starting"
+2026-12-20T16:34:48.151046Z  INFO splash_engine::launch: engine ready pid=91962 start_ms=45863 lanes=4 max_context_tokens=1048576
+2026-12-20T16:34:48.151083Z  INFO splash_engine::supervisor: engine state changed state="ready"
+2026-12-20T16:34:48.151149Z  INFO splash_core::managed: managed engine ready engine_pid=91962 lanes=4 max_context_tokens=1048576
+2026-12-20T16:34:48.157629Z  INFO splash_core::managed: listening address published port=50936
+2026-12-20T16:34:48.157664Z  INFO rustysplashd::serve: the engine is ready port=50936
+2026-12-20T16:34:48.216268Z  INFO splash_api::log: request request_id=9895212b080f4041a780403ab5c31936 method=GET path="/ready" status=200 elapsed_micros=385
+2026-12-20T16:34:48.217847Z  INFO splash_api::log: request request_id=9aff71ab341d46849bab1991e8c38de4 method=POST path="/v1/chat/completions" status=200 elapsed_micros=808
+2026-12-20T16:34:48.462556Z  INFO splash_engine::serving: request done request_id=1 finish=Length prompt_tokens=50 completion_tokens=1 prefill_micros=243660 decode_micros=47 wall_micros=244568
+2026-12-20T16:34:48.462706Z  INFO request{request_id=9aff71ab341d46849bab1991e8c38de4}: splash_api::stream: chat completion finished completion_id=chatcmpl-9aff71ab341d46849bab1991e8c38de4 stream=true finish_reason="length" prompt_tokens=50 completion_tokens=1 prefill_micros=243660 decode_micros=47 wall_micros=244568
+2026-12-20T16:34:48.872233Z  INFO rustysplashd::serve: stopping reason="SIGTERM"
+2026-12-20T16:34:48.872470Z  INFO splash_engine::supervisor: engine state changed state="stopped"
+2026-12-20T16:34:49.322687Z  INFO splash_engine::supervisor: engine stopped pid=91962 exit=exited with status 0
+2026-12-20T16:34:49.322943Z  INFO splash_core::managed: managed engine stopped
+error: test failed, to rerun pass `-p splash-features --test p1`
+Error: gate failed

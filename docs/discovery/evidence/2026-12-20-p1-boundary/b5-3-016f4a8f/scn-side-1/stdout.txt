@@ -1,0 +1,20 @@
+Feature: A sidecar shares one engine on this Mac
+  Scenario: Two local applications share one engine
+   ✔  Given a rustysplashd sidecar that serves the installed model
+   ✔  And a Rust host program that asks for a managed engine
+   ✔  When the host streams a chat completion through the library
+   ✔  Then exactly one engine process runs below the scenario's processes
+   ✔  And the host reports that it attached to the running engine
+   ✔  And the host's generation completed
+[Summary]
+1 feature
+1 scenario (1 passed)
+6 steps (6 passed)
+{
+  "gateId": "3fe33efd19b672e2a619bf5a5a511ad82d92092546fe065f578ce6efd8d20515",
+  "outcome": "passed",
+  "exitCode": 0,
+  "durationMs": 50510,
+  "summary": "integration gate passed",
+  "revision": 557
+}
