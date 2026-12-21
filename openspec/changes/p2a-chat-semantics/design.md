@@ -10,6 +10,8 @@ Execute the intended function with the right typed arguments and return its resu
 
 ## Decisions
 
+Use independent parallel lookup_place calls for Vale Orchard and Café Orchard. On the live stream let the client read through C3 of the literal UTF-8 é and resume at A9 on its next read, without altering bytes or call order. An independent byte observer correlates both reads with the call index and the separately frozen parallel pair.
+
 Reuse the pinned MiniJinja and tokenizers path. Treat the served model, tokenizer additions, template patches, stop IDs and sampling defaults as one reviewed input. Resolve the upstream message and tool declaration rules before rendering. Share an incremental projection with whole responses, including UTF-8 boundaries, partial delimiters and buffered structured arguments. Never log the intermediate strings.
 
 Case TOOL-1 uses the temperature-zero weather exchange. Include a separate parallel pair of independent place requests so the second does not depend on the first. Correlate fragment indexes and IDs within an exchange. Never compare random IDs across runs. Reject duplicate, missing and conflicting identifiers in the consumer. Keep incomplete argument fragments out of executable results.

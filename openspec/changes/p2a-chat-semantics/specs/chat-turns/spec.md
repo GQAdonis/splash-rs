@@ -28,6 +28,13 @@ The service MUST support auto, none, required, named selection, strict tools and
 - **THEN** Use both the whole-response and streamed variant sets. Observe a real parallel multi-call response, separate argument fragments including a split multibyte character at the transport boundary and indexed interleaving at the receiving parser. Record only fragment positions and type and linkage checks. Include a truncated call and an unknown forced name.
 - **AND** Require actual observed transitions, type equality, correct forced name, strict constraints, no call under none, one or more under required, at most one when disabled, no completed invocation from a truncated argument and HTTP 400 for an unknown name. A serial-only stream leaves interleaving BLOCKED. Synthetic or replay-only fragments cannot establish live coverage.
 
+#### Scenario: TOOL-1 Reassemble UTF-8 at the receiving client
+
+- **WHEN** a client receives a live parallel stream for Vale Orchard and Café Orchard and reads through C3 of é with A9 on the next read in original order
+- **THEN** the client must reconstruct both indexed arguments from the original bytes
+- **AND** An independent byte observer correlates both reads with the call index and the separately frozen parallel pair.
+- **AND** Require the exact decoded Café Orchard at the original call index without a replacement character. Escaped-only output, a missing split or a fabricated stream leaves the split NOT_EXERCISED and blocks TOOL-1. Wrong reconstruction on a witnessed split is FAIL.
+
 Evidence is required through POST /v1/chat/completions at temperature zero, complete then streamed, with a follow-up tool result. Only the exact observed layouts qualify. Missing required live paths are BLOCKED. Missing independent references block this claim.
 
 ### Requirement: Reasoning and history separation

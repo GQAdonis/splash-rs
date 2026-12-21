@@ -28,4 +28,11 @@ Accept inline JPEG, PNG, WebP and GIF and inline base64 PDFs only for the review
 - **THEN** Use a new cold cache for each of the image and two-page PDF sets. Before document parsing a separate test-owned process must read a nonsecret scratch sentinel and connect to an isolated loopback listener. Require the actual worker under its production profile to attempt those same operations and independently witness both explicit permission denials. Only fixture resources may be targeted.
 - **AND** No attempt, ambiguous error, unreachable baseline or absent evidence blocks the confinement claim. Any permitted worker access is FAIL even with correct pixels. Require real expiry and reap, blocked sandbox launch returning 503 document_unavailable, no network on remote input, rejected overflow and exact page order, text, dimensions, reviewed pixel identities and facts. No in-server retry.
 
+#### Scenario: MEDIA-1 Render full PDF pages with Xberg inside the confined worker
+
+- **WHEN** a reader submits an inline PDF with text and vector shapes
+- **THEN** Use Xberg xberg-native-pdf for both page text and whole-page rasterization, including vector shapes, only in the restricted Rust worker.
+- **AND** Compare worker identity and resolved dependencies to the approved pins and both page outputs to independent text and RGB references.
+- **AND** Require the observed confined Xberg worker for both operations. Missing proof blocks PDF support. Any PDFium or in-process fallback is FAIL.
+
 Evidence is required through POST /v1/chat/completions with inline images and a two-page PDF on a fresh isolated cache. PDF and four image formats only. Other document types, OCR and renderer-wide equivalence are excluded. Missing independent references block this claim.

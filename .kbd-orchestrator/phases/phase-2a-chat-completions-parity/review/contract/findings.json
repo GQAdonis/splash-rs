@@ -1,38 +1,17 @@
 {
   "mode": "artifact",
-  "verdict": "BLOCK",
+  "verdict": "PASS",
   "judge_model": "gpt-6",
   "isolation_mode": "harness-native",
   "producer_model": "gpt-6",
   "cross_model_check": "same-model-collision",
-  "findings": [
-    {
-      "severity": "CRITICAL",
-      "file": "adopted-contract.json#/scenarioMatrix/2/oracle",
-      "claim": "SCHEMA-1 can pass without enforcing either mandatory regex CPU limit.",
-      "evidence": "The constrained-generation design requires “50 ms per regex match and ten seconds cumulative matching CPU.” Task 1.1 includes pattern budgets and SAFE-4 requires time limits. The SCHEMA-1 fixture has no pattern, its listed policy cases include neither limit, and its comparator measures only the five-second native mask deadline. An implementation with unlimited matching CPU can satisfy every listed assertion and mutation.",
-      "suggested_fix": "Specify bounded, independently observed challenges for the individual and cumulative matching limits, including the expected refusal or cancellation, resource release, and a separate control for an over-budget observation. Keep these outside the 50 natural completions."
-    },
-    {
-      "severity": "CRITICAL",
-      "file": "adopted-contract.json#/scenarioMatrix/4/oracle",
-      "claim": "WIRE-1 can accept a gateway that always reports zero cached and reasoning tokens or omits applicable draft metrics.",
-      "evidence": "The chat-transport requirement says “Preserve cached and reasoning counts and conditional draft metrics.” WIRE-1 schedules complete, streamed, null-option and engine-loss variants, with no required positive cache hit, nonzero reasoning count or observation triggering conditional draft metrics. The comparator checks count equality and arithmetic without requiring these conditions to occur. The other usage comparisons specify input, output and total counts only.",
-      "suggested_fix": "Require a real warm-prefix request, an enabled reasoning request and an independently observed applicable draft-metric case. Compare the field values and conditional presence against the same requests' independent observations, block missing required conditions, and independently mutate these fields while preserving aggregate totals."
-    },
-    {
-      "severity": "WARNING",
-      "file": "fixture-manifest.json",
-      "claim": "The listed TOOL-1 arguments do not exercise the required transport split within a multibyte character.",
-      "evidence": "The draft requires “a split multibyte character at the transport boundary” and blocks a missing live path. The only specified argument strings are “Vale Orchard” and “wx-371q”. The parallel pair has no specified second argument, and the reviewed bundle requirements do not specify a multibyte transport sequence.",
-      "suggested_fix": "Bind a non-ASCII argument in the independent parallel pair and require the actual transport bytes to contain a multibyte sequence. Specify how the receiving client splits those live bytes without fabricating or reordering call fragments."
-    }
-  ],
+  "findings": [],
   "checked_classes": [
-    "AT 01–05 and 11–16, 18–20. The draft separates scope, adoption, implementation, B4/B5, restoration and release. Pending owner approval, pins and independent fixture bytes are declared prerequisites. No second-environment claim is made.",
-    "AT 06–08 and 17. AGENT-1 challenges fabricated success, doubled counts, an unknown ID and the valid foreign Cedar ID following Vale. TOOL-1 challenges crossed results, missing interleaving and coerced types. SCHEMA-1 challenges matched stops, crossed associations, extra keys, wrong types and independently distinct sibling and parent rows. THINK-1 crosses history preservation with current enablement in both modes.",
-    "AT 06–08 and 17. WIRE-1 challenges a terminator without a classified failure, anonymous discovery and missing timings. MEDIA-1 challenges missing cold pixels, absent denial attempts and successful unrelated reads. LIMIT-1 distinguishes active retained bytes from upload reservations and challenges early release. HOST-1 challenges a deadline restarted after measured setup, lost error types, salt, priority, media and usage.",
-    "AT 09–10, 15, 21–22. Each scenario has a paired control command, fixed sampling and stop rules, immutable observation binding, invalidation conditions, cleanup and content restrictions. An exit code alone cannot establish sensitivity."
+    "SCHEMA-1. The draft matrix, fixture patternValidation, constrained-generation requirement and task 1.1, acceptance task 1.4 and both verification documents require a baseline and two independently timed challenges outside the 50 completions. They distinguish a 50 ms match timeout from 10 s of cumulative matching CPU, require release and recovery, and reject each accepted overrun separately under neg-schema-1.",
+    "WIRE-1. The matrix, fixture details, transport requirement and gateway task 1.2, acceptance task 1.6 and both verification documents require positive cache and reasoning observations plus active and inactive draft cases in both delivery modes. Independent counts are bound to each request. Missing activation blocks the case. The four neg-wire-1 mutations preserve totals.",
+    "TOOL-1. The matrix, parallelPair fixture, chat-turns requirement, both task 1.3 entries and both verification documents require live C3 and A9 reads at the original Caf\u00e9 Orchard call index. Escapes, fabricated bytes or a missing split cannot pass. The neg-tool-1 replacement-character mutation preserves the index.",
+    "MEDIA-1. The matrix, fixture pdfBackend and isolation, inline-vision requirement, media task 1.2, acceptance task 1.7 and both verification documents restrict Xberg text extraction and full-page rendering to the confined Rust worker. SAFE-5 retains resource caps, denial observations, startup failure and reap requirements. The neg-media-1 controls challenge omitted attempts and successful unrelated access. PDFium and in-process fallback fail.",
+    "Review was limited to the packet. No fixture bytes, runtime behavior, dependency pins, budgets or adoption were approved or exercised."
   ],
   "sycophancy_screen": {
     "reject_cap": 2,

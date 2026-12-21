@@ -10,6 +10,8 @@ Consume validated structured answers under four concurrent requests. Limit claim
 
 ## Decisions
 
+Outside the 50 natural completions use three finite, independently reviewed production cases with a capped worker and a separate host watchdog. First succeed below both limits. Then reach the 50 ms timeout on one match. Finally exceed 10 s of matching thread CPU in one validation with every match below 50 ms. Use independent monotonic match intervals and per-thread CPU deltas summed only over matches within that validation. Freeze safe triggers, caps and tolerances before adoption.
+
 Adapt cand-001, evaluating LLGuidance 1.8.0 first, and cand-002, an offline jsonschema validator. Require owner-approved pins, resolved features and independent grammar versus validator controls. Match the vocabulary, EOS, special and stop tokens against Ready. Compile bounded policies in chat. Serve keyed replies via engine and protocol with no HTTP dependency. Keep the frame reader available while bounded workers calculate masks.
 
 Require one mask row for the initial state and one per simulated token. Key by generation and both request IDs. Reply within the native five-second budget. Each row admits at least one token, LSB first. Only commits advance persistent state. Walk speculative children on independent forward copies. Rejected or stopped paths inherit their parent mask and force nothing. Cap forced sequences per row at Ready.maskRows minus one. A stop sequence may look just like a natural stop over HTTP. Correlate raw reason, match flag and control frames.

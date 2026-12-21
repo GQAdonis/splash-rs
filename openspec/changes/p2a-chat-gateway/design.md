@@ -10,6 +10,8 @@ Read correct token accounting and distinguish success from a failed stream. Keep
 
 ## Decisions
 
+In each complete and usage-enabled streamed set run a cold/warm pair sharing a reviewed prefix in one home, an enabled-reasoning turn, a draft-active turn and a draft-inactive turn. Require a positive warm hit, nonempty counted reasoning and both positive and zero draft activity. Correlate independent engine matched, drafted and accepted token counts by request ID. Count reasoning independently from the same committed tokens using the pinned tokenizer and reviewed prompt, opening, closing and tool boundaries.
+
 Keep Axum confined to splash-api. Admit uploads before extracting JSON. Separate byte retention, request lifetime, connection capacity and native queue limits. Keep totals until the last consumer releases input. Render only public core events. Describe the model endpoint, usage, unsupported fields, operator settings, media restrictions and failure recovery in the operator guidance.
 
 Preserve published 127.0.0.1 and return 403 for disallowed authority or any Origin. Require one positive length, identity encoding, JSON or application/*+json, JSON depth at most 128, and no transfer coding. Distinguish malformed 400, unsupported media 415, size 413 and capacity 503 with Retry-After. Preserve 32 default generation slots through responses and 64 additional connection slots. Confirm client-visible status at the network boundary, including rejection by the HTTP stack. Always release capacity after cancellation.

@@ -12,3 +12,7 @@ The owner signed KBD-EXIT-phase-1-rust-server-a931b7a to preserve all eight exer
 ## 2026-12-21 · Phase 2a comparison and ingress
 
 Travis selected independent, owner-reviewed synthetic cases from pinned Splash plus a real UAR place-to-weather run requiring both results and server usage. The claim is limited to those cases because Phase 0 withdrew upstream Python capture. Use isolated committed UAR 06c7a0e5 with its Liter 0c0376b gitlink, preserving the staged sibling checkout. Target configurable 128 MiB bodies with upstream aggregate and upload limits for media. KBD decisions KBD-SCOPE-phase-2a-reference-and-uar and KBD-SCOPE-phase-2a-uar-and-ingress at 590–591 record these inputs. Contract adoption remains separate.
+
+## 2026-12-21 · Phase 2a acceptance corrections and Xberg
+
+KBD-SCOPE-phase-2a-spec-review-resolution (628) selects Xberg in the confined Rust worker for both PDF text and whole-page rendering. The owner approved independent pattern timeout evidence, activated detailed usage checks and a live split of Café Orchard. These close gaps that could let an unbounded matcher, an always-zero metric or an ASCII-only stream pass. Pins, fixtures, budgets and adoption remain separate. See the [Phase 2a review guide](../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-review.md).

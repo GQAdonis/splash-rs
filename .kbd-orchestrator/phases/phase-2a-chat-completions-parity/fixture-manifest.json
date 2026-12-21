@@ -110,7 +110,12 @@
         "strict",
         "cutoff mid-argument"
       ],
-      "required": "Frozen full request and expected render bytes, token IDs, argument types and indexed delta sequences derived without using RustySplash."
+      "required": "Frozen full request and expected render bytes, token IDs, argument types and indexed delta sequences derived without using RustySplash.",
+      "parallelPair": [
+        "Vale Orchard",
+        "Café Orchard"
+      ],
+      "split": "Use independent parallel lookup_place calls for Vale Orchard and Café Orchard. On the live stream let the client read through C3 of the literal UTF-8 é and resume at A9 on its next read, without altering bytes or call order. Require the exact decoded Café Orchard at the original call index without a replacement character. Escaped-only output, a missing split or a fabricated stream leaves the split NOT_EXERCISED and blocks TOOL-1. Wrong reconstruction on a witnessed split is FAIL."
     },
     "SCHEMA-1": {
       "schema": {
@@ -148,7 +153,15 @@
         "divergent siblings",
         "forced prefix longer than Ready.maskRows minus one"
       ],
-      "distinctRows": "Bind a preselected child with an independently known allowed set different from its parent. Require both expected and observed inequality before the challenge."
+      "distinctRows": "Bind a preselected child with an independently known allowed set different from its parent. Require both expected and observed inequality before the challenge.",
+      "patternValidation": {
+        "outsideSamples": true,
+        "individualTimeoutMs": 50,
+        "cumulativeThreadCpuSeconds": 10,
+        "schedule": "Outside the 50 natural completions use three finite, independently reviewed production cases with a capped worker and a separate host watchdog. First succeed below both limits. Then reach the 50 ms timeout on one match. Finally exceed 10 s of matching thread CPU in one validation with every match below 50 ms.",
+        "observer": "Use independent monotonic match intervals and per-thread CPU deltas summed only over matches within that validation. Freeze safe triggers, caps and tolerances before adoption.",
+        "outcomes": "Require termination at the individual timeout and at the first cumulative crossing respectively. For each affected completed response require HTTP 500 output_validation_failed, no success, released capacity and a healthy next request. A real accepted overrun is FAIL. Unsafe or missing fixtures, pre-evaluation refusal, a limit never reached, missing independent measurements or a watchdog kill leave enforcement BLOCKED."
+      }
     },
     "THINK-1": {
       "history": {
@@ -181,7 +194,16 @@
         "null include_usage",
         "engine loss after assistant start"
       ],
-      "model": "mlx-community/Qwen4-35B-A3B-4bit"
+      "model": "mlx-community/Qwen4-35B-A3B-4bit",
+      "details": {
+        "sets": [
+          "complete",
+          "stream usage enabled"
+        ],
+        "schedule": "In each complete and usage-enabled streamed set run a cold/warm pair sharing a reviewed prefix in one home, an enabled-reasoning turn, a draft-active turn and a draft-inactive turn. Require a positive warm hit, nonempty counted reasoning and both positive and zero draft activity.",
+        "observer": "Correlate independent engine matched, drafted and accepted token counts by request ID. Count reasoning independently from the same committed tokens using the pinned tokenizer and reviewed prompt, opening, closing and tool boundaries.",
+        "fields": "Require usage.prompt_tokens_details.cached_tokens and timings.cache_n to equal the matched prefix count and usage.completion_tokens_details.reasoning_tokens to equal the independent reasoning count. Require timings.draft_n and timings.draft_n_accepted exactly when drafted tokens exceed zero, equal to drafted and accepted counts respectively. Both must be absent when inactive. Missing activation evidence is BLOCKED. Incorrect values or field presence on observed activity are FAIL."
+      }
     },
     "MEDIA-1": {
       "pdf": [
@@ -203,7 +225,8 @@
         "GIF"
       ],
       "checks": "Figures drawn as shapes, no labels or metadata disclosing their answers. Bind exact files, orientation, grid, expected pixel digests, page order, and sandbox denial sentinels independently.",
-      "isolation": "Independent reachable file and local socket sentinels. Require an observed confined read attempt and connect attempt with permission denials, before parsing. No general or external access."
+      "isolation": "Independent reachable file and local socket sentinels. Require an observed confined read attempt and connect attempt with permission denials, before parsing. No general or external access.",
+      "pdfBackend": "Use Xberg xberg-native-pdf for both page text and whole-page rasterization, including vector shapes, only in the restricted Rust worker. Compare worker identity and resolved dependencies to the approved pins and both page outputs to independent text and RGB references. Require the observed confined Xberg worker for both operations. Missing proof blocks PDF support. Any PDFium or in-process fallback is FAIL."
     },
     "LIMIT-1": {
       "bytes": 134217728,
@@ -275,6 +298,7 @@
   "reviewBeforeAdoption": [
     "Owner confirms the target environment and these synthetic examples separately from calibration.",
     "Freeze independent prompt bytes, token IDs, allowed mask rows, schema subset, reasoning boundaries, media bytes and expected RGB digests. Bind their manifest SHA-256 before adoption. Never derive expected data from the candidate.",
-    "Confirm renderer, controls, pins, UAR tool authorization, worker and model availability, observer access, isolated storage and the finite resource budget."
+    "Confirm renderer, controls, pins, UAR tool authorization, worker and model availability, observer access, isolated storage and the finite resource budget.",
+    "Freeze the literal UTF-8 arguments, safe finite pattern workloads and measurement tolerances, prefix and reasoning references, both draft profiles and the confined Xberg worker identity."
   ]
 }

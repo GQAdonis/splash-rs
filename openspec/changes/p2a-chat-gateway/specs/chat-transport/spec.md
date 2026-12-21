@@ -28,6 +28,13 @@ The gateway MUST preserve anonymous loopback model discovery. Validate stream_op
 - **THEN** Require a credential-free GET returning 200, object list and exactly one model with ID mlx-community/Qwen4-35B-A3B-4bit from the independently identified model directory. Use that returned value directly on subsequent valid requests. Record provenance and confirm no fallback. Exercise unknown model, null options and null include_usage separately.
 - **AND** A 401, empty or wrong catalog, hardcoded substitute or unlinked request fails. Require exact message, type and code from the reviewed 404 case, 400 for null options and no usage chunk for null include_usage. Check engine-observed counts against the same requests and preserve finish timings. Never log error text.
 
+#### Scenario: WIRE-1 Report detailed usage on the same observed turns
+
+- **WHEN** a client reads complete responses and streams with usage enabled
+- **THEN** In each complete and usage-enabled streamed set run a cold/warm pair sharing a reviewed prefix in one home, an enabled-reasoning turn, a draft-active turn and a draft-inactive turn. Require a positive warm hit, nonempty counted reasoning and both positive and zero draft activity.
+- **AND** Correlate independent engine matched, drafted and accepted token counts by request ID. Count reasoning independently from the same committed tokens using the pinned tokenizer and reviewed prompt, opening, closing and tool boundaries.
+- **AND** Require usage.prompt_tokens_details.cached_tokens and timings.cache_n to equal the matched prefix count and usage.completion_tokens_details.reasoning_tokens to equal the independent reasoning count. Require timings.draft_n and timings.draft_n_accepted exactly when drafted tokens exceed zero, equal to drafted and accepted counts respectively. Both must be absent when inactive. Missing activation evidence is BLOCKED. Incorrect values or field presence on observed activity are FAIL.
+
 Evidence is required through GET /v1/models then POST /v1/chat/completions with complete responses and streams with and without usage. Covers selected error classes and order, not every SDK or timing magnitude. Missing independent references block this claim.
 
 ### Requirement: Bounded admission and recovery

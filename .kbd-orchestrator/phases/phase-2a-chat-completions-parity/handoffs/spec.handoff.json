@@ -1,6 +1,6 @@
 {
   "stage": "spec",
-  "completedAt": "2026-12-21T16:54:51Z",
+  "completedAt": "2026-12-21T17:02:55Z",
   "outputs": [
     "openspec/changes/p2a-chat-semantics/proposal.md",
     "openspec/changes/p2a-constrained-generation/proposal.md",
@@ -13,10 +13,13 @@
     "fixture-manifest.json",
     "calibration.json",
     "research/xberg.md",
-    "review/spec/findings.json"
+    "contract-review.md",
+    "review/contract/resolution.md",
+    "review/contract/findings.json",
+    "review/spec/owner-resolution/findings.json"
   ],
   "nextStage": "plan",
-  "summaryForNext": "Six OpenSpec changes, 24 pending tasks and eight draft scenarios. BLOCKED for CR-30 owner disposition on SCHEMA-1 regex limits and WIRE-1 detailed usage after two revisions, plus the TOOL-1 multibyte warning. Read specification.md before Plan, preserve the proposed Xberg worker, additive Attach fields and review prerequisites, and do not adopt or execute from this draft.",
+  "summaryForNext": "Review contract-review.md first. Decision 628 resolves the two CR-30 findings and TOOL-1 warning and selects confined Xberg. Six OpenSpec changes, 24 pending tasks, eight draft cases and 39 control rejections. Fresh focused confirmation and canonical-owner lint passed. Before adoption finalize independent fixture bundles, timing tolerances, environment, pins, Attach policy and budgets. No binding, Plan, implementation or execution authority.",
   "skipped": false,
   "skipReason": null
 }

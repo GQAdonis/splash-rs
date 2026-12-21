@@ -6,7 +6,7 @@ A reader needs the visual facts in a figure as well as the text on the same page
 
 ## What Changes
 
-Use cand-003 for the four source codecs with pre-decode bounds. Bind the model processor and grid explicitly. Preserve ordered text and pixels through both public modes. Restrict PDF processing to a disposable Rust worker, a reviewed profile, empty environment, necessary resources and inherited descriptors. Reap on every exit. The engine only receives bytes for requested spans. Prefer Xberg’s xberg-native-pdf 1.5.5 for page text and rasterization without PDFium. This is a Spec-stage recommendation after the owner asked about Xberg and Rust-only processing. It supersedes the Analyze preference for cand-004 for this draft only. Verify dependency closure and fidelity before claiming equivalence. Do not load PDFium, enable OCR or broaden the format set.
+Use cand-003 for the four source codecs with pre-decode bounds. Bind the model processor and grid explicitly. Preserve ordered text and pixels through both public modes. Restrict PDF processing to a disposable Rust worker, a reviewed profile, empty environment, necessary resources and inherited descriptors. Reap on every exit. The engine only receives bytes for requested spans. Use the owner-selected Xberg crate xberg-native-pdf for page text and whole-page rasterization. Version 1.5.5 remains a candidate pending pin and dependency review. This selection supersedes cand-004. Verify dependency closure and fidelity before claiming equivalence. Do not load PDFium, enable OCR or broaden the format set.
 
 ## Capabilities
 
