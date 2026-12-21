@@ -1,0 +1,14 @@
+{
+  "stage": "analyze",
+  "completedAt": "2026-12-21T16:23:24Z",
+  "outputs": [
+    "analysis.md",
+    "library-candidates.json",
+    "decision-log.md",
+    "research/engine-boundary.md"
+  ],
+  "nextStage": "spec",
+  "summaryForNext": "Seven candidates cover A–H. Evaluate llguidance 1.8.0 first, offline jsonschema, image and conditional pdfium-render while retaining the existing stack and building the protocol adapters. Isolated same-model review (JUDGE_MODEL_COLLISION) cleared the natural-stop ambiguity and worker isolation warning on revision, with native PDF eligibility, additive Attach error fields, pins, fixtures and adoption still open.",
+  "skipped": false,
+  "skipReason": null
+}

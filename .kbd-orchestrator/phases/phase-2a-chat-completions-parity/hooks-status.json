@@ -1,1 +1,1 @@
-{"totalRuns":8,"failedRuns":0,"lastRun":{"ts":"2026-12-21T14:48:55Z","kind":"assess","edge":"after","name":"phase-2a-chat-completions-parity","hookId":"legacy-assessment-complete","layer":"builtin","mode":"augment","status":0},"lastFailure":null}
+{"totalRuns":14,"failedRuns":0,"lastRun":{"ts":"2026-12-21T16:23:27Z","kind":"analyze","edge":"after","name":"phase-2a-chat-completions-parity","hookId":"kbd-stage-writeback-analyze","layer":"builtin","mode":"augment","status":0},"lastFailure":null}

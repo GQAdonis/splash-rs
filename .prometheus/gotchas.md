@@ -73,3 +73,7 @@ The installed successor helper activated Phase 2a but left the historical projec
 ## 2026-12-21 · Phase 2a evidence
 
 The committed UAR baseline lacks the discovery note's 750 ms probe. Check anonymous discovery separately from the actual agent run. Pinned Splash skips final schema validation for length, explicit stop and tool calls. Preserve all 50 scheduled results and distinguish natural completion from an HTTP success. Attach reads typed error details and timings that a change to the upstream envelope could drop. See docs/discovery/verification.md.
+
+## 2026-12-21 · Phase 2a termination and media
+
+An engine Done reason of Stop can follow a client Stop frame. A client sequence match also becomes wire stop in the pinned server. For the 50-request schema case correlate IDs, reason codes, control frames and the match flag before counting a natural completion. Compare no content in logs. A warm image run can omit pixel requests. A named tool's forced opening can exceed a reply frame unless each run is capped at Ready.maskRows minus one. See the engine findings and Phase 2a analysis.

@@ -1,0 +1,353 @@
+{
+  "phase": "phase-2a-chat-completions-parity",
+  "generated_at": "2026-12-21T16:20:37Z",
+  "research_budget": {
+    "max_queries_per_tier": 8,
+    "max_minutes": 20,
+    "queries_used": {
+      "tier_1": 7,
+      "tier_2": 8,
+      "tier_3": 8,
+      "tier_4": 7
+    }
+  },
+  "gaps_addressed": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+  ],
+  "candidates": [
+    {
+      "id": "cand-001",
+      "name": "llguidance",
+      "kind": "library",
+      "repo_url": "https://github.com/guidance-ai/llguidance",
+      "registry": "crates",
+      "fit_for_gap": "B, C · forced and strict tools, schema masks",
+      "verdict": "adapt",
+      "license": "MIT",
+      "maintenance": {
+        "last_release": "2026-12-17T20:53:58.361989Z",
+        "stable_version": "1.11.0",
+        "rust_version": "1.87",
+        "recent_downloads": 909997,
+        "registry_checked_at": "2026-12-21"
+      },
+      "evidence": [
+        {
+          "tier": 1,
+          "source_url": "https://github.com/guidance-ai/llguidance",
+          "claim": "Structured output grammar implementation."
+        },
+        {
+          "tier": 3,
+          "source_url": "https://crates.io/crates/llguidance/1.11.0",
+          "claim": "Registry snapshot 1.11.0 released 2026-12-17, declared Rust 1.87 and MIT."
+        },
+        {
+          "tier": 4,
+          "source_url": "https://docs.rs/llguidance/1.8.0/llguidance/struct.TokenParser.html",
+          "claim": "The Rust parser compiles Lark-like grammars and computes token masks. TokenParser exposes deep_clone."
+        },
+        {
+          "tier": 2,
+          "source_url": "https://github.com/guidance-ai/llguidance/blob/main/parser/README.md",
+          "claim": "The constraint loop computes a token mask before committing a sampled token."
+        },
+        {
+          "tier": 3,
+          "source_url": "https://crates.io/crates/llguidance/1.8.0",
+          "claim": "Version 1.8.0 was not yanked and lists Rust 1.87, MIT and the lark feature."
+        }
+      ],
+      "risks": [
+        "The source records rollback cache contamination in 1.8.0. Do not reuse mutable speculative state across branches.",
+        "Token table alignment, copy costs, shared state and the five-second mask deadline are unverified. No release upgrade is inferred."
+      ],
+      "decision_rationale": "Compare 1.8.0 first because it matches the source dependency. Build a forward-only branch adapter over the existing tokenizer and private frames. A new grammar engine would still require the same integration."
+    },
+    {
+      "id": "cand-002",
+      "name": "jsonschema",
+      "kind": "library",
+      "repo_url": "https://github.com/Stranger6667/jsonschema",
+      "registry": "crates",
+      "fit_for_gap": "B, C · bounded offline response validation",
+      "verdict": "adapt",
+      "license": "MIT",
+      "maintenance": {
+        "last_release": "2026-12-20T14:50:39.125305Z",
+        "stable_version": "0.67.0",
+        "rust_version": "1.85.0",
+        "recent_downloads": 62599454,
+        "registry_checked_at": "2026-12-21"
+      },
+      "evidence": [
+        {
+          "tier": 1,
+          "source_url": "https://github.com/Stranger6667/jsonschema",
+          "claim": "Rust JSON Schema validation."
+        },
+        {
+          "tier": 3,
+          "source_url": "https://crates.io/crates/jsonschema/0.67.0",
+          "claim": "Registry snapshot 0.67.0 released 2026-12-20, declared Rust 1.85.0 and MIT."
+        },
+        {
+          "tier": 2,
+          "source_url": "https://github.com/Stranger6667/jsonschema",
+          "claim": "The options builder documents offline validation. Remote and file resolution are optional features."
+        }
+      ],
+      "risks": [
+        "Feature unification, dialect selection, unsupported keywords, recursive references and aggregate pattern costs require separate review.",
+        "Using the serving validator as the only acceptance oracle can hide a shared bug."
+      ],
+      "decision_rationale": "Use a validator independent of grammar generation. Apply the pinned strict versus best-effort policy and forbid external resolution. Use an independent acceptance oracle for any shared validation logic."
+    },
+    {
+      "id": "cand-003",
+      "name": "image",
+      "kind": "library",
+      "repo_url": "https://github.com/image-rs/image",
+      "registry": "crates",
+      "fit_for_gap": "F · JPEG, PNG, WebP and GIF preparation",
+      "verdict": "adapt",
+      "license": "MIT OR Apache-2.0",
+      "maintenance": {
+        "last_release": "2026-03-10T16:29:18.250581Z",
+        "stable_version": "0.25.10",
+        "rust_version": "1.88.0",
+        "recent_downloads": 111488656,
+        "registry_checked_at": "2026-12-21"
+      },
+      "evidence": [
+        {
+          "tier": 1,
+          "source_url": "https://github.com/image-rs/image",
+          "claim": "Rust image encoding and decoding."
+        },
+        {
+          "tier": 3,
+          "source_url": "https://crates.io/crates/image/0.25.10",
+          "claim": "Registry snapshot 0.25.10 released 2026-03-10, declared Rust 1.88.0 and MIT OR Apache-2.0."
+        },
+        {
+          "tier": 2,
+          "source_url": "https://github.com/image-rs/image/blob/main/src/io/limits.rs",
+          "claim": "Decoder limits distinguish strict dimensions from best-effort allocation limits."
+        }
+      ],
+      "risks": [
+        "Source scan work can exceed a pixel budget. A decoder limit is insufficient to establish containment.",
+        "Orientation, scaling, alpha rounding and byte equivalence to Pillow remain unverified."
+      ],
+      "decision_rationale": "Limit codecs and wrap the decoder with preflight and isolation bounds. Implement the model-specific RGB, grid, digest and pixel protocol separately."
+    },
+    {
+      "id": "cand-004",
+      "name": "pdfium-render",
+      "kind": "library",
+      "repo_url": "https://github.com/ajrcarey/pdfium-render",
+      "registry": "crates",
+      "fit_for_gap": "F · page text and raster in a restricted worker",
+      "verdict": "adapt",
+      "license": "MIT OR Apache-2.0",
+      "maintenance": {
+        "last_release": "2026-12-19T16:38:40.362164Z",
+        "stable_version": "0.9.8",
+        "rust_version": "1.70",
+        "recent_downloads": 2576243,
+        "registry_checked_at": "2026-12-21"
+      },
+      "evidence": [
+        {
+          "tier": 1,
+          "source_url": "https://github.com/ajrcarey/pdfium-render",
+          "claim": "Rust wrapper over the native PDFium library."
+        },
+        {
+          "tier": 3,
+          "source_url": "https://crates.io/crates/pdfium-render/0.9.8",
+          "claim": "Registry snapshot 0.9.8 released 2026-12-19, declared Rust 1.70 and MIT OR Apache-2.0."
+        },
+        {
+          "tier": 2,
+          "source_url": "https://github.com/ajrcarey/pdfium-render",
+          "claim": "The Rust wrapper exposes page text and bitmap rendering and can bind a specific local PDFium library."
+        },
+        {
+          "tier": 4,
+          "source_url": "https://docs.rs/pdfium-render/latest/pdfium_render/prelude/struct.Pdfium.html",
+          "claim": "The binding accepts a specified library path."
+        }
+      ],
+      "risks": [
+        "PDFium is a separate native dependency with its own license, notices, ABI, packaging and maintenance obligations.",
+        "No evidence yet of isolation on this Mac, exact fonts or page and pixel fidelity. No in-process fallback."
+      ],
+      "decision_rationale": "Preferred for matching the upstream renderer family, conditional on native dependency approval. Bind only a reviewed local build in the disposable worker."
+    },
+    {
+      "id": "cand-005",
+      "name": "hayro",
+      "kind": "library",
+      "repo_url": "https://github.com/LaurenzV/hayro",
+      "registry": "crates",
+      "fit_for_gap": "F · alternative Rust PDF rasterizer",
+      "verdict": "reference",
+      "license": "Apache-2.0 OR MIT",
+      "maintenance": {
+        "last_release": "2026-12-07T20:30:17.709464Z",
+        "stable_version": "0.10.0",
+        "rust_version": "1.92",
+        "recent_downloads": 6697126,
+        "registry_checked_at": "2026-12-21"
+      },
+      "evidence": [
+        {
+          "tier": 1,
+          "source_url": "https://github.com/LaurenzV/hayro",
+          "claim": "Rust PDF parsing and rendering crates."
+        },
+        {
+          "tier": 3,
+          "source_url": "https://crates.io/crates/hayro/0.10.0",
+          "claim": "Registry snapshot 0.10.0 released 2026-12-07, declared Rust 1.92 and Apache-2.0 OR MIT."
+        },
+        {
+          "tier": 4,
+          "source_url": "https://github.com/LaurenzV/hayro#development-state",
+          "claim": "The project documents bitmap rendering and identifies untrusted input timeouts and memory exhaustion as open problems."
+        }
+      ],
+      "risks": [
+        "Different renderer family and text path. Resource exhaustion remains possible."
+      ],
+      "decision_rationale": "Second choice for a Rust-only renderer. Do not assume equivalent text extraction, fonts or raster semantics. Keep the worker boundary."
+    },
+    {
+      "id": "cand-006",
+      "name": "lopdf",
+      "kind": "library",
+      "repo_url": "https://github.com/J-F-Liu/lopdf",
+      "registry": "crates",
+      "fit_for_gap": "F · standalone PDF processing",
+      "verdict": "reject",
+      "license": "MIT",
+      "maintenance": {
+        "last_release": "2026-12-04T04:16:06.069937Z",
+        "stable_version": "0.48.0",
+        "rust_version": "1.88",
+        "recent_downloads": 21201576,
+        "registry_checked_at": "2026-12-21"
+      },
+      "evidence": [
+        {
+          "tier": 1,
+          "source_url": "https://github.com/J-F-Liu/lopdf",
+          "claim": "Rust PDF document manipulation."
+        },
+        {
+          "tier": 3,
+          "source_url": "https://crates.io/crates/lopdf/0.48.0",
+          "claim": "Registry snapshot 0.48.0 released 2026-12-04, declared Rust 1.88 and MIT."
+        },
+        {
+          "tier": 4,
+          "source_url": "https://docs.rs/lopdf/latest/lopdf/",
+          "claim": "The crate describes PDF document manipulation. The consulted documentation does not establish a page rasterization path."
+        }
+      ],
+      "risks": [
+        "A second rasterizer would add another parsing boundary."
+      ],
+      "decision_rationale": "Reject as a standalone solution. Page text alone cannot preserve a visual-only fact."
+    },
+    {
+      "id": "cand-007",
+      "name": "mistralrs",
+      "kind": "framework",
+      "repo_url": "https://github.com/EricLBuehler/mistral.rs",
+      "registry": "crates",
+      "fit_for_gap": "A–H · replacement inference stack",
+      "verdict": "reject",
+      "license": "MIT",
+      "maintenance": {
+        "last_release": "2026-04-02T20:26:49.811989Z",
+        "stable_version": "0.8.1",
+        "rust_version": "1.88",
+        "recent_downloads": 88296,
+        "registry_checked_at": "2026-12-21"
+      },
+      "evidence": [
+        {
+          "tier": 1,
+          "source_url": "https://github.com/EricLBuehler/mistral.rs",
+          "claim": "A separate LLM inference framework."
+        },
+        {
+          "tier": 3,
+          "source_url": "https://crates.io/crates/mistralrs/0.8.1",
+          "claim": "Registry snapshot 0.8.1 released 2026-04-02, declared Rust 1.88 and MIT."
+        }
+      ],
+      "risks": [
+        "No evidence that a replacement preserves the required engine lifecycle, mask or pixel exchange."
+      ],
+      "decision_rationale": "Reject replacing the unchanged Splash engine and its private protocol. The existing daemon and public Managed and Attach API are mandatory."
+    }
+  ],
+  "build_required": [
+    {
+      "capability_gap_id": "A",
+      "need": "Real agent task and usage reconciliation",
+      "why_no_candidate": "An alternate inference framework cannot prove that isolated UAR executes both local tools with linked results, no fallback, and per-turn usage on the selected endpoint."
+    },
+    {
+      "capability_gap_id": "B",
+      "need": "Reviewed prompt, call selection, coercion, indexed deltas and replay",
+      "why_no_candidate": "The tokenizer and template pins do not define Splash's template patches, end markers, offsets, parallel attribution, finish reasons or typed argument rules."
+    },
+    {
+      "capability_gap_id": "C",
+      "need": "Bounded schema policy and exact mask replies",
+      "why_no_candidate": "A grammar library cannot enforce Splash's distinct strictness rules, simulation tree, bounded forced tokens, cancellation, and mask frame contract. A separate truth source must count all 50 natural completions at width four."
+    },
+    {
+      "capability_gap_id": "D",
+      "need": "Conversation history, reasoning separation and sampling precedence",
+      "why_no_candidate": "The model-specific template flags, delimiter handling, stream state and replay semantics cross the public library, chat and gateway."
+    },
+    {
+      "capability_gap_id": "E",
+      "need": "Transport results and accounting through the real consumer",
+      "why_no_candidate": "The stream must preserve identity, finish timings, optional metrics, errors and termination even for clients that tolerate incomplete success."
+    },
+    {
+      "capability_gap_id": "F",
+      "need": "Bounded inline media, page semantics and pixel replies",
+      "why_no_candidate": "Decoders alone cannot establish restricted execution, page order, RGB byte fidelity, placeholder spans, digest identity or cold pixel exchange."
+    },
+    {
+      "capability_gap_id": "F",
+      "need": "Isolated PDF execution and supervised cleanup",
+      "why_no_candidate": "Neither renderer supplies confinement. Evaluate the existing macOS /usr/bin/sandbox-exec mechanism from vendor/splash/server/document_worker.py:27–45,148–321 with a restricted Rust worker and supervised budgets. Reject an unrestricted subprocess. No safe network and file denial, bounded resource or cleanup evidence means PDF support remains blocked."
+    },
+    {
+      "capability_gap_id": "G",
+      "need": "Shared input retention, upload and connection admission",
+      "why_no_candidate": "The current body extractor does not provide a shared retained-byte budget, full-response slots, progress limits or control reservation."
+    },
+    {
+      "capability_gap_id": "H",
+      "need": "Equivalent public host behavior",
+      "why_no_candidate": "Neither a codec nor an HTTP library preserves typed tools, usage, timings, errors and ownership across Managed and Attach by itself."
+    }
+  ]
+}

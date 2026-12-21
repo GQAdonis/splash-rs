@@ -1,0 +1,29 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "analysis.md",
+      "claim": "Case C excludes stop results without distinguishing natural completion from a forced stop, leaving the 50-request success criterion ambiguous.",
+      "evidence": "The constraints row says \u201cRequire all 50 distinct scheduled requests at width four to complete naturally\u201d and \u201cKeep stop, length and tool-call results outside the success definition.\u201d The packet gives no qualifying finish signal or mapping between engine termination and the wire finish reason.",
+      "suggested_fix": "Name the qualifying engine termination and its wire finish reason. Distinguish natural completion from a client stop sequence, truncation and tool invocation, and specify how to observe that distinction independently."
+    },
+    {
+      "severity": "WARNING",
+      "file": "library-candidates.json",
+      "claim": "The media analysis evaluates PDF renderers but leaves the required worker isolation mechanism outside the build-versus-adopt comparison.",
+      "evidence": "Gap F requires a \u201cdisposable PDF worker\u201d and the analysis requires \u201cno network or general file access\u201d with time, memory and output bounds. Candidates 004\u2013006 cover rendering or document manipulation only. The analysis lists \u201csandbox availability\u201d as unresolved and rules out parsing in the server.",
+      "suggested_fix": "Record isolation as a distinct unresolved capability. Identify an existing host mechanism or candidate to evaluate for the required restrictions, and state what evidence would block PDF support if no mechanism qualifies."
+    }
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

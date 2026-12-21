@@ -1,0 +1,21 @@
+{
+  "mode": "artifact",
+  "verdict": "PASS",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [],
+  "checked_classes": [
+    "Build versus adoption \u2014 the analysis separates reusable codecs, grammar, validation and sandbox mechanisms from the Splash-specific work required for A\u2013H.",
+    "Candidate evaluation \u2014 all seven entries include a verdict, rationale, risks, license and dated maintenance evidence.",
+    "Landscape evidence \u2014 versioned registry links support release claims. The analysis distinguishes the upstream LLGuidance version from the latest release and leaves runtime equivalence open.",
+    "Missing solution categories \u2014 the packet considers reuse of the service, replacement inference, native and Rust PDF rendering, worker containment, and independent validation.",
+    "Assessment and constraint conflicts \u2014 the recommendations retain the unchanged engine, public core, isolated UAR task and ingress limits. Native PDF approval, error extensions and contract adoption remain open."
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}
