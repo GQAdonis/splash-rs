@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 1,
+  "kind": "kbd.closure-view",
+  "generatedAt": "2026-12-21T14:33:43.227Z",
+  "authority": "derived view; the canonical disposition recorded by prometheus kbd phase close is authoritative",
+  "phaseId": "phase-1-rust-server",
+  "contractVersion": "2",
+  "contractDigest": "016f4a8fc0b0905d251d48a3e389eed25397314a146b2871bdd0584f78964e8c",
+  "operatorExit": {
+    "schemaVersion": "1",
+    "kind": "kbd.scope-authority",
+    "namespace": "prometheus-kbd-scope-amendment",
+    "action": "supersede-exit",
+    "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+    "runId": "phase-0-discovery-20261218T185557Z",
+    "phaseId": "phase-1-rust-server",
+    "boundContractDigest": "016f4a8fc0b0905d251d48a3e389eed25397314a146b2871bdd0584f78964e8c",
+    "operatorDecision": {
+      "reference": "KBD-EXIT-phase-1-rust-server-a931b7a",
+      "text": "Close Phase 1 on candidate a931b7a by operator decision. Preserve all eight exercised PASS verdicts with no withdrawals. Accept the stated limits on cumulative budget accounting. This records CLOSED_SUPERSEDED. Starting Phase 2a requires separate signed authority."
+    },
+    "exercised": [
+      {
+        "id": "PROTO-1",
+        "verdict": "PASS",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/scn-proto-1/receipt.json",
+            "sha256": "781bbc4117c9f22de1963bd172cc3c3af6283ab33d0fe5bdf238c913f4f25868"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/scn-proto-1/stdout.txt",
+            "sha256": "e4c9be5af5ce287ccd6698f2678f42c91ec9b644260d059287d3794beb802186"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/scn-proto-1/stderr.txt",
+            "sha256": "a7dab554f661bc2c52d21c0abcdf74c735d6ce8124855e62bd2dc1fa270f7270"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/neg-proto-1/receipt.json",
+            "sha256": "22cbfd4cc12f4923dac6e8ed644d4b3b5bbdd05380d9f2e9d6c8457e8d653c1b"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/neg-proto-1/stdout.txt",
+            "sha256": "fb8bae0bdf64a824bcbe226a5d29d081a571ea76aa033ab4185ddcf11cc1868e"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/neg-proto-1/stderr.txt",
+            "sha256": "d95f1b3f80af2285c470aa9cd9a48ef71c134be1a75aad05ad74274b0e1ff2b8"
+          },
+          {
+            "path": ".kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3-refreshed.json",
+            "sha256": "36ebddfdcc5e790ed5d975ac41f6a63b2f97d8ea970823adea0f2b54e3c84f84"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/boundary-results.json",
+            "sha256": "875b05f01f893b1a77db15ddab2f6a63507a3ec739d8436947b0bd81ea018d72"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/candidate.json",
+            "sha256": "3f42432d33e40eea109b03aef20cc71c998e90cd0277921a88bc10756abfe9cb"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/candidate.json",
+            "sha256": "366c386cfb40607973ecfdbe90c3df96c522ccc593700a85bab7408887e20c1f"
+          }
+        ],
+        "scopeRefs": [
+          "The engine frame codec reproduces upstream's golden frames"
+        ]
+      },
+      {
+        "id": "CHAT-1",
+        "verdict": "PASS",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-chat-1/receipt.json",
+            "sha256": "d21cdbe43c00a77ff3df150490a2988c98ea301f36b21e9e2539aac067c3a90e"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-chat-1/stdout.txt",
+            "sha256": "3272cfc6fb111b39272b5372ba15c02d62771dc97e4c66b7b6dfe8828bec4db3"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-chat-1/stderr.txt",
+            "sha256": "a43f44e84f2219af959f3c03fe22c8645bd7d6263557e37717a1242b9a19ea1c"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-chat-1/receipt.json",
+            "sha256": "89bb37ea95db835df63744d68226f7e51296e604bd358da5d5bdab5ee34bef15"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-chat-1/stdout.txt",
+            "sha256": "0c24a5481516ef865b58881aaa8edd07e8dc294df2f2d3eb92e178ad7c05cd3a"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-chat-1/stderr.txt",
+            "sha256": "95c93f1c871f649a1c8746a17ae96ee1fd733990eff867b69035a021b373c11f"
+          },
+          {
+            "path": ".kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3-refreshed.json",
+            "sha256": "36ebddfdcc5e790ed5d975ac41f6a63b2f97d8ea970823adea0f2b54e3c84f84"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-chat-1/chat-1.json",
+            "sha256": "54a5aa118371dedd644bb5d35fb82a8ffca24f3c5edfba1f8df6e4dabf60d0dc"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/daemon-build/stdout.txt",
+            "sha256": "fa1159d21b1224db94d88a1c15e6d2932c1c09d9539aa3aa36c333eabd0fc83f"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/daemon-build/stderr.txt",
+            "sha256": "72a467ef1b1bd47da774df3656804fa4bcc99d488a367b25d231296a193c63e9"
+          }
+        ],
+        "scopeRefs": [
+          "A user streams a chat completion through rustysplashd with no Python process running"
+        ]
+      },
+      {
+        "id": "ENG-1",
+        "verdict": "PASS",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-eng-1/receipt.json",
+            "sha256": "41549deca17528497fd916ccadce4f301a2b2026df658d78034373e68a81fad4"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-eng-1/stdout.txt",
+            "sha256": "51cd7d503e8100e5a0bb6e2c64141fcb77f9a125bfdd2b22f7d11c8e98bb08fe"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-eng-1/stderr.txt",
+            "sha256": "7371a0a90bb4aadad30890303efad9af732c33e39a60c2d1b968e3e0728a2dc2"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-eng-1/receipt.json",
+            "sha256": "eab0a66f6d89c45c82411dfd8f0db71aebdcde8b58bd3c3eb3f8d1e94015e145"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-eng-1/stdout.txt",
+            "sha256": "1ddefc2b5f6f2c8d808355363f4a9f9a46121963b1f85ed838817b2b56a1f1ba"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-eng-1/stderr.txt",
+            "sha256": "fe874aec7df7dc0408f7a2ff85afe41c80102ac26ec251558afab9303e940913"
+          },
+          {
+            "path": ".kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3-refreshed.json",
+            "sha256": "36ebddfdcc5e790ed5d975ac41f6a63b2f97d8ea970823adea0f2b54e3c84f84"
+          }
+        ],
+        "scopeRefs": [
+          "A killed engine yields engine_recovering and service resumes"
+        ]
+      },
+      {
+        "id": "LIB-1",
+        "verdict": "PASS",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-1/receipt.json",
+            "sha256": "cc7f93e13b0043b115156e71e186f92003cc2407cfa680ba04315d58bfdb598f"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-1/stdout.txt",
+            "sha256": "6e1f2467b7dd1241ebb26edf3c9fddc9e70950f46b68450122825a0982f9b39f"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-1/stderr.txt",
+            "sha256": "9df860e1faaae64aa0f75664d1fc5978faf06626aa212cbd19c0815d2ae541ae"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-1/receipt.json",
+            "sha256": "8f4100f9886829bf519fa446acdbd796278885671d1441fb92459ffeb59e0402"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-1/stdout.txt",
+            "sha256": "cb5e4448bbee11c87a2ecfa19ead22aa1b6ecde3e1e492c8335f6d35d877a0af"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-1/stderr.txt",
+            "sha256": "d9c4b6e372dad6c96333273058f75ef6eeb8e4d532073d4ac5d7ed5373638fca"
+          },
+          {
+            "path": ".kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3-refreshed.json",
+            "sha256": "36ebddfdcc5e790ed5d975ac41f6a63b2f97d8ea970823adea0f2b54e3c84f84"
+          }
+        ],
+        "scopeRefs": [
+          "A Rust host generates text through splash-core with no TCP listener"
+        ]
+      },
+      {
+        "id": "LIB-2",
+        "verdict": "PASS",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-2/receipt.json",
+            "sha256": "d2a7bef733632a35c2bf74b3a69a27e65469f0d6012daae6037636da3ac83d20"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-2/stdout.txt",
+            "sha256": "958600af8190dabc769d8ebfd36ca1a01200f1cb1dd0aaeaa3a2705c8fee0833"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-lib-2/stderr.txt",
+            "sha256": "a6e515916c999df587e581111d5f386ef822fdeb5d3d4beddfb69f68ee68cfba"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-2/receipt.json",
+            "sha256": "931925dba0b5bcd4a8c2bf9bc05804fde04653b5bffcc4b578498aa02be5eedd"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-2/stdout.txt",
+            "sha256": "7092422290856ca0b77afb086ae8e80aa4c13a5234f2d1cafec621dfb7f4232d"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-lib-2/stderr.txt",
+            "sha256": "4f3ee3ecafff6cd823f2ce6ec61c6c76a0467fe5704e1208b3c3ea78ff280669"
+          },
+          {
+            "path": ".kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3-refreshed.json",
+            "sha256": "36ebddfdcc5e790ed5d975ac41f6a63b2f97d8ea970823adea0f2b54e3c84f84"
+          }
+        ],
+        "scopeRefs": [
+          "Dropping a stream stops generation in the engine"
+        ]
+      },
+      {
+        "id": "LIB-3",
+        "verdict": "PASS",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/scn-lib-3/receipt.json",
+            "sha256": "16590a372be142dc68d8791a0fcd37fcb28ef73f28d4c909d4e1e74102735ad1"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/scn-lib-3/stdout.txt",
+            "sha256": "c07b51ede6708be1d689aa67946b6734b984935ccee92679fe1cbae079bf5706"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/scn-lib-3/stderr.txt",
+            "sha256": "82c8a928cd5da406fb89adbba49de291152a9a23f52f3a4a8f3c8804b2cfa529"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/neg-lib-3/receipt.json",
+            "sha256": "056386e5a926936c9f0d96cc87e9166f830f51af7e4cbb506d849e0d45f6184c"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/neg-lib-3/stdout.txt",
+            "sha256": "f59ec97a6e86c140c11b7b17dcfdee945b9c1ba775c8300be4e2a185c7cca9e5"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/neg-lib-3/stderr.txt",
+            "sha256": "eb0558ac73ea0ca86f7337c8493bc7d2dbe8186b5ae0d2a2608a72fb165bbf0a"
+          },
+          {
+            "path": ".kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3-refreshed.json",
+            "sha256": "36ebddfdcc5e790ed5d975ac41f6a63b2f97d8ea970823adea0f2b54e3c84f84"
+          }
+        ],
+        "scopeRefs": [
+          "A managed engine exits with its host"
+        ]
+      },
+      {
+        "id": "SIDE-1",
+        "verdict": "PASS",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-side-1/receipt.json",
+            "sha256": "20f36732ff866358c6ab72b539b97050d760c2ef7e7f427ea435be7349431b7e"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-side-1/stdout.txt",
+            "sha256": "9dba8b534dd25b1f1ee6e57ee5033b88fb02a041300d38b2ee19b75cf79f6cdf"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/scn-side-1/stderr.txt",
+            "sha256": "d34c83dc45cd028e124c06b5bfc0496876f8892f56aa6cc50107d2238769fb0a"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-side-1/receipt.json",
+            "sha256": "7120cead4075c1a2ee55fc0b5ddbde8359b3306635ad57e0c5643c12771b3530"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-side-1/stdout.txt",
+            "sha256": "fcddc29f64a7e4c80fa81cbddbc38af38f5446d9f917a20f464dc562a0d42688"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-20-p1-boundary/b5-3-016f4a8f/neg-side-1/stderr.txt",
+            "sha256": "d9c4b6e372dad6c96333273058f75ef6eeb8e4d532073d4ac5d7ed5373638fca"
+          },
+          {
+            "path": ".kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3-refreshed.json",
+            "sha256": "36ebddfdcc5e790ed5d975ac41f6a63b2f97d8ea970823adea0f2b54e3c84f84"
+          }
+        ],
+        "scopeRefs": [
+          "A second application attaches to a running sidecar and one engine holds the weights"
+        ]
+      },
+      {
+        "id": "SIDE-2",
+        "verdict": "PASS",
+        "evidence": [
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/scn-side-2/receipt.json",
+            "sha256": "036fa501b505bdcef104aec79c3a576cfcb0520a7bfd5a13f922a406c314f101"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/scn-side-2/stdout.txt",
+            "sha256": "8842f7b1e03308b243d1a843026584c10e892d7db842db6f947261e3c35d571b"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/scn-side-2/stderr.txt",
+            "sha256": "8b99262f9125d16b6bf600ed1206dc91254aaf6959996c5ae55da56e46786569"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/neg-side-2/receipt.json",
+            "sha256": "77686e631f93c8ab5d87c50b0d042b3d30506e76ad717e6d68f88a3486f96904"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/neg-side-2/stdout.txt",
+            "sha256": "4760efa056cde1c8592982d2b1cc64f133299d6c671204e282fc582d0ba22f94"
+          },
+          {
+            "path": "docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/neg-side-2/stderr.txt",
+            "sha256": "4806470bbcc1f6c9e9e87cbd41728116d6de2e64d179b67b4d12a1617d1ffaf3"
+          },
+          {
+            "path": ".kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3-refreshed.json",
+            "sha256": "36ebddfdcc5e790ed5d975ac41f6a63b2f97d8ea970823adea0f2b54e3c84f84"
+          }
+        ],
+        "scopeRefs": [
+          "A sidecar accepts loopback connections only"
+        ]
+      }
+    ],
+    "withdrawn": [],
+    "budgetAccounting": {
+      "class": "unmetered"
+    },
+    "limits": [
+      "All three authorized repairs were used. Five scenarios ran on 2026-12-20 and three on 2026-12-21 with their controls. All 111 recorded inputs matched candidate a931b7a96ec9bbd944589ea548094a47168681af.",
+      "Cumulative time, tool calls and no-progress cycles were incompletely metered. This operator exit cannot certify those ceilings or reset consumption.",
+      "The final candidate used a targeted daemon build. Earlier workspace lint and safety checks were not repeated. The adopted scenarios did not directly exercise a stalled peer, a blocked consumer or a localhost-only host list.",
+      "CHAT-1 measured one 4-bit stream. No concurrency, client latency, memory pressure or speed parity claim.",
+      "This decision does not authorize further execution, a release or a successor."
+    ],
+    "reason": "Preserve all eight refreshed Phase 1 PASS verdicts on a931b7a with no scope withdrawals and incomplete cumulative budget accounting.",
+    "approver": "travis@tribehealthsolutions.com",
+    "timestamp": "2026-12-21T14:26:40Z",
+    "nonce": "155120cd4c6d6dd88541534b7e039ffd"
+  },
+  "evidenceDigest": null,
+  "disposition": "CLOSED_SUPERSEDED",
+  "reason": "operator-decision",
+  "states": {
+    "implementationComplete": false,
+    "behaviorAccepted": false,
+    "releaseEligible": false,
+    "releaseAuthorized": false
+  },
+  "method": {
+    "name": "VLBV",
+    "source": "project-pin",
+    "deviation": null
+  },
+  "executedBy": null,
+  "candidate": {
+    "status": "not-recorded",
+    "recorded": null,
+    "current": null,
+    "reason": "boundary-results.json records no candidate"
+  },
+  "venue": null,
+  "preAuthorizationArtifacts": {
+    "status": "no-globs",
+    "authorizedAt": "2026-12-20T13:23:25.874Z",
+    "globs": [],
+    "scanned": 0,
+    "artifacts": []
+  },
+  "scenarios": [
+    {
+      "id": "PROTO-1",
+      "name": "The codec reproduces upstream's golden frames",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "Evidence that the Rust codec and the engine agree byte for byte before a model is loaded",
+      "mandatory": true,
+      "verdict": "PASS",
+      "currentCandidateVerdict": "PASS",
+      "evidenceRefs": null,
+      "limitations": [
+        "Covers the frames in upstream's fixture only",
+        "Does not show the built engine accepts the frames"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "upstream golden frames at vendor/splash/dev/tests/engine/protocol_golden.txt"
+      ]
+    },
+    {
+      "id": "CHAT-1",
+      "name": "A single user chats without Python",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "A person can chat with Qwen4 through the Rust server",
+      "mandatory": true,
+      "verdict": "PASS",
+      "currentCandidateVerdict": "PASS",
+      "evidenceRefs": null,
+      "limitations": [
+        "One model, one Mac, one request in flight",
+        "Says nothing about speed; the run only records it"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "ENG-1",
+      "name": "The engine recovers from a crash",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "A crash costs the user an error and a retry, not the service",
+      "mandatory": true,
+      "verdict": "PASS",
+      "currentCandidateVerdict": "PASS",
+      "evidenceRefs": null,
+      "limitations": [
+        "One crash only; the crash-loop stop is not exercised",
+        "Kill is SIGKILL from the test, not a real Metal fault"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "LIB-1",
+      "name": "A Rust host generates text with no HTTP listener",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "A Rust application can embed generation without opening a port",
+      "mandatory": true,
+      "verdict": "PASS",
+      "currentCandidateVerdict": "PASS",
+      "evidenceRefs": null,
+      "limitations": [
+        "Checks listening TCP sockets only"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "LIB-2",
+      "name": "Dropping a stream cancels generation",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "A host that stops reading stops paying for generation",
+      "mandatory": true,
+      "verdict": "PASS",
+      "currentCandidateVerdict": "PASS",
+      "evidenceRefs": null,
+      "limitations": [
+        "Cancel latency inside a GPU command is recorded, not judged"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "LIB-3",
+      "name": "A managed engine does not outlive its host",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "No engine is left holding 30 GB after an application quits or crashes",
+      "mandatory": true,
+      "verdict": "PASS",
+      "currentCandidateVerdict": "PASS",
+      "evidenceRefs": null,
+      "limitations": [
+        "SIGKILL of the host only; power loss and sleep are not covered"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "SIDE-1",
+      "name": "Two local applications share one engine",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "Two applications on one Mac do not load the weights twice",
+      "mandatory": true,
+      "verdict": "PASS",
+      "currentCandidateVerdict": "PASS",
+      "evidenceRefs": null,
+      "limitations": [
+        "Sidecar plus one host; two managed hosts with no server are not covered"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    },
+    {
+      "id": "SIDE-2",
+      "name": "A sidecar is local only",
+      "actor": "One user on the target Mac",
+      "usefulOutcome": "The model is not reachable from the network in Phase 1",
+      "mandatory": true,
+      "verdict": "PASS",
+      "currentCandidateVerdict": "PASS",
+      "evidenceRefs": null,
+      "limitations": [
+        "Probed from the same Mac, not from a second device",
+        "BLOCKED if the Mac has no non-loopback address at run time"
+      ],
+      "substitutedBoundaries": [],
+      "realCollaborators": [
+        "rustysplashd built from this workspace",
+        "engine binary /Volumes/T7/Projects/references/splash/build/splash at pin 4e1b206c",
+        "mlx-community/Qwen4-35B-A3B-4bit installed by upstream tooling",
+        "Apple M1 Max GPU",
+        "real pipes, sockets and processes"
+      ]
+    }
+  ]
+}

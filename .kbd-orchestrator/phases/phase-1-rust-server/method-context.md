@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-1-rust-server; revision: 585; status: BLOCKED.
+Method: VLBV (project-pin); phase: phase-1-rust-server; revision: 588; status: BLOCKED.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,12 +8,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-21T14:26:57.129Z",
+  "generatedAt": "2026-12-21T14:36:12.423Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-1-rust-server",
-  "sourceRevision": 585,
+  "sourceRevision": 588,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-1-rust-server",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-1-rust-server/adopted-contract.json",
@@ -169,6 +169,14 @@ This is a recovery index, not execution permission. Resolve current canonical de
         "subject": "phase-1-rust-server::p1-review-remediation",
         "sourceRevision": 313,
         "exactSignal": "Starting phase 1 out of 1: p1-review-remediation"
+      },
+      "phase:phase-2a-chat-completions-parity": {
+        "key": "phase:phase-2a-chat-completions-parity",
+        "receiptId": "acb69406c4a5702b32d53f8207ed7731323b647f3876f9a2be45c286a16b1f8e",
+        "boundary": "phase",
+        "subject": "phase-2a-chat-completions-parity",
+        "sourceRevision": 587,
+        "exactSignal": "Starting phase 3 out of 3: Chat Completions parity"
       }
     },
     "blockers": [],

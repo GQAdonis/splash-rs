@@ -65,3 +65,7 @@ A single deadline across setup and event delivery must release the response or e
 ## 2026-12-21 · Supersedes the stale evidence hold at revision 568
 
 All eight verdicts now cover a931b7a. The unsigned successor depends on the exact operator exit draft. Any change to that draft requires deriving a new predecessor key. Compare against the recorded key after signed closure. A complete scenario set does not supply missing historical budget totals.
+
+## 2026-12-21 · Signed successor
+
+The installed successor helper activated Phase 2a but left the historical project pointer and an empty proposal section. Read the canonical phase and successor, then inspect the generated goals before handing off. Never replay a signed transition to repair a stale view.

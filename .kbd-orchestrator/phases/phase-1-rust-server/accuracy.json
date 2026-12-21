@@ -1,0 +1,12 @@
+{
+  "phaseId": "phase-1-rust-server",
+  "contractAmendmentsAfterAdoption": 2,
+  "blockedCausedByContract": 0,
+  "notExercisedScenarios": 0,
+  "rejectionControlsNotExercised": 0,
+  "repairAttempts": { "used": 3, "allowed": 3 },
+  "postClosureEscapes": 0,
+  "staticQaFindings": null,
+  "independentBoundaryReview": { "high": 1, "medium": 1 },
+  "note": "At revision 586. Two independent review findings received source confirmation after repair. No separate refiner count. Cumulative time, calls and no-progress counts are incomplete."
+}

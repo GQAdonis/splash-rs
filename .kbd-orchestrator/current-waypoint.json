@@ -2,23 +2,23 @@
   "schemaVersion": "5",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 585,
-  "derivedRevision": 585,
+  "sourceRevision": 588,
+  "derivedRevision": 588,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 585
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 588
   },
   "conflictCount": 0,
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "path": [
-    "phase-1-rust-server"
+    "phase-2a-chat-completions-parity"
   ],
   "phaseIds": [
-    "phase-1-rust-server"
+    "phase-2a-chat-completions-parity"
   ],
-  "activePhaseId": "phase-1-rust-server",
-  "activePhase": "phase-1-rust-server",
-  "phase": "phase-1-rust-server",
+  "activePhaseId": "phase-2a-chat-completions-parity",
+  "activePhase": "phase-2a-chat-completions-parity",
+  "phase": "phase-2a-chat-completions-parity",
   "parentPhase": null,
   "childPointer": null,
   "change": null,
@@ -31,9 +31,9 @@
   "implementationCompleted": 21,
   "implementationTotal": 23,
   "planRevision": 1,
-  "revision": 585,
-  "exactNextCommand": "/kbd-status",
+  "revision": 588,
+  "exactNextCommand": "/kbd-assess phase-2a-chat-completions-parity",
   "nextChange": null,
   "nextTask": null,
-  "updatedAt": "2026-12-21T14:26:17.603890Z"
+  "updatedAt": "2026-12-21T14:35:29.628513Z"
 }

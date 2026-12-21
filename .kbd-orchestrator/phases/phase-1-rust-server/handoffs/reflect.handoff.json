@@ -1,0 +1,13 @@
+{
+  "stage": "reflect",
+  "completedAt": "2026-12-21T14:35:20Z",
+  "outputs": [
+    "reflection.md",
+    "accuracy.json",
+    "closure-packet.md"
+  ],
+  "nextStage": null,
+  "summaryForNext": "All eight scenarios passed on a931b7a. Operator exit CLOSED_SUPERSEDED acknowledges unmetered historical totals. Assess Chat Completions parity under a separate signed start.",
+  "skipped": false,
+  "skipReason": null
+}
