@@ -49,3 +49,9 @@ KBD-METHOD-phase-2a-bounded-fixture-calibration (633) allowed one isolated measu
 Travis authorized one additional isolated C-only series. KBD-METHOD-phase-2a-calibration-c-only (635) bound the protocol to draft 4baee5f2. KBD-SCOPE-phase-2a-calibration-c-result (636) superseded the exception on completion. Retain [the raw observations and selection](pattern-calibration-c/report.md). Disclose both 633 and 635 at closure. No additional calibration, product execution or adoption was authorized.
 
 The smallest passing input has six 4,096-letter strings. Across five observations, a 3 µs CPU budget separated the first search from the first two with at least 424 ns estimated margin. The proposed profile requires suppression of search three and recovery under the same settings. This replaces the unset C proposal in revision 634. The owner still needs to review the profiles, independent timing precision and model reachability. B4 remains once, B5 by specific authorization.
+
+## 2026-12-21 · Phase 2a fixture C approval
+
+Travis approved the proposed SCHEMA-1 C fixture from 4e71a03 in KBD-SCOPE-phase-2a-c-fixture-approved at revision 637. The normalized C object (`jq -S -c '.C'` including the newline) has SHA-256 259c1f41d3d9d898103429d812d76e16f426e5920d3019422b0727dd01013dd7. The six 4,096-letter strings separated the first search from the first two in all five calibration observations at 3 µs cumulative CPU. Keep 50 ms per search. The second search must exhaust the budget and the third must never start.
+
+This settles the C selection question in the 4e71a03 review snapshot. Keep the other fixture choices, live CPU attribution, independent precision and recovery evidence separate. The draft remains unbound. No calibration or execution authority follows.
