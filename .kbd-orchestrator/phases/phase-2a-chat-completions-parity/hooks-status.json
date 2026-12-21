@@ -1,1 +1,1 @@
-{"totalRuns":24,"failedRuns":0,"lastRun":{"ts":"2026-12-21T17:02:57Z","kind":"spec","edge":"after","name":"phase-2a-chat-completions-parity","hookId":"kbd-memory-log","layer":"builtin","mode":"augment","status":0},"lastFailure":null}
+{"totalRuns":32,"failedRuns":0,"lastRun":{"ts":"2026-12-21T23:44:42Z","kind":"plan","edge":"after","name":"phase-2a-chat-completions-parity","hookId":"legacy-plan-complete","layer":"builtin","mode":"augment","status":0},"lastFailure":null}

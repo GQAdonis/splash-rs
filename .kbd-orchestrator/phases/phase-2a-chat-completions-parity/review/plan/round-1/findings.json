@@ -1,0 +1,39 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "plan.md",
+      "line": 39,
+      "claim": "The worker round omits the mechanism required to exercise both confinement denials inside the actual PDF worker.",
+      "evidence": "MEDIA-1 requires \u201cthe actual worker under its production profile to attempt those same operations\u201d before parsing. Round 3 task 1.2 covers confined launch and parsing but assigns no worker-side action for the scratch sentinel and listener. The attempts appear only under round 6 task 1.7, whose scope excludes bins/rustysplash-document-worker/**. A separate test process proving denial cannot satisfy this oracle.",
+      "suggested_fix": "Assign the fixture-only pre-parse attempts and their independently observable outcomes to round 3 task 1.2. Specify how round 6 supplies the approved resources and correlates the observed denials to the production worker without exposing a client-controlled file or network operation."
+    },
+    {
+      "severity": "CRITICAL",
+      "file": "plan.md",
+      "line": 109,
+      "claim": "The LIMIT-1 grading instructions allow incorrect request and connection ceilings to pass.",
+      "evidence": "The analysis requires checking \u201c32 default request slots and 64 additional connection slots separately from the engine queue.\u201d The gateway design repeats those values. LIMIT-1 specifies byte reservation profiles, a slow-reader slot, control access and recovery, but no independent request or connection count at which admission must stop. A server accepting a 33rd generation request or unlimited idle connections can satisfy these checks while still rejecting excess bytes and returning EngineBusy on native queue saturation.",
+      "suggested_fix": "Map the two distinct admission boundaries to explicit observations in task 1.8. Check the last permitted and first excess admission independently of aggregate bytes and the engine queue, then require recovery. Refer any material change to the adopted oracle to Travis before execution."
+    },
+    {
+      "severity": "WARNING",
+      "file": "plan.md",
+      "line": 125,
+      "claim": "The plan leaves the separate host watchdog unassigned for the matching-budget exercise.",
+      "evidence": "The specification requires \u201ca capped worker and separate host watchdog.\u201d Round 2 mentions bounded workers and clock events. The boundary instructions give B and C rejection and cleanup deadlines but omit the separate watchdog, and the matrix says \u201cwatchdog intervention alone\u201d is BLOCKED. A stalled matcher can prevent the runner from reaching the cleanup assertions.",
+      "suggested_fix": "Assign independent host supervision to the boundary runner, specify the pre-dispatch prerequisite and cleanup responsibility, and preserve the BLOCKED verdict for watchdog intervention alone."
+    }
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

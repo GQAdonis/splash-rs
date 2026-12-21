@@ -1,0 +1,28 @@
+{
+  "mode": "artifact",
+  "verdict": "PASS",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [],
+  "checked_classes": [
+    "Ordering and dependencies \u2014 all six rounds follow the specification\u2019s predecessor chain. Production support for matcher observation, worker confinement and admission precedes executable acceptance authoring.",
+    "Scope and constraints \u2014 the plan preserves the six adopted changes, 24 tasks, owner-managed pins, immutable engine, private transport, Rust-only implementation, public core boundary and exclusions. It identifies the budget shortfall and unresolved worker route before dispatch.",
+    "Boundary packet \u2014 all 23 commands correspond to the contract in order. Each of eight mandatory scenarios has a paired negative command, immutable parent observation, independent named rejection checks, declared nondeterminism, fixed denominator and stopping rule. The packet does not reproduce the numbered AT 01\u201322 checklist, so an independent item-by-item mapping to that external checklist was unavailable.",
+    "AGENT-1 \u2014 a plausible answer without weather execution, a foreign place ID or consistently inflated usage fails against independent tool receipts and per-turn engine counters.",
+    "TOOL-1 \u2014 correctly formed arguments bound to the wrong calls, a corrupted live UTF-8 split or an incorrect finish reason fails against indexed replay, byte observations and separate live and compatibility comparisons.",
+    "SCHEMA-1 \u2014 valid JSON with a matched stop, swapped engine association, inherited wrong mask, late interruption or elapsed-time substitution fails against independent frame, mask and timing evidence. Missing active-work evidence blocks acceptance.",
+    "THINK-1 \u2014 correct visible text with omitted streamed reasoning, the wrong history marker or reasoning in arguments fails against independently observed channel offsets and the crossed flag grid.",
+    "WIRE-1 \u2014 HTTP success followed by an unclassified failure, synthetic catalog, omitted finish timings or false usage details fails against the event sequence, model identity and independent engine counts.",
+    "MEDIA-1 \u2014 correct facts from cached pixels, absent confinement attempts or successful unrelated reads cannot pass the cold-frame and independently witnessed denial requirements.",
+    "LIMIT-1 \u2014 apparent recovery with retained capacity, a fixed aggregate ceiling, late upload timeout or premature byte release fails against synchronized independent reservations, timing and refill observations.",
+    "HOST-1 \u2014 a superficially successful attached host losing media, typed overload, server salt, priority, usage or the original deadline fails against independent frame, lifecycle and timing observations.",
+    "Authority and evidence \u2014 the packet\u2019s final approval supersedes the draft handoff. Plan completion grants no implementation or B4 authority. The plan preserves historical timing misses, first-failure stops, affected-case B5 authorization, invalidation and cleanup."
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

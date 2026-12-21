@@ -5,8 +5,8 @@
     "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
     "runId": "phase-0-discovery-20261218T185557Z",
     "phaseId": "phase-2a-chat-completions-parity",
-    "planRevision": null,
-    "contractDigest": null
+    "planRevision": 1,
+    "contractDigest": "42264109bea25ec769334329068e28e7b7b652efc92c2333a93ca2bb48c340c5"
   },
   "digestNormalization": {
     "algorithm": "sha256",

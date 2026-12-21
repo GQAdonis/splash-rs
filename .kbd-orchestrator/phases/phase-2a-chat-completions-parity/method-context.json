@@ -1,25 +1,41 @@
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-21T23:32:31.299Z",
+  "generatedAt": "2026-12-21T23:35:17.811Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-2a-chat-completions-parity",
-  "sourceRevision": 640,
+  "sourceRevision": 644,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json",
     "observation": "observed",
-    "sha256": "99350e589e62536680053a61e2def6a293e35dcb53dcce2a5c888aea75b820b8",
+    "sha256": "4debdffca6a5d1557fb4508118849df645df844e1c0e16b6ab37b3472944893d",
     "contractDigest": "42264109bea25ec769334329068e28e7b7b652efc92c2333a93ca2bb48c340c5",
-    "binding": null,
+    "binding": {
+      "contractPath": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json",
+      "contractDigest": "42264109bea25ec769334329068e28e7b7b652efc92c2333a93ca2bb48c340c5",
+      "scenarioDigests": {
+        "AGENT-1": "94ec77a9c290f3d28bf73e3d11d23b8b52bdcc1b255ff382061239556fc78dd8",
+        "HOST-1": "2441d959bad0aae1d6e9351fe61f96174e40292776deeec973a58e1f963fab38",
+        "LIMIT-1": "04054fda04c969bcf78e87996eb98f1da5314ec9f2e6906d22a9402a55fe2a92",
+        "MEDIA-1": "a3bc4f2be97ed623c2eb81db3e06e82bd62094486758709812a80ea05961361e",
+        "SCHEMA-1": "5d9cee3dd2658c673832e06a81dd6b7176d098ff321e9d0317030b82fadc2669",
+        "THINK-1": "52c4c8e77855bd14e54b47923950073975f5fb2ca54b82bb6828e30602cf8f37",
+        "TOOL-1": "c935f07d9b75eec48879e19a3cd359d36326174118727cb30714162eafdd6184",
+        "WIRE-1": "1d41970e5f16740f4a234b3077ab7fc76cdca2ae8d70e08880bfaa73a00d3984"
+      },
+      "planRevision": 1,
+      "adoptionDecisionId": "contract-adoption-phase-2a-chat-completions-parity-42264109",
+      "bindingRevision": 1
+    },
     "identity": {
       "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
       "runId": "phase-0-discovery-20261218T185557Z",
       "phaseId": "phase-2a-chat-completions-parity",
-      "planRevision": null,
-      "contractDigest": null
+      "planRevision": 1,
+      "contractDigest": "42264109bea25ec769334329068e28e7b7b652efc92c2333a93ca2bb48c340c5"
     }
   },
   "selectedMethod": "VLBV",
@@ -43,7 +59,7 @@
     "Unreviewed model variants, Office documents, OCR, PDFium fallback and arbitrary network retrieval",
     "Phase 2b routes, tailnet serving, UI, release, deployment, Phase 8 and speed claims"
   ],
-  "stage": "spec",
+  "stage": "plan",
   "stageAuthority": {
     "operations": [
       "discover/define/plan within governing policy"
@@ -167,8 +183,6 @@
       "universal model obedience or arbitrary tool interception"
     ]
   },
-  "status": "BLOCKED",
-  "blockers": [
-    "contract missing canonical binding or changed since adoption"
-  ]
+  "status": "RESOLVED_REFERENCES",
+  "blockers": []
 }
