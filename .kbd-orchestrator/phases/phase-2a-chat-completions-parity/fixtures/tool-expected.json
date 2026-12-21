@@ -1,0 +1,34 @@
+{
+  "case": "TOOL-1",
+  "basis": "Independent compatibility input to the same decoder used by Attach. The real request must still use the production engine. Compatibility field counts and IDs are illustrative only.",
+  "streamId": "chatcmpl-synthetic-pair",
+  "fragmentIndexes": [
+    0,
+    1,
+    0,
+    1
+  ],
+  "indexedCalls": [
+    {
+      "index": 0,
+      "id": "call_vale",
+      "name": "lookup_place",
+      "arguments": {
+        "place": "Vale Orchard"
+      }
+    },
+    {
+      "index": 1,
+      "id": "call_cafe",
+      "name": "lookup_place",
+      "arguments": {
+        "place": "Café Orchard"
+      }
+    }
+  ],
+  "finish": "tool_calls",
+  "doneCount": 1,
+  "mutation": "Swap the final two fragment indexes. The altered bindings must reject as crossed compatibility fragments. Do not record the joined values in evidence.",
+  "live": "Use the same two place names, with unique actual IDs from the model. Bind by input place and live index, accept either call order. Observe the client read ending C3 followed by A9. Reject a replacement character. Check that follow-up results refer to the correct live IDs. Keep the compatibility and live evidence separate.",
+  "liveFinish": "Require tool_calls on completed calls in both modes, including the real two-place pair. A generic stop with valid bindings fails."
+}

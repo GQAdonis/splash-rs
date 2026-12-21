@@ -1,10 +1,10 @@
 # Phase 2a · Chat Completions parity
 
-**Draft for Travis James.** The person using UAR must be able to ask about a place, have the second local tool use the first result, read both facts and reconcile actual usage. An agent that fabricates a plausible answer is a failure even if every HTTP response is successful. The [three reviewed examples](calibration.json) apply to this draft. Fixture bytes, pins, budgets and adoption are separate decisions.
+**Draft for Travis James.** The person using UAR must be able to ask about a place, have the second local tool use the first result, read both facts and reconcile actual usage. An agent that fabricates a plausible answer is a failure even if every HTTP response is successful. The [three reviewed examples](calibration.json) apply to this draft. Decision 631 approves the policy and ceilings. Fixture bytes, exact pins and adoption await review.
 
 ## Scope and precedence
 
-The signed successor, decisions 590–591 and calibration decision 596 govern this scope. [Assessment](assessment.md), [Analyze](analysis.md), [source differences](../../../docs/discovery/verification.md#phase-2a-source-comparison--2026-12-21) and [engine constraints](research/engine-boundary.md) supply the baseline. Travis selected [Xberg](research/xberg.md) for PDF text and full-page rasterization under decision 628. Use the owner-selected Xberg crate xberg-native-pdf for page text and whole-page rasterization. Version 1.5.5 remains a candidate pending pin and dependency review. This selection supersedes cand-004. Only inline PDF and the four specified image formats are in scope. Additive typed details for Attach remain a recommendation. New dependencies require approved entries in versions.toml.
+The signed successor, decisions 590–591 and calibration decision 596 govern this scope. [Assessment](assessment.md), [Analyze](analysis.md), [source differences](../../../docs/discovery/verification.md#phase-2a-source-comparison--2026-12-21) and [engine constraints](research/engine-boundary.md) supply the baseline. Travis selected [Xberg](research/xberg.md) for PDF text and full-page rasterization under decision 628. Use xberg-native-pdf only inside the restricted worker. Version 1.5.5 remains a candidate pending pin and dependency review. This selection supersedes cand-004. Only inline PDF and the four specified image formats are in scope. Decision 631 preserves the standard OpenAI fields plus typed Attach error details. New dependencies require approved entries in versions.toml.
 
 Production changes share paths. Require the listed predecessor to finish before editing its successor. The final change owns only boundary authoring and evidence. No production work until Plan and owner adoption. No executable BDD authoring until all production is complete. No intermediate execution. No external judge, publication, deployment or successor authority.
 
@@ -42,7 +42,7 @@ Every row is mandatory if adopted. Letters trace the [discovery proposal](scenar
 
 ## Fixture and execution boundary
 
-The [fixture manifest](fixture-manifest.json) identifies the proposed host inputs, engine and client revisions, sample values and unresolved independent oracles. Before adoption, record the reviewed fixture bundle and its digest in the manifest, refresh the contract links and recheck it. An unreviewed bundle, a missing model processor, missing independent rows or pixels, or absent identity is never a permissive wildcard. No expected values can be recorded from RustySplash output. Protect the synthetic references separately from run logs.
+The [fixture manifest](fixture-manifest.json) binds the [independent data](fixtures/SHA256SUMS) and [inert pin proposal](proposed-pins.toml). Confirm the index and every member before use. Missing references, an unreviewed bundle or unavailable instrumentation block the corresponding claim. Never derive expectations from RustySplash. Protect synthetic references separately from run logs.
 
 At the owner-authorized B4 boundary use the repository root, one Cargo writer, an isolated target and a fresh mode-0700 directory under the host temporary root per run and case. Keep configuration, home, credentials, caches, UAR state, catalog and bounded scratch in it. Use read-only model files, vendored sources and isolated copies at the committed UAR and Liter revisions. Never mutate the staged sibling checkout. Restrict access to loopback and the private engine pipes. Use only the owned processes and approved control inputs. Cancel work, terminate and reap children, remove temporary settings and storage, and confirm restoration even on interruption.
 
@@ -68,10 +68,12 @@ To distinguish a real measurement from an unconditional zero, include one cold/w
 
 Missing activation evidence is BLOCKED. Wrong values on observed activity are FAIL. Independently zero cached and reasoning detail counts, drop a required draft counter and add an inapplicable one, preserving aggregate totals. Require named rejections “missed prefix hit”, “lost reasoning count”, “missing draft metric” and “spurious draft metric”.
 
-### TOOL-1 · Multibyte fragment
+### TOOL-1 · Call order and multibyte input
+
+Decision 631 accepts ordered, sequential delivery of two live calls, following the [pinned publisher](../../../docs/discovery/verification.md#phase-2a--parallel-calls-and-fragment-order). The separate [alternating SSE stream](fixtures/tool-interleaved.sse) exercises the same decoder as Attach. Require the [indexed results](fixtures/tool-expected.json). Swapping the final fragment indexes must produce “crossed compatibility fragments”. Both legs are mandatory.
 
 Use the independent parallel pair “Vale Orchard” and “Café Orchard”. Require the real argument bytes to contain the UTF-8 sequence C3 A9. Let the receiving client read through C3 and resume with A9 on the next read, preserving the original stream and call order. Confirm reconstruction of the exact string and its index. A Unicode escape or an absent split leaves that path unexercised. A fabricated stream cannot establish live coverage. Require the separate “corrupted split argument” rejection when a replacement character is reported at the correct index.
 
 ### Still pending before adoption
 
-Confirm safe, achievable fixture triggers and timing tolerances before binding. The proposed ceilings of 900 minutes, 600 tool calls, one first-run failure before stopping, three separately authorized repairs and two no-progress cycles are planning estimates, not approval. No prior phase budget was reset. No owner-decision override has been used.
+Decision 631 approves 900 minutes, 600 calls, a stop on the first failure, a maximum of three separately authorized repairs and two no-progress cycles. Preserve consumption across resumes. Before binding, review the fixture bytes and pins and resolve the [pattern trigger and timing assumptions](fixtures/pattern-profiles.json). An ordinary bounded pattern may never exhaust a matcher budget. No timing trigger or safety verdict has been observed.

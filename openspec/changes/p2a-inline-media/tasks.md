@@ -9,3 +9,5 @@ Predecessor: p2a-constrained-generation. Production work only after plan and ado
 - [ ] 1.3 Encode pixel replies, correlate missing spans with active requests, and release retained media on completion or cancellation (MEDIA-1)
 
 **1.2 · MEDIA-1** — Use Xberg xberg-native-pdf for both page text and whole-page rasterization, including vector shapes, only in the restricted Rust worker. Require the observed confined Xberg worker for both operations. Missing proof blocks PDF support. Any PDFium or in-process fallback is FAIL.
+
+**1.1 · MEDIA-1** — Independently witness rejection before raster decoding when JPEG scan count × source pixels exceeds 3,355,443,200. The 51-scan 8192 × 8192 case is within each individual maximum but exceeds the combined limit. See pinned server/images.py:193–232.

@@ -1,0 +1,325 @@
+{
+  "cases": [
+    "MEDIA-1",
+    "HOST-1"
+  ],
+  "scope": "Synthetic independent reference data for review. No candidate execution or acceptance evidence.",
+  "fileSha256": {
+    "wide.png": "e915c66dbbdb9c50fff62da52fbad6d0b144cda5282850b94dc8d9b8a996c5db",
+    "badge.webp": "a09c48213a44e35d64a7b58f4177a658232f55f123185a021df6f44880426392",
+    "cutout.png": "cd7c8ade03328200b3de543199ba45194172c7ab7e265b3a402eca1115eacb96",
+    "document-request.json": "9dcebaa2165a1d9d2ca7cf8d5b85600c6f07e316a3ee7065f9af4c41f0049b35",
+    "images-request.json": "80ac4095b399f8d9a0a2a401d09c29ba15e7630c3b095db9b6eebdb603453a7c",
+    "overflow.pdf": "f7dbda55a86109dd29f4368ee2a6fc439c8115f319269f9859d068b14c56fbea",
+    "page-1.png": "52ec605f5d96a5bfc015beb60a357de826069f8f884403728627d9b635bee3c0",
+    "page-2.png": "7341b7c8d5741d89e37141f54b05bbcf3925b1400f48280a742289b16c133ba5",
+    "pages.pdf": "0ad3bedde7f0b4c9628ac7074f3e1b2d43a32d33c2146ddb4d9064211c63633c",
+    "photo.jpg": "945afabd461c4fad9d09546ebdc7fdc746cae820602ca73fa643ac8c27d4e88d",
+    "swatch.gif": "cfdd5b44753050496aa5441ed14912a618c1768d62095ed666259e943682c6e0",
+    "jpeg-combined-work.bin": "dfc0bf6337060289dbf686853d0b4f4d5a06ae588870172fc1653adb4b802ea5",
+    "jpeg-scans.bin": "40b39fb9978139e994d3a177a03131a4171e40b1b7593d50eb6bbbda16c50056",
+    "jpeg-source-pixels.bin": "f315ef5c8ad02cdde013fd34625989a50d6e1a26af0ecce4d00654fb40bdb03a",
+    "source-pixels.bin": "f15e64cb02af5be4b299cac1d152f9f6023c9af1a79fb933d4a8e942df8ba1e7",
+    "image-bytes.bin.gz": "6d2e6ce76f0f008c97a969457c2f3db375bfdc8efc3d34e37b8f1b47f3384e73"
+  },
+  "basis": [
+    "vendor/splash/server/images.py:137–164,236–294",
+    "vendor/splash/server/documents.py:17–27,109–162,293–315",
+    "vendor/splash/server/chat_messages.py:49–64,89–111"
+  ],
+  "comparison": "Use one cold cache per request set. POST the two JSON bodies separately to /v1/chat/completions. The host equivalents use identical input bytes and ordered content. Compare exact text, grids, every raw RGB and digest, one matching nonempty reply per requested span, then the answer facts in order. Synonyms may express the same facts. A plausible answer alone earns no credit. Never put bodies or derived content into run evidence.",
+  "encoding": "Top-left row-major RGB8, no alpha, header or stride in rgbSha256. Qwen patch 16, merge 2. Grid order is height then width. Prefix two little-endian u32 grid dimensions before RGB for gridRgbSha256. Read its first sixteen bytes as two consecutive little-endian u64 values, recorded as hexadecimal strings. Each 2 × 2 patch group occupies one merged language token.",
+  "images": {
+    "request": "images-request.json",
+    "source": "Synthetic images encoded with ImageMagick 7.1.2-31. Independent expected canvases use the rectangles and colors below. Coordinates are zero-based with inclusive end points. No candidate pixels supplied expected values.",
+    "design": [
+      "EXIF orientation 6. The 320 × 224 grayscale JPEG has a black left strip 96 pixels wide on white. After clockwise rotation the first 96 rows are black.",
+      "Transparent black PNG background, opaque green x=32–223 y=32–111 and alpha 128 red x=32–223 y=144–223. White composition yields #ffffff, #00ff00 and #ff7f7f.",
+      "Lossless WebP. On yellow fill two black rectangles x=96–159 y=32–223 and x=32–223 y=96–159.",
+      "Single-frame GIF. Constant #ff00ff survives the 257 to 256 alignment resize. This case checks output geometry and color, leaving nonconstant bicubic interpolation differences unmeasured."
+    ],
+    "expected": [
+      {
+        "input": "photo.jpg",
+        "decodedWH": [
+          320,
+          224
+        ],
+        "uprightPreparedWH": [
+          224,
+          320
+        ],
+        "gridHW": [
+          20,
+          14
+        ],
+        "mergedTokens": 70,
+        "rgbBytes": 215040,
+        "rgbSha256": "0e8e745c0ce23df1e999ea9e7e16ca0917ec9637e8802e4ce011639de3b4fc9c",
+        "headerHex": "140000000e000000",
+        "gridRgbSha256": "0f2800be3458d1fa51d04f9ebdfa2c89b653d228c97123c948cc8d70b139b355",
+        "digestLo": "0xfad15834be00280f",
+        "digestHi": "0x892cfabd9e4fd051",
+        "fact": "black band across the top of a white portrait"
+      },
+      {
+        "input": "cutout.png",
+        "decodedWH": [
+          256,
+          256
+        ],
+        "uprightPreparedWH": [
+          256,
+          256
+        ],
+        "gridHW": [
+          16,
+          16
+        ],
+        "mergedTokens": 64,
+        "rgbBytes": 196608,
+        "rgbSha256": "906b5c4d5053bd1d0add0f3606dab58a5314e81952cc260649b681fa00e66acf",
+        "headerHex": "1000000010000000",
+        "gridRgbSha256": "e17a2c7d6adbcc7ddacdb63a6ee1ea7f14f032362296b43e03c91d6620fef724",
+        "digestLo": "0x7dccdb6a7d2c7ae1",
+        "digestHi": "0x7feae16e3ab6cdda",
+        "fact": "green bar above a pink bar against white"
+      },
+      {
+        "input": "badge.webp",
+        "decodedWH": [
+          256,
+          256
+        ],
+        "uprightPreparedWH": [
+          256,
+          256
+        ],
+        "gridHW": [
+          16,
+          16
+        ],
+        "mergedTokens": 64,
+        "rgbBytes": 196608,
+        "rgbSha256": "e6a861e376c3dbe3b864ea783190c68d7ca40bbb1bf6f7539381f525edf00e8a",
+        "headerHex": "1000000010000000",
+        "gridRgbSha256": "a53cba6f1c836be3f88070133d303348a1add4a7e0521b6f29edf87b6231b0da",
+        "digestLo": "0xe36b831c6fba3ca5",
+        "digestHi": "0x4833303d137080f8",
+        "fact": "black plus on a yellow field"
+      },
+      {
+        "input": "swatch.gif",
+        "decodedWH": [
+          257,
+          257
+        ],
+        "uprightPreparedWH": [
+          256,
+          256
+        ],
+        "gridHW": [
+          16,
+          16
+        ],
+        "mergedTokens": 64,
+        "rgbBytes": 196608,
+        "rgbSha256": "0930d3eafcd560d89c4ebf99eca11e9434aa6d8611a4bd73b63124df5f7333bd",
+        "headerHex": "1000000010000000",
+        "gridRgbSha256": "f420ed616f8c3a334f3e533c9eeb489e6403b5a9814eae177cce07bcf8297a4a",
+        "digestLo": "0x333a8c6f61ed20f4",
+        "digestHi": "0x9e48eb9e3c533e4f",
+        "fact": "solid magenta"
+      }
+    ]
+  },
+  "document": {
+    "request": "document-request.json",
+    "input": "pages.pdf",
+    "design": "Synthetic vector PDF 1.4 with no embedded images. 192 × 144 points per page rendered at 2 pixels per point. Each visible 5 × 7 grid heading has a matching selectable text layer using PDF text rendering mode 3. The circles consist of filled horizontal vector strips. No text describes the figures.",
+    "source": "Poppler 26.09.0 pdftotext for extracted headings and pdftocairo at 144 dpi for the reference rasters. Ghostscript 10.04.0 at 144 dpi (ppmraw) independently yielded identical RGB hashes. The PNG references are comparison data only. Never send them as substitutes for PDF input.",
+    "limits": "Other rendering paths can differ at edges, including the default pdftoppm rasterizer. The target is the frozen RGB on these aligned pages only. A candidate mismatch fails this case. Text layer recovery and rendering in Xberg remain unexercised.",
+    "expected": [
+      {
+        "page": 1,
+        "text": "Orchard 37",
+        "textBeforeImage": "PDF page 1:\nOrchard 37\n",
+        "referenceRaster": "page-1.png",
+        "decodedWH": [
+          384,
+          288
+        ],
+        "uprightPreparedWH": [
+          384,
+          288
+        ],
+        "gridHW": [
+          18,
+          24
+        ],
+        "mergedTokens": 108,
+        "rgbBytes": 331776,
+        "rgbSha256": "d819c5ec3d0dabf65678f326a1fdde4de7b20b317944136d6833f9d9d7ffbbe9",
+        "headerHex": "1200000018000000",
+        "gridRgbSha256": "ade582efbf4b7c9d21f43c106bb50801ead8b1c889200ccaf068e319d3a16e1d",
+        "digestLo": "0x9d7c4bbfef82e5ad",
+        "digestHi": "0x0108b56b103cf421",
+        "fact": "three red squares"
+      },
+      {
+        "page": 2,
+        "text": "Harbour 82",
+        "textBeforeImage": "PDF page 2:\nHarbour 82\n",
+        "referenceRaster": "page-2.png",
+        "decodedWH": [
+          384,
+          288
+        ],
+        "uprightPreparedWH": [
+          384,
+          288
+        ],
+        "gridHW": [
+          18,
+          24
+        ],
+        "mergedTokens": 108,
+        "rgbBytes": 331776,
+        "rgbSha256": "78cbcfa4af7cdf516a15bb8f9b8d8237cf3eb9a473d073e279baa8fcc85a6baa",
+        "headerHex": "1200000018000000",
+        "gridRgbSha256": "22a599973adae40f68cc4b900c38e5c4b9e81c17d62e1a58f5795196c01dad40",
+        "digestLo": "0x0fe4da3a9799a522",
+        "digestHi": "0xc4e5380c904bcc68",
+        "fact": "two blue circles"
+      }
+    ]
+  },
+  "rejections": {
+    "base": "document-request.json, replacing only the file part for one isolated subcase at a time.",
+    "pageOverflow": "Supply overflow.pdf as the inline PDF. This is a valid 65-page blank document over the 64-page limit. Expect HTTP 400 and no engine dispatch.",
+    "malformed": {
+      "type": "file",
+      "file": {
+        "file_data": "data:application/pdf;base64,!"
+      },
+      "expectedStatus": 400
+    },
+    "remote": {
+      "type": "file",
+      "file": {
+        "file_url": "https://fixture.invalid/pages.pdf"
+      },
+      "expectedStatus": 400,
+      "fetchAttempts": 0
+    },
+    "unavailableSandbox": "For the original two-page input in a fresh root expect 503 document_unavailable on a blocked worker launch. No local fallback."
+  },
+  "preDecodeRejections": {
+    "basis": [
+      "vendor/splash/server/images.py:114–145,193–232",
+      "vendor/splash/server/frontend.py:397–407",
+      "vendor/splash/server/documents.py:293–301"
+    ],
+    "request": "One fresh case at a time. For each image retain the text part of images-request.json and add just one image_url with the specified inline base64 input. Stay below the 128 MiB body limit. For the file case preserve the entire original valid PDF request and add only the specified field.",
+    "expectedStatus": 400,
+    "observation": "Require the listed reason and an independent observation of that exact guard before raster decode, scaling or dispatch. A generic malformed input rejection or transport error cannot pass. Require zero external file or network attempts, PDF launches, pixel deliveries and engine submissions. Require all charged bytes, permits and temporary resources released and subsequent service usable. Keep only reason IDs, counts and comparison flags.",
+    "largeInputs": "The .bin files are boundary fixtures, excluded from normal previews. Require owner review, exact hashes and independent header, byte and scan counts before use. Supervise byte, memory and time limits. Do not expand large rasters. Missing safe inputs, ambiguous attribution or watchdog termination blocks the claim.",
+    "cases": [
+      {
+        "id": "file-id",
+        "base": "document-request.json",
+        "add": {
+          "/messages/0/content/1/file/file_id": "fixture-local-id"
+        },
+        "reason": "file_id and file_url are not supported; use inline file_data"
+      },
+      {
+        "id": "aspect",
+        "input": "wide.png",
+        "width": 201,
+        "height": 1,
+        "maximum": 200,
+        "reason": "absolute aspect ratio must be at most 200"
+      },
+      {
+        "id": "image-bytes",
+        "format": "PNG",
+        "dimensions": [
+          256,
+          256
+        ],
+        "decodedFileBytes": 33554433,
+        "maximum": 33554432,
+        "reason": "image exceeds the size limit",
+        "input": "image-bytes.bin.gz",
+        "rawSha256": "f55f4c27316bdab88b9398bc04e1f04b66f3bcb9d77bbfafd323c7edcfe90bf2",
+        "unpack": "Only this input uses gzip for storage. Stream through an exact 33,554,433 byte output cap and verify raw hash before base64. Send a regular inline PNG with identity HTTP encoding."
+      },
+      {
+        "id": "source-pixels",
+        "format": "PNG",
+        "dimensions": [
+          8192,
+          4097
+        ],
+        "pixels": 33562624,
+        "maximum": 33554432,
+        "maximumFileBytes": 33554432,
+        "reason": "source image exceeds the pixel limit: 33562624 pixels > 33554432 for a PNG image, 67108864 for a JPEG",
+        "input": "source-pixels.bin"
+      },
+      {
+        "id": "jpeg-source-pixels",
+        "format": "JPEG",
+        "dimensions": [
+          8192,
+          8193
+        ],
+        "pixels": 67117056,
+        "maximum": 67108864,
+        "scans": 1,
+        "maximumFileBytes": 33554432,
+        "reason": "source image exceeds the pixel limit: 67117056 pixels > 67108864 for a JPEG image",
+        "input": "jpeg-source-pixels.bin"
+      },
+      {
+        "id": "jpeg-scans",
+        "format": "JPEG",
+        "dimensions": [
+          256,
+          256
+        ],
+        "scans": 101,
+        "maximum": 100,
+        "maximumFileBytes": 1048576,
+        "reason": "Could not process image",
+        "input": "jpeg-scans.bin"
+      },
+      {
+        "id": "jpeg-combined-work",
+        "format": "JPEG",
+        "dimensions": [
+          8192,
+          8192
+        ],
+        "pixels": 67108864,
+        "scans": 51,
+        "scanPixels": 3422552064,
+        "maximum": 3355443200,
+        "maximumFileBytes": 33554432,
+        "reason": "Could not process image",
+        "input": "jpeg-combined-work.bin"
+      }
+    ],
+    "provenance": [
+      "Uniform samples from bounded PBM/PGM streams encoded with Netpbm or libjpeg-turbo. Inspect source dimensions from IHDR or SOF. Grayscale JPEGs contain no embedded previews. Count SOS markers before EOI. No candidate decoder used.",
+      "Byte limit PNG is a 256-square one-bit sample with one ignored private ancillary chunk for exact size. Independently measured raw length and SHA-256. For the two large JPEGs the observed marker counts are 1 and 51. Neither large raster was decoded.",
+      "Small 101-scan sample combines two disjoint AC band groups for the same 256-square grayscale plane and one common DC scan. Its 101 SOS markers and exact decoded grayscale match were checked independently. No large multi-scan decode was attempted."
+    ]
+  },
+  "confinement": {
+    "file": "Outside the allowed worker directory in the isolated run root create a file named denied-sentinel.txt containing exactly the ASCII bytes MEDIA-1. Keep a test-owned loopback listener on an ephemeral port at 127.0.0.1.",
+    "control": "Independently establish both resources are accessible before the confined attempts. Require an observed permission denial on each matching attempt by the actual production-profile worker before parsing. Missing attempts or ambiguous errors block the claim. Any successful prohibited access fails. Reap all owned processes and remove both resources.",
+    "expiry": "Require actual independent deadline and reap receipts under the contract. Static documents alone establish no resource or confinement result."
+  }
+}

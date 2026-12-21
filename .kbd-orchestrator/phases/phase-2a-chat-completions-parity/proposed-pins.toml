@@ -1,0 +1,99 @@
+# Inert Phase 2a review data. No workspace or authoritative pins are changed.
+# Only the four candidate names in [pins] have owner approval as candidates.
+# Feature requests apply to direct edges. Review the effective graph separately.
+
+[proposal]
+phase = "phase-2a-chat-completions-parity"
+registry = "https://crates.io"
+observed = "2026-12-21"
+binding = false
+workspace_rust = "1.100.1"
+
+[pins]
+llguidance = "1.8.0"
+jsonschema = "0.67.0"
+image = "0.25.10"
+xberg-native-pdf = "1.5.5"
+
+# Separate owner decision required for these two additions.
+[supporting_candidates]
+base64 = "0.23.1"
+sha2 = "0.11.3"
+
+[package.llguidance]
+consumer = "splash-chat"
+exact_requirement = "=1.8.0"
+default-features = false
+features = ["lark", "referencing"]
+published_rust_version = "1.87"
+license = "MIT"
+latest_stable_at_review = "1.11.0"
+yanked_at_review = false
+registry_record = "https://crates.io/api/v1/crates/llguidance/1.8.0"
+archive = "https://static.crates.io/crates/llguidance/llguidance-1.8.0.crate"
+sha256 = "207e72ede15e79f1e7a7f0e2683387da031c1931f6de650020afb80c571efb67"
+
+[package.jsonschema]
+consumer = "splash-chat"
+exact_requirement = "=0.67.0"
+default-features = false
+features = []
+published_rust_version = "1.85.0"
+license = "MIT"
+latest_stable_at_review = "0.67.0"
+yanked_at_review = false
+registry_record = "https://crates.io/api/v1/crates/jsonschema/0.67.0"
+archive = "https://static.crates.io/crates/jsonschema/jsonschema-0.67.0.crate"
+sha256 = "061b5844292e0a0d04dd380535a212efb4bf30a8fc1bb08bbef2a91f2dd880fd"
+
+[package.image]
+consumer = "splash-chat"
+exact_requirement = "=0.25.10"
+default-features = false
+features = ["jpeg", "png", "webp", "gif"]
+published_rust_version = "1.88.0"
+license = "MIT OR Apache-2.0"
+latest_stable_at_review = "0.25.10"
+yanked_at_review = false
+registry_record = "https://crates.io/api/v1/crates/image/0.25.10"
+archive = "https://static.crates.io/crates/image/image-0.25.10.crate"
+sha256 = "85ab80394333c02fe689eaf900ab500fbd0c2213da414687ebf995a65d5a6104"
+
+[package.xberg-native-pdf]
+consumer = "rustysplash-document-worker"
+exact_requirement = "=1.5.5"
+default-features = false
+features = []
+published_rust_version = "1.99"
+license = "MIT"
+latest_stable_at_review = "1.5.5"
+yanked_at_review = false
+registry_record = "https://crates.io/api/v1/crates/xberg-native-pdf/1.5.5"
+archive = "https://static.crates.io/crates/xberg-native-pdf/xberg-native-pdf-1.5.5.crate"
+sha256 = "bb365ad778a921ba71168f6b6103d069693db0dd04fe343ff206631c6f927944"
+
+[package.base64]
+consumer = "splash-chat"
+exact_requirement = "=0.23.1"
+default-features = false
+features = ["std"]
+published_rust_version = "1.71.0"
+license = "MIT OR Apache-2.0"
+latest_stable_at_review = "0.23.1"
+yanked_at_review = false
+registry_record = "https://crates.io/api/v1/crates/base64/0.23.1"
+archive = "https://static.crates.io/crates/base64/base64-0.23.1.crate"
+sha256 = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
+
+[package.sha2]
+consumer = "splash-chat"
+exact_requirement = "=0.11.3"
+default-features = false
+features = []
+published_rust_version = "1.88"
+license = "MIT OR Apache-2.0"
+latest_stable_at_review = "0.11.3"
+yanked_at_review = false
+registry_record = "https://crates.io/api/v1/crates/sha2/0.11.3"
+archive = "https://static.crates.io/crates/sha2/sha2-0.11.3.crate"
+sha256 = "820083d430c52864bf834423fc988cbcf61685d6f9d22a765a64e3f6cfe3521c"

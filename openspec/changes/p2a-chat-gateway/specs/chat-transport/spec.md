@@ -35,6 +35,11 @@ The gateway MUST preserve anonymous loopback model discovery. Validate stream_op
 - **AND** Correlate independent engine matched, drafted and accepted token counts by request ID. Count reasoning independently from the same committed tokens using the pinned tokenizer and reviewed prompt, opening, closing and tool boundaries.
 - **AND** Require usage.prompt_tokens_details.cached_tokens and timings.cache_n to equal the matched prefix count and usage.completion_tokens_details.reasoning_tokens to equal the independent reasoning count. Require timings.draft_n and timings.draft_n_accepted exactly when drafted tokens exceed zero, equal to drafted and accepted counts respectively. Both must be absent when inactive. Missing activation evidence is BLOCKED. Incorrect values or field presence on observed activity are FAIL.
 
+#### Scenario: Typed errors survive transport
+
+- **WHEN** a request encounters real queue saturation or an engine rejection
+- **THEN** Keep the OpenAI error message, type and code. Preserve engine_code, retryable and retry_after_seconds when applicable. Compare Attach recovery to Managed using fixtures/wire.json, including 503 frontend_overloaded as EngineBusy. Pass engine messages only to the requester and never log them.
+
 Evidence is required through GET /v1/models then POST /v1/chat/completions with complete responses and streams with and without usage. Covers selected error classes and order, not every SDK or timing magnitude. Missing independent references block this claim.
 
 ### Requirement: Bounded admission and recovery
@@ -64,5 +69,15 @@ The daemon MUST default to 128 MiB per request and max(512 MiB, twice the config
 - **WHEN** the operator observes the full case through the production entry
 - **THEN** Run two fixed pressure profiles sequentially. First use the 128 MiB default then a 1 MiB edge override. Second use an approved 320 MiB cap with a 640 MiB aggregate. Synchronize declared-length uploads after reservation before body delivery. From 512 MiB held, the second profile must admit a further 128 MiB. Refuse one more byte at the applicable ceiling with 503 and release all on disconnect. No large prompt reaches inference. In a separate default-profile subcase hold a real decoded structured job before completion and observe its nonzero retained charge R independently from the compact encoding of its retained response schema and other nonempty components under server/connections.py:530–559. Use no images here. With the job alive reserve 512 MiB minus R in legal chunks on other connections, then request one further byte.
 - **AND** With a 60 s outer limit, measure 30 s idle from last received byte, then a 1 MiB total deadline of 32 s from upload start with 1 KiB progress each second. With a 5 s outer deadline require clipping at 5 s. Require 408 request_timeout on readable sockets, elapsed within minus 0.25 to plus 1 s and release within 2 s of timeout or disconnect. Require monotonic server and client observations, synchronized reservation counts, a slow-reader slot held through response, control access and full recovery. Unknown synchronization blocks timing claims. Observe 503 while the job retains R, then admit that byte within 2 s after its last consumer releases the input with all filler reservations still held. Synchronize at real retention and release barriers. If those windows cannot be observed the case is BLOCKED. Distinguish retained bytes from generation slots.
+
+#### Scenario: LIMIT-1 Reject invalid HTTP framing
+
+- **WHEN** a loopback client sends each invalid framing case in limits-host.json on a fresh connection
+- **THEN** Require HTTP 400 before generation for absent, zero, identical duplicate or conflicting Content-Length and for Transfer-Encoding. Confirm no retained charge or slot remains after each rejection and a new valid request succeeds.
+
+#### Scenario: LIMIT-1 Distinguish a JSON suffix from duplicate content types
+
+- **WHEN** a client sends the same valid body on separate connections with the content-type variants in limits-host.json
+- **THEN** Require HTTP 200 and one dispatch for a single application/vnd.orchard+json. Reject duplicate Content-Type with 415 before generation. Require release and healthy follow-up for both.
 
 Evidence is required through Loopback POST /v1/chat/completions with bounded raw clients plus GET /health and GET /v1/models. Controlled local concurrency only. Excludes fleet throughput and hostile-network claims. Missing independent references block this claim.

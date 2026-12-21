@@ -1,0 +1,35 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "adopted-contract.json#/scenarioMatrix/5/oracle",
+      "claim": "A server accepting file IDs or ignoring image expansion limits can pass MEDIA-1.",
+      "evidence": "inline-vision requires rejection of file IDs without fetch and enforcement of source byte, aspect, scan and pixel limits. All media/index.json rejection cases replace a PDF part. Only a 65-page PDF exercises overflow. The four image inputs are valid and small.",
+      "suggested_fix": "Add independent file-ID and bounded over-limit image cases. Require rejection before dispatch, no external access and evidence that expansion stopped at the applicable limit."
+    },
+    {
+      "severity": "WARNING",
+      "file": "adopted-contract.json#/scenarioMatrix/6/oracle",
+      "claim": "The fixed media-type cases cannot detect rejection of valid application/*+json requests or acceptance of duplicate Content-Type headers.",
+      "evidence": "chat-transport requires a single JSON or application/*+json content type. The raw cases all use one application/json header. The only rejected type in limits-host.json is text/plain.",
+      "suggested_fix": "Add one valid application/*+json case and one duplicate Content-Type case with explicit admission, status and dispatch expectations."
+    }
+  ],
+  "checked_classes": [
+    "All four prior findings resolved in the matrix, OpenSpec and fixtures. Live mid-object stop is separate from the valid-object mutation, completed live calls require tool_calls, both THINK-1 modes include the missing variants, and raw framing covers missing, zero, repeated, conflicting and chunked lengths.",
+    "AT 01\u201305, 13, 19\u201320 checked scope, owner calibration, pending authority, execution boundaries and no portability or release claim.",
+    "AT 06\u201308, 17, 21 checked all eight comparators, independent expectations, named negative commands, actual activation, stream completion and fixed sampling. Remaining gaps are listed.",
+    "AT 09\u201312, 14\u201316, 18, 22 checked identity binding, stale evidence, attempts, exhaustion, repair authority, interruption, cleanup, closure and redaction. No operational verdict was inferred."
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

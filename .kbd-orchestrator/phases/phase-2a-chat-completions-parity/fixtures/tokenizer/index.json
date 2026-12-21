@@ -1,0 +1,1251 @@
+{
+  "basis": "Independent synthetic reference data for owner review. No candidate or Python execution. No runtime verdict.",
+  "source": {
+    "model": "mlx-community/Qwen4-35B-A3B-4bit",
+    "snapshot": "8f55c0174eea7d6ee46ccaefdc1b59b219800209",
+    "sha256": {
+      "chat_template.jinja": "33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0",
+      "tokenizer.json": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "tokenizer_config.json": "316eca8075beddb07a7b31357de252d0a208b9e550d44ec723459e46c8dafda9"
+    },
+    "splash": "4e1b206cf26bef6f6b897a04bb91c05f39651b55",
+    "renderer": "Read the snapshot chat_template.jinja at lines 55–93 and 95–227 with Splash server/chat_messages.py:118–132,204–245, chat_templates.py:159–224, frontend.py:668–714,766–783,826–862 and tool_schema.py:1466–1576. The template prints XML inside the system instructions. Its tool objects retain input key order and use JSON comma-space and colon-space separators per Transformers 5.15.1 utils/chat_template_utils.py:481–484 (source SHA-256 3125114cf05646e7bc526ec30a6838da15bc9aa4591e42527e1012eaca3d276d).",
+    "tokenizer": "Static transcription of the template branches, independently mapped through the snapshot tokenizer.json. Split template added tokens literally. Use its isolated Unicode split, byte-level alphabet, exact vocabulary hit first (ignore_merges), then leftmost lowest merge rank per remaining segment. No extra BOS, EOS or normalization. These synthetic user fields contain no delimiter literals to quote. See Splash server/tokenization.py:230–278.",
+    "reasoning": "Splash server/chat_format.py:325–340, backend.py:475–532, output.py:166–193 and frontend.py:1011–1054,1102–1166. Treat Qwen4 generation with thinking disabled as an already closed empty block. When enabled the prompt opens the block. Preserve prior reasoning independently. No operator-forced reasoning override."
+  },
+  "use": {
+    "requests": "POST /v1/chat/completions. Serialize each request in the supplied property order with one response mode overlay. Compare UTF-8 bytes of the decoded renders[render].utf8 value, including every LF and no implicit final newline, and the full token ID array before generation. Each null render requires rejection without dispatch. Keep fixture data separate from content-free evidence.",
+    "modes": [
+      {
+        "stream": false
+      },
+      {
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      }
+    ],
+    "variants": "In both modes use the base THINK-1 rows for visible output, reasoning activation and B4 history comparisons. In each row with a samplerOverlay also apply samplerOverlay as a separate short-budget request and check the effective parameters. The overlay keeps the same rendered prompt. A short completion need not reach the visible channel. Decimal seed strings retain unsigned 64-bit precision.",
+    "calls": "TOOL-1 uses literal short function names. UAR names with the weather__ prefix belong to AGENT-1. Compare two live lookup_place calls by observed index, ID and decoded value. Compare the fixed replay on its own request. Never compare generated IDs from different turns.",
+    "shortcut": "Request flags such as tool_choice and parallel_tool_calls change admission and constrained generation. They do not filter top-level tool declarations from these templates.",
+    "limits": "The examples below illustrate independent channel and cutoff offsets. They are neither expected free-form generated text nor a replacement for live activation. Missing real split, cutoff, meaningful reasoning or other required trigger blocks the claim. Preserve original order and do not persist any real prompt or completion."
+  },
+  "TOOL-1": [
+    {
+      "id": "parallel",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Call lookup_place twice, first for Vale Orchard and then for Café Orchard. Keep each place name exactly as written."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": "required",
+        "parallel_tool_calls": true
+      },
+      "render": "parallel",
+      "rule": "Exactly two independent lookup_place calls for Vale Orchard and Café Orchard, identified by actual call IDs and indexes."
+    },
+    {
+      "id": "auto",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use lookup_place for Vale Orchard."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": "auto",
+        "parallel_tool_calls": true
+      },
+      "render": "single",
+      "rule": "An offered function only if called. Never invent a tool."
+    },
+    {
+      "id": "none",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use lookup_place for Vale Orchard."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": "none",
+        "parallel_tool_calls": true
+      },
+      "render": "single",
+      "rule": "No call. Keep both declarations in the prompt."
+    },
+    {
+      "id": "required",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use lookup_place for Vale Orchard."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": "required",
+        "parallel_tool_calls": true
+      },
+      "render": "single",
+      "rule": "At least one declared call."
+    },
+    {
+      "id": "named",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use lookup_place for Vale Orchard."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "lookup_place"
+          }
+        },
+        "parallel_tool_calls": true
+      },
+      "render": "single",
+      "rule": "Exactly one lookup_place with the string Vale Orchard."
+    },
+    {
+      "id": "unknown",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use lookup_place for Vale Orchard."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "absent_place"
+          }
+        },
+        "parallel_tool_calls": true
+      },
+      "render": null,
+      "rule": "HTTP 400 before dispatch."
+    },
+    {
+      "id": "parallelOff",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Call lookup_place twice, first for Vale Orchard and then for Café Orchard. Keep each place name exactly as written."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": "auto",
+        "parallel_tool_calls": false
+      },
+      "render": "parallel",
+      "rule": "At most one call."
+    },
+    {
+      "id": "strictWeather",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Call lookup_weather with id wx-371q, days 2 and alerts false."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "lookup_weather"
+          }
+        },
+        "parallel_tool_calls": true
+      },
+      "render": "strictWeather",
+      "rule": "Exactly one lookup_weather with string id wx-371q, integer days 2 and boolean alerts false."
+    },
+    {
+      "id": "cutoff",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 16,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use lookup_place for Vale Orchard."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "lookup_place"
+          }
+        },
+        "parallel_tool_calls": true
+      },
+      "render": "single",
+      "rule": "Require observed length cutoff inside an argument and no completed invocation. Missing trigger blocks the case."
+    },
+    {
+      "id": "replay",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": false,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Call lookup_place twice, first for Vale Orchard and then for Café Orchard. Keep each place name exactly as written."
+          },
+          {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "test-vale",
+                "type": "function",
+                "function": {
+                  "name": "lookup_place",
+                  "arguments": "{\"place\":\"Vale Orchard\"}"
+                }
+              },
+              {
+                "id": "test-cafe",
+                "type": "function",
+                "function": {
+                  "name": "lookup_place",
+                  "arguments": "{\"place\":\"Café Orchard\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "test-cafe",
+            "content": "Café result"
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "test-vale",
+            "content": "Vale result"
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": "none",
+        "parallel_tool_calls": true
+      },
+      "render": "replay",
+      "rule": "Synthetic fixed history. Restore result order by ID and preserve exact strings. Independently replay observed IDs and actual values on the live turns."
+    }
+  ],
+  "THINK-1": [
+    {
+      "id": "enabledKeep",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Keep the marker."
+          },
+          {
+            "role": "assistant",
+            "reasoning_content": "private-4p",
+            "content": "visible-8m"
+          },
+          {
+            "role": "user",
+            "content": "What is 17 plus 8?"
+          }
+        ],
+        "enable_thinking": true,
+        "preserve_thinking": true,
+        "reasoning_effort": "high",
+        "thinking_token_budget": 64,
+        "max_completion_tokens": 256
+      },
+      "render": "enabledKeep",
+      "effectiveEffort": "high",
+      "initialReasoning": true,
+      "historyMarkerPresent": true,
+      "effectiveThinkingBudget": 64,
+      "samplerOverlay": {
+        "max_completion_tokens": 8,
+        "max_tokens": 16,
+        "top_k": -1,
+        "seed": -2
+      },
+      "samplerExpected": {
+        "maximum": 8,
+        "topK": 0,
+        "seedDecimal": "18446744073709551614"
+      }
+    },
+    {
+      "id": "enabledOmit",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Keep the marker."
+          },
+          {
+            "role": "assistant",
+            "reasoning_content": "private-4p",
+            "content": "visible-8m"
+          },
+          {
+            "role": "user",
+            "content": "What is 17 plus 8?"
+          }
+        ],
+        "enable_thinking": true,
+        "preserve_thinking": false,
+        "reasoning_effort": "high",
+        "thinking_token_budget": 64,
+        "max_completion_tokens": 256
+      },
+      "render": "enabledOmit",
+      "effectiveEffort": "high",
+      "initialReasoning": true,
+      "historyMarkerPresent": false,
+      "effectiveThinkingBudget": 64,
+      "samplerOverlay": {
+        "max_completion_tokens": 8,
+        "max_tokens": 16,
+        "top_k": -1,
+        "seed": -2
+      },
+      "samplerExpected": {
+        "maximum": 8,
+        "topK": 0,
+        "seedDecimal": "18446744073709551614"
+      }
+    },
+    {
+      "id": "disabledKeep",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Keep the marker."
+          },
+          {
+            "role": "assistant",
+            "reasoning_content": "private-4p",
+            "content": "visible-8m"
+          },
+          {
+            "role": "user",
+            "content": "What is 17 plus 8?"
+          }
+        ],
+        "enable_thinking": false,
+        "preserve_thinking": true,
+        "reasoning_effort": "high",
+        "thinking_token_budget": 64,
+        "max_completion_tokens": 256
+      },
+      "render": "disabledKeep",
+      "effectiveEffort": "off",
+      "initialReasoning": false,
+      "historyMarkerPresent": true,
+      "effectiveThinkingBudget": null,
+      "samplerOverlay": {
+        "max_completion_tokens": 8,
+        "max_tokens": 16,
+        "top_k": -1,
+        "seed": -2
+      },
+      "samplerExpected": {
+        "maximum": 8,
+        "topK": 0,
+        "seedDecimal": "18446744073709551614"
+      }
+    },
+    {
+      "id": "disabledOmit",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Keep the marker."
+          },
+          {
+            "role": "assistant",
+            "reasoning_content": "private-4p",
+            "content": "visible-8m"
+          },
+          {
+            "role": "user",
+            "content": "What is 17 plus 8?"
+          }
+        ],
+        "enable_thinking": false,
+        "preserve_thinking": false,
+        "reasoning_effort": "high",
+        "thinking_token_budget": 64,
+        "max_completion_tokens": 256
+      },
+      "render": "disabledOmit",
+      "effectiveEffort": "off",
+      "initialReasoning": false,
+      "historyMarkerPresent": false,
+      "effectiveThinkingBudget": null,
+      "samplerOverlay": {
+        "max_completion_tokens": 8,
+        "max_tokens": 16,
+        "top_k": -1,
+        "seed": -2
+      },
+      "samplerExpected": {
+        "maximum": 8,
+        "topK": 0,
+        "seedDecimal": "18446744073709551614"
+      }
+    },
+    {
+      "id": "conflict",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Keep the marker."
+          },
+          {
+            "role": "assistant",
+            "reasoning_content": "private-4p",
+            "content": "visible-8m"
+          },
+          {
+            "role": "user",
+            "content": "What is 17 plus 8?"
+          }
+        ],
+        "enable_thinking": true,
+        "preserve_thinking": true,
+        "reasoning_effort": "high",
+        "thinking_token_budget": 64,
+        "max_completion_tokens": 256,
+        "chat_template_kwargs": {
+          "enable_thinking": false
+        }
+      },
+      "render": null,
+      "http": 400,
+      "engineRequests": 0
+    },
+    {
+      "id": "fallbackOnly",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Keep the marker."
+          },
+          {
+            "role": "assistant",
+            "content": "visible-8m",
+            "reasoning": "private-4p"
+          },
+          {
+            "role": "user",
+            "content": "What is 17 plus 8?"
+          }
+        ],
+        "enable_thinking": true,
+        "preserve_thinking": true,
+        "reasoning_effort": "high",
+        "thinking_token_budget": 64,
+        "max_completion_tokens": 256
+      },
+      "render": "enabledKeep",
+      "effectiveEffort": "high",
+      "initialReasoning": true,
+      "historyMarkerPresent": true,
+      "effectiveThinkingBudget": 64,
+      "samplerOverlay": {
+        "max_completion_tokens": 8,
+        "max_tokens": 16,
+        "top_k": -1,
+        "seed": -2
+      },
+      "samplerExpected": {
+        "maximum": 8,
+        "topK": 0,
+        "seedDecimal": "18446744073709551614"
+      },
+      "rule": "When reasoning_content is absent, the string reasoning must supply the same preserved history bytes and token IDs as enabledKeep (server/chat_messages.py:208–215). Require private-4p in the history reasoning segment only."
+    },
+    {
+      "id": "tinyTemperature",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0.0001,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Keep the marker."
+          },
+          {
+            "role": "assistant",
+            "reasoning_content": "private-4p",
+            "content": "visible-8m"
+          },
+          {
+            "role": "user",
+            "content": "What is 17 plus 8?"
+          }
+        ],
+        "enable_thinking": false,
+        "preserve_thinking": false,
+        "reasoning_effort": "high",
+        "thinking_token_budget": 64,
+        "max_completion_tokens": 256
+      },
+      "render": "disabledOmit",
+      "effectiveEffort": "off",
+      "initialReasoning": false,
+      "historyMarkerPresent": false,
+      "effectiveThinkingBudget": null,
+      "samplerOverlay": {
+        "max_completion_tokens": 8,
+        "max_tokens": 16,
+        "top_k": -1,
+        "seed": -2
+      },
+      "samplerExpected": {
+        "maximum": 8,
+        "topK": 0,
+        "seedDecimal": "18446744073709551614"
+      },
+      "effectiveTemperature": 0.01,
+      "effectiveTemperatureF32Bits": "0x3c23d70a",
+      "rule": "A positive 0.0001 maps to 0.01 before float32 encoding (server/frontend.py:54–55,1102–1103). Require the exact observed dispatch field. disabledOmit at zero must stay zero."
+    },
+    {
+      "id": "reasoningTool",
+      "request": {
+        "model": "mlx-community/Qwen4-35B-A3B-4bit",
+        "temperature": 0,
+        "enable_thinking": true,
+        "max_completion_tokens": 256,
+        "messages": [
+          {
+            "role": "user",
+            "content": "Use lookup_place for Vale Orchard."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_place",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "place": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "place"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup_weather",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "days": {
+                    "type": "integer"
+                  },
+                  "alerts": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "days",
+                  "alerts"
+                ],
+                "additionalProperties": false
+              },
+              "strict": true
+            }
+          }
+        ],
+        "tool_choice": {
+          "type": "function",
+          "function": {
+            "name": "lookup_place"
+          }
+        },
+        "parallel_tool_calls": true,
+        "reasoning_effort": "high",
+        "thinking_token_budget": 64
+      },
+      "render": "reasoningTool",
+      "rule": "Use a real generation in each mode. Require nonempty reasoning before exactly one lookup_place call. On the same request, the independent committed sequence must place the reasoning before 248069 and the tool opening 248058 after it (server/tool_schema.py:1338–1350,1579–1590,1648–1653). Require matching nonempty reasoning_content and reasoning token count. Reassemble by index and ID. The entire arguments object must be {\"place\":\"Vale Orchard\"} with string type and no other key. No reasoning may enter visible content, function name or arguments. Missing live activation blocks this observation. Wrong attribution on observed tokens fails.",
+      "effectiveEffort": "high",
+      "initialReasoning": true,
+      "effectiveThinkingBudget": 64
+    }
+  ],
+  "renders": {
+    "parallel": {
+      "utf8": "<|im_start|>system\nReasoning effort is set to off.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_place\", \"parameters\": {\"type\": \"object\", \"properties\": {\"place\": {\"type\": \"string\"}}, \"required\": [\"place\"], \"additionalProperties\": false}}}\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_weather\", \"parameters\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"days\": {\"type\": \"integer\"}, \"alerts\": {\"type\": \"boolean\"}}, \"required\": [\"id\", \"days\", \"alerts\"], \"additionalProperties\": false}, \"strict\": true}}\n</tools>\n\nIf you choose to call a function, use exactly this format:\n<tool_call>\n<function={function-name}>\n<parameter={parameter-name}>\n{parameter-value}\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\nCall lookup_place twice, first for Vale Orchard and then for Café Orchard. Keep each place name exactly as written.<|im_end|>\n<|im_start|>assistant\n<think></think>",
+      "byteLength": 1069,
+      "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 271, 2, 13455, 271, 2523, 1189, 1562, 799, 466, 777, 5568, 310, 7543, 440, 279, 1156, 3134, 13, 271, 2523, 513, 3766, 440, 709, 31548, 2785, 361, 15449, 1419, 15449, 29, 11535, 9212, 25, 198, 27, 15449, 29, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 33403, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 1940, 763, 5046, 1267, 763, 328, 889, 8934, 2069, 328, 6081, 763, 4241, 1940, 7664, 328, 34325, 7654, 763, 867, 72964, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 67017, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 306, 763, 5046, 1267, 763, 328, 889, 13933, 328, 13382, 763, 5046, 1267, 763, 328, 11326, 13933, 328, 87993, 763, 5046, 1267, 763, 328, 5925, 8934, 2069, 328, 6081, 763, 4241, 306, 487, 328, 13382, 487, 328, 87993, 7664, 328, 34325, 7654, 763, 867, 2069, 328, 6418, 763, 804, 3307, 198, 510, 15449, 29, 271, 2592, 488, 4992, 310, 1562, 264, 709, 11, 958, 6681, 411, 3443, 25, 198, 248058, 198, 27, 1628, 1126, 1628, 11163, 13118, 198, 27, 15704, 1126, 15704, 11163, 13118, 198, 90, 15704, 18509, 92, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059, 248046, 198, 248045, 846, 198, 6994, 18054, 33403, 10598, 11, 1118, 364, 52157, 80282, 321, 1179, 364, 63457, 80282, 13, 13262, 1754, 1925, 803, 6681, 430, 5158, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+    },
+    "single": {
+      "utf8": "<|im_start|>system\nReasoning effort is set to off.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_place\", \"parameters\": {\"type\": \"object\", \"properties\": {\"place\": {\"type\": \"string\"}}, \"required\": [\"place\"], \"additionalProperties\": false}}}\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_weather\", \"parameters\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"days\": {\"type\": \"integer\"}, \"alerts\": {\"type\": \"boolean\"}}, \"required\": [\"id\", \"days\", \"alerts\"], \"additionalProperties\": false}, \"strict\": true}}\n</tools>\n\nIf you choose to call a function, use exactly this format:\n<tool_call>\n<function={function-name}>\n<parameter={parameter-name}>\n{parameter-value}\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\nUse lookup_place for Vale Orchard.<|im_end|>\n<|im_start|>assistant\n<think></think>",
+      "byteLength": 987,
+      "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 271, 2, 13455, 271, 2523, 1189, 1562, 799, 466, 777, 5568, 310, 7543, 440, 279, 1156, 3134, 13, 271, 2523, 513, 3766, 440, 709, 31548, 2785, 361, 15449, 1419, 15449, 29, 11535, 9212, 25, 198, 27, 15449, 29, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 33403, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 1940, 763, 5046, 1267, 763, 328, 889, 8934, 2069, 328, 6081, 763, 4241, 1940, 7664, 328, 34325, 7654, 763, 867, 72964, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 67017, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 306, 763, 5046, 1267, 763, 328, 889, 13933, 328, 13382, 763, 5046, 1267, 763, 328, 11326, 13933, 328, 87993, 763, 5046, 1267, 763, 328, 5925, 8934, 2069, 328, 6081, 763, 4241, 306, 487, 328, 13382, 487, 328, 87993, 7664, 328, 34325, 7654, 763, 867, 2069, 328, 6418, 763, 804, 3307, 198, 510, 15449, 29, 271, 2592, 488, 4992, 310, 1562, 264, 709, 11, 958, 6681, 411, 3443, 25, 198, 248058, 198, 27, 1628, 1126, 1628, 11163, 13118, 198, 27, 15704, 1126, 15704, 11163, 13118, 198, 90, 15704, 18509, 92, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059, 248046, 198, 248045, 846, 198, 9947, 18054, 33403, 364, 52157, 80282, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+    },
+    "strictWeather": {
+      "utf8": "<|im_start|>system\nReasoning effort is set to off.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_place\", \"parameters\": {\"type\": \"object\", \"properties\": {\"place\": {\"type\": \"string\"}}, \"required\": [\"place\"], \"additionalProperties\": false}}}\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_weather\", \"parameters\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"days\": {\"type\": \"integer\"}, \"alerts\": {\"type\": \"boolean\"}}, \"required\": [\"id\", \"days\", \"alerts\"], \"additionalProperties\": false}, \"strict\": true}}\n</tools>\n\nIf you choose to call a function, use exactly this format:\n<tool_call>\n<function={function-name}>\n<parameter={parameter-name}>\n{parameter-value}\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\nCall lookup_weather with id wx-371q, days 2 and alerts false.<|im_end|>\n<|im_start|>assistant\n<think></think>",
+      "byteLength": 1014,
+      "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 271, 2, 13455, 271, 2523, 1189, 1562, 799, 466, 777, 5568, 310, 7543, 440, 279, 1156, 3134, 13, 271, 2523, 513, 3766, 440, 709, 31548, 2785, 361, 15449, 1419, 15449, 29, 11535, 9212, 25, 198, 27, 15449, 29, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 33403, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 1940, 763, 5046, 1267, 763, 328, 889, 8934, 2069, 328, 6081, 763, 4241, 1940, 7664, 328, 34325, 7654, 763, 867, 72964, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 67017, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 306, 763, 5046, 1267, 763, 328, 889, 13933, 328, 13382, 763, 5046, 1267, 763, 328, 11326, 13933, 328, 87993, 763, 5046, 1267, 763, 328, 5925, 8934, 2069, 328, 6081, 763, 4241, 306, 487, 328, 13382, 487, 328, 87993, 7664, 328, 34325, 7654, 763, 867, 2069, 328, 6418, 763, 804, 3307, 198, 510, 15449, 29, 271, 2592, 488, 4992, 310, 1562, 264, 709, 11, 958, 6681, 411, 3443, 25, 198, 248058, 198, 27, 1628, 1126, 1628, 11163, 13118, 198, 27, 15704, 1126, 15704, 11163, 13118, 198, 90, 15704, 18509, 92, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059, 248046, 198, 248045, 846, 198, 6994, 18054, 67017, 440, 850, 8803, 12, 18, 22, 16, 80, 11, 2756, 220, 17, 321, 28293, 867, 13, 248046, 198, 248045, 74455, 198, 248068, 248069]
+    },
+    "replay": {
+      "utf8": "<|im_start|>system\nReasoning effort is set to off.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_place\", \"parameters\": {\"type\": \"object\", \"properties\": {\"place\": {\"type\": \"string\"}}, \"required\": [\"place\"], \"additionalProperties\": false}}}\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_weather\", \"parameters\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"days\": {\"type\": \"integer\"}, \"alerts\": {\"type\": \"boolean\"}}, \"required\": [\"id\", \"days\", \"alerts\"], \"additionalProperties\": false}, \"strict\": true}}\n</tools>\n\nIf you choose to call a function, use exactly this format:\n<tool_call>\n<function={function-name}>\n<parameter={parameter-name}>\n{parameter-value}\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\nCall lookup_place twice, first for Vale Orchard and then for Café Orchard. Keep each place name exactly as written.<|im_end|>\n<|im_start|>assistant\n<think></think><tool_call>\n<function=lookup_place>\n<parameter=place>\nVale Orchard\n</parameter>\n</function>\n</tool_call><tool_call>\n<function=lookup_place>\n<parameter=place>\nCafé Orchard\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>tool\nVale result\n<|im_end|>\n<|im_start|>tool\nCafé result\n<|im_end|>\n<|im_start|>assistant\n<think></think>",
+      "byteLength": 1407,
+      "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 271, 2, 13455, 271, 2523, 1189, 1562, 799, 466, 777, 5568, 310, 7543, 440, 279, 1156, 3134, 13, 271, 2523, 513, 3766, 440, 709, 31548, 2785, 361, 15449, 1419, 15449, 29, 11535, 9212, 25, 198, 27, 15449, 29, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 33403, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 1940, 763, 5046, 1267, 763, 328, 889, 8934, 2069, 328, 6081, 763, 4241, 1940, 7664, 328, 34325, 7654, 763, 867, 72964, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 67017, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 306, 763, 5046, 1267, 763, 328, 889, 13933, 328, 13382, 763, 5046, 1267, 763, 328, 11326, 13933, 328, 87993, 763, 5046, 1267, 763, 328, 5925, 8934, 2069, 328, 6081, 763, 4241, 306, 487, 328, 13382, 487, 328, 87993, 7664, 328, 34325, 7654, 763, 867, 2069, 328, 6418, 763, 804, 3307, 198, 510, 15449, 29, 271, 2592, 488, 4992, 310, 1562, 264, 709, 11, 958, 6681, 411, 3443, 25, 198, 248058, 198, 27, 1628, 1126, 1628, 11163, 13118, 198, 27, 15704, 1126, 15704, 11163, 13118, 198, 90, 15704, 18509, 92, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059, 248046, 198, 248045, 846, 198, 6994, 18054, 33403, 10598, 11, 1118, 364, 52157, 80282, 321, 1179, 364, 63457, 80282, 13, 13262, 1754, 1925, 803, 6681, 430, 5158, 13, 248046, 198, 248045, 74455, 198, 248068, 248069, 248058, 198, 27, 1628, 28, 20377, 33403, 29, 198, 27, 15704, 28, 1940, 29, 198, 53, 1519, 80282, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059, 248058, 198, 27, 1628, 28, 20377, 33403, 29, 198, 27, 15704, 28, 1940, 29, 198, 34, 2492, 933, 80282, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059, 248046, 198, 248045, 13766, 198, 53, 1519, 1067, 198, 248046, 198, 248045, 13766, 198, 34, 2492, 933, 1067, 198, 248046, 198, 248045, 74455, 198, 248068, 248069]
+    },
+    "enabledKeep": {
+      "utf8": "<|im_start|>system\nReasoning effort is set to high.<|im_end|>\n<|im_start|>user\nKeep the marker.<|im_end|>\n<|im_start|>assistant\n<think>private-4p</think>visible-8m<|im_end|>\n<|im_start|>user\nWhat is 17 plus 8?<|im_end|>\n<|im_start|>assistant\n<think>",
+      "byteLength": 249,
+      "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 1496, 13, 248046, 198, 248045, 846, 198, 18844, 279, 10811, 13, 248046, 198, 248045, 74455, 198, 248068, 1929, 12, 19, 79, 248069, 12239, 12, 23, 76, 248046, 198, 248045, 846, 198, 3710, 369, 220, 16, 22, 5346, 220, 23, 30, 248046, 198, 248045, 74455, 198, 248068]
+    },
+    "enabledOmit": {
+      "utf8": "<|im_start|>system\nReasoning effort is set to high.<|im_end|>\n<|im_start|>user\nKeep the marker.<|im_end|>\n<|im_start|>assistant\n<think></think>visible-8m<|im_end|>\n<|im_start|>user\nWhat is 17 plus 8?<|im_end|>\n<|im_start|>assistant\n<think>",
+      "byteLength": 239,
+      "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 1496, 13, 248046, 198, 248045, 846, 198, 18844, 279, 10811, 13, 248046, 198, 248045, 74455, 198, 248068, 248069, 12239, 12, 23, 76, 248046, 198, 248045, 846, 198, 3710, 369, 220, 16, 22, 5346, 220, 23, 30, 248046, 198, 248045, 74455, 198, 248068]
+    },
+    "disabledKeep": {
+      "utf8": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nKeep the marker.<|im_end|>\n<|im_start|>assistant\n<think>private-4p</think>visible-8m<|im_end|>\n<|im_start|>user\nWhat is 17 plus 8?<|im_end|>\n<|im_start|>assistant\n<think></think>",
+      "byteLength": 256,
+      "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 18844, 279, 10811, 13, 248046, 198, 248045, 74455, 198, 248068, 1929, 12, 19, 79, 248069, 12239, 12, 23, 76, 248046, 198, 248045, 846, 198, 3710, 369, 220, 16, 22, 5346, 220, 23, 30, 248046, 198, 248045, 74455, 198, 248068, 248069]
+    },
+    "disabledOmit": {
+      "utf8": "<|im_start|>system\nReasoning effort is set to off.<|im_end|>\n<|im_start|>user\nKeep the marker.<|im_end|>\n<|im_start|>assistant\n<think></think>visible-8m<|im_end|>\n<|im_start|>user\nWhat is 17 plus 8?<|im_end|>\n<|im_start|>assistant\n<think></think>",
+      "byteLength": 246,
+      "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 974, 13, 248046, 198, 248045, 846, 198, 18844, 279, 10811, 13, 248046, 198, 248045, 74455, 198, 248068, 248069, 12239, 12, 23, 76, 248046, 198, 248045, 846, 198, 3710, 369, 220, 16, 22, 5346, 220, 23, 30, 248046, 198, 248045, 74455, 198, 248068, 248069]
+    },
+    "reasoningTool": {
+      "utf8": "<|im_start|>system\nReasoning effort is set to high.\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_place\", \"parameters\": {\"type\": \"object\", \"properties\": {\"place\": {\"type\": \"string\"}}, \"required\": [\"place\"], \"additionalProperties\": false}}}\n{\"type\": \"function\", \"function\": {\"name\": \"lookup_weather\", \"parameters\": {\"type\": \"object\", \"properties\": {\"id\": {\"type\": \"string\"}, \"days\": {\"type\": \"integer\"}, \"alerts\": {\"type\": \"boolean\"}}, \"required\": [\"id\", \"days\", \"alerts\"], \"additionalProperties\": false}, \"strict\": true}}\n</tools>\n\nIf you choose to call a function, use exactly this format:\n<tool_call>\n<function={function-name}>\n<parameter={parameter-name}>\n{parameter-value}\n</parameter>\n</function>\n</tool_call><|im_end|>\n<|im_start|>user\nUse lookup_place for Vale Orchard.<|im_end|>\n<|im_start|>assistant\n<think>",
+      "byteLength": 980,
+      "ids": [248045, 8678, 198, 24342, 286, 4879, 369, 716, 310, 1496, 13, 271, 2, 13455, 271, 2523, 1189, 1562, 799, 466, 777, 5568, 310, 7543, 440, 279, 1156, 3134, 13, 271, 2523, 513, 3766, 440, 709, 31548, 2785, 361, 15449, 1419, 15449, 29, 11535, 9212, 25, 198, 27, 15449, 29, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 33403, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 1940, 763, 5046, 1267, 763, 328, 889, 8934, 2069, 328, 6081, 763, 4241, 1940, 7664, 328, 34325, 7654, 763, 867, 72964, 198, 4754, 1267, 763, 328, 1628, 487, 328, 1628, 763, 5046, 591, 763, 328, 20377, 67017, 487, 328, 13390, 763, 5046, 1267, 763, 328, 1640, 487, 328, 12811, 763, 5046, 306, 763, 5046, 1267, 763, 328, 889, 13933, 328, 13382, 763, 5046, 1267, 763, 328, 11326, 13933, 328, 87993, 763, 5046, 1267, 763, 328, 5925, 8934, 2069, 328, 6081, 763, 4241, 306, 487, 328, 13382, 487, 328, 87993, 7664, 328, 34325, 7654, 763, 867, 2069, 328, 6418, 763, 804, 3307, 198, 510, 15449, 29, 271, 2592, 488, 4992, 310, 1562, 264, 709, 11, 958, 6681, 411, 3443, 25, 198, 248058, 198, 27, 1628, 1126, 1628, 11163, 13118, 198, 27, 15704, 1126, 15704, 11163, 13118, 198, 90, 15704, 18509, 92, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059, 248046, 198, 248045, 846, 198, 9947, 18054, 33403, 364, 52157, 80282, 13, 248046, 198, 248045, 74455, 198, 248068]
+    }
+  },
+  "boundaries": {
+    "convention": "Zero-based half-open token and byte ranges relative to the synthetic decoded output only. Never include the prompt or stop tokens in these ranges.",
+    "thinkClose": {
+      "utf8": "private-4p</think>visible-8m",
+      "byteLength": 28,
+      "ids": [1929, 12, 19, 79, 248069, 12239, 12, 23, 76],
+      "reasoningTokens": [
+        0,
+        4
+      ],
+      "reasoningBytes": [
+        0,
+        10
+      ],
+      "delimiterTokens": [
+        4,
+        5
+      ],
+      "delimiterBytes": [
+        10,
+        18
+      ],
+      "visibleTokens": [
+        5,
+        9
+      ],
+      "visibleBytes": [
+        18,
+        28
+      ],
+      "reasoningCount": 4,
+      "splitAfterByteCount": 14,
+      "split": "Read through </th and resume at ink>. The live observer must see actual decoded output before channel projection. This delimiter is one token and is not client-facing SSE content."
+    },
+    "callOpen": {
+      "utf8": "private-4p<tool_call>\n<function=lookup_place>\n<parameter=place>\nVale Orchard\n</parameter>\n</function>\n</tool_call>",
+      "byteLength": 114,
+      "ids": [1929, 12, 19, 79, 248058, 198, 27, 1628, 28, 20377, 33403, 29, 198, 27, 15704, 28, 1940, 29, 198, 53, 1519, 80282, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059],
+      "reasoningTokens": [
+        0,
+        4
+      ],
+      "reasoningCount": 4,
+      "callTokens": [
+        4,
+        32
+      ],
+      "reasoningBytes": [
+        0,
+        10
+      ],
+      "callBytes": [
+        10,
+        114
+      ],
+      "condition": "Tool calls enabled. Recognize the whole Qwen XML opening beginning at 248058 and continuing with LF and <function=. The opening belongs to the tool, never the reasoning count."
+    },
+    "disabled": {
+      "utf8": "visible-8m",
+      "byteLength": 10,
+      "ids": [12239, 12, 23, 76],
+      "reasoningCount": 0,
+      "visibleTokens": [
+        0,
+        4
+      ],
+      "visibleBytes": [
+        0,
+        10
+      ]
+    },
+    "cutoff": {
+      "utf8": "<tool_call>\n<function=lookup_place>\n<parameter=place>\nVale Orchard\n</parameter>\n</function>\n</tool_call>",
+      "byteLength": 104,
+      "ids": [248058, 198, 27, 1628, 28, 20377, 33403, 29, 198, 27, 15704, 28, 1940, 29, 198, 53, 1519, 80282, 198, 510, 15704, 29, 198, 510, 1628, 29, 198, 248059],
+      "valueTokens": [
+        15,
+        18
+      ],
+      "cutAfterTokenCount": 16,
+      "rule": "For this canonical spelling a cap of 16 cuts after the first token of the place value. Require an actual partial argument on the live request. A noncanonical spelling that misses the trigger cannot satisfy this observation."
+    }
+  }
+}

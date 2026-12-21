@@ -1,7 +1,7 @@
 {
   "phase": "phase-2a-chat-completions-parity",
-  "authority": "Proposed synthetic inputs for owner review. No raw UAR transcripts. No defaults authorize downloads. Missing independent expectations block adoption.",
-  "source": "Pinned vendor/splash at the commit below. Model identities copied from the installed model.json and Phase 1 boundary-results-b5-3-refreshed.json. Recheck actual bytes at B4.",
+  "authority": "Decision 631 approves the scope, policies, reference profile and preparation. The independent files and exact pins await owner review. Do not derive truth from candidate output. No transcript capture or downloads.",
+  "source": "Read-only identity comparison on 2026-12-21. Phase 1 reference installation and model.json, direct snapshot checksums including all target and draft shards, processor, tokenizer and template, engine and two Metal files, vendor HEAD, UAR commit and Liter gitlink match the entries below. Reconfirm at B4. No runtime capability inferred.",
   "engine": {
     "vendor": "4e1b206cf26bef6f6b897a04bb91c05f39651b55",
     "executableSha256": "e9e9d0e2f523e91720628672e1082fc5219753ba55b125a0033359939892bc07",
@@ -115,7 +115,13 @@
         "Vale Orchard",
         "Café Orchard"
       ],
-      "split": "Use independent parallel lookup_place calls for Vale Orchard and Café Orchard. On the live stream let the client read through C3 of the literal UTF-8 é and resume at A9 on its next read, without altering bytes or call order. Require the exact decoded Café Orchard at the original call index without a replacement character. Escaped-only output, a missing split or a fabricated stream leaves the split NOT_EXERCISED and blocks TOOL-1. Wrong reconstruction on a witnessed split is FAIL."
+      "split": "Use independent parallel lookup_place calls for Vale Orchard and Café Orchard. On the live stream let the client read through C3 of the literal UTF-8 é and resume at A9 on its next read, without altering bytes or call order. Require the exact decoded Café Orchard at the original call index without a replacement character. Escaped-only output, a missing split or a fabricated stream leaves the split NOT_EXERCISED and blocks TOOL-1. Wrong reconstruction on a witnessed split is FAIL.",
+      "compatibility": {
+        "input": "fixtures/tool-interleaved.sse",
+        "expected": "fixtures/tool-expected.json",
+        "live": "Observe two independent lookup_place calls in one real response and the literal UTF-8 split on the original streamed bytes. Sequential delivery by index is valid. Separately feed fixtures/tool-interleaved.sse through the production Attach stream decoder and match both indexed results to fixtures/tool-expected.json.",
+        "comparison": "Require distinct live IDs, complete indexed arguments and correctly linked replay. The independent 0,1,0,1 compatibility stream must reconstruct both bindings exactly. A missing leg blocks TOOL-1. Wrong reconstruction fails. Fixture events cannot substitute for a live call or its UTF-8 split."
+      }
     },
     "SCHEMA-1": {
       "schema": {
@@ -296,9 +302,56 @@
     }
   },
   "reviewBeforeAdoption": [
-    "Owner confirms the target environment and these synthetic examples separately from calibration.",
-    "Freeze independent prompt bytes, token IDs, allowed mask rows, schema subset, reasoning boundaries, media bytes and expected RGB digests. Bind their manifest SHA-256 before adoption. Never derive expected data from the candidate.",
-    "Confirm renderer, controls, pins, UAR tool authorization, worker and model availability, observer access, isolated storage and the finite resource budget.",
-    "Freeze the literal UTF-8 arguments, safe finite pattern workloads and measurement tolerances, prefix and reasoning references, both draft profiles and the confined Xberg worker identity."
-  ]
+    "Review the exact independent files under fixtures and the measured identities. Approving examples did not approve these bytes.",
+    "Review dependency pins, direct features, worker permissions and local tool authorization. Resource availability, actual isolation and trigger observations require B4.",
+    "Resolve the safe pattern activation gap and proposed timing tolerances before adoption. No trigger can be inferred from the input alone."
+  ],
+  "references": {
+    "AGENT-1": [
+      "agent.json"
+    ],
+    "TOOL-1": [
+      "tokenizer/index.json",
+      "tool-interleaved.sse",
+      "tool-expected.json"
+    ],
+    "SCHEMA-1": [
+      "schema.json",
+      "pattern-profiles.json"
+    ],
+    "THINK-1": [
+      "tokenizer/index.json"
+    ],
+    "WIRE-1": [
+      "wire.json",
+      "tokenizer/index.json"
+    ],
+    "MEDIA-1": [
+      "media/index.json"
+    ],
+    "LIMIT-1": [
+      "limits-host.json",
+      "schema.json"
+    ],
+    "HOST-1": [
+      "limits-host.json",
+      "wire.json",
+      "schema.json",
+      "tokenizer/index.json",
+      "media/index.json"
+    ]
+  },
+  "bundle": {
+    "root": "fixtures",
+    "index": "fixtures/SHA256SUMS",
+    "sha256": "a89590f0107cc461153877494482e73d9af64c13b69d462558a7520f5de65a9f",
+    "ownerReview": "pending",
+    "rule": "Verify the complete index and every member before use. The media index additionally names its sixteen files."
+  },
+  "dependencyProposal": {
+    "file": "proposed-pins.toml",
+    "sha256": "16872de984a619082cd8b419786df5cbe68cef81be2fae86b7442ec940870a15",
+    "review": "dependency-review.md",
+    "ownerReview": "pending"
+  }
 }

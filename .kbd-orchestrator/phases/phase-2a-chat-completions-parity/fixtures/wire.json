@@ -1,0 +1,143 @@
+{
+  "cases": [
+    "WIRE-1",
+    "HOST-1"
+  ],
+  "source": [
+    "server/dialects/openai.py:77–162,194–229",
+    "server/metrics.py:353–391",
+    "server/backend.py:475–489",
+    "Phase 1 crates/splash-core/src/sse.rs:66–104 and crates/splash-api/src/error.rs:118–149,180–187,233–260"
+  ],
+  "discovery": {
+    "method": "GET",
+    "path": "/v1/models",
+    "credentials": false,
+    "status": 200,
+    "object": "list",
+    "data": [
+      {
+        "id": "mlx-community/Qwen4-35B-A3B-4bit"
+      }
+    ],
+    "require": "Use this returned model, no fallback."
+  },
+  "request": {
+    "model": "mlx-community/Qwen4-35B-A3B-4bit",
+    "temperature": 0,
+    "enable_thinking": false,
+    "messages": [
+      {
+        "role": "user",
+        "content": "Give one short greeting."
+      }
+    ]
+  },
+  "variants": [
+    {
+      "stream": false,
+      "required": [
+        "choices[0].message",
+        "choices[0].finish_reason",
+        "usage",
+        "metrics",
+        "timings"
+      ]
+    },
+    {
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      },
+      "events": [
+        "start",
+        "delta+",
+        "finish",
+        "usage",
+        "[DONE]"
+      ]
+    },
+    {
+      "stream": true,
+      "stream_options": {
+        "include_usage": false
+      },
+      "events": [
+        "start",
+        "delta+",
+        "finish",
+        "[DONE]"
+      ]
+    },
+    {
+      "stream": true,
+      "stream_options": {
+        "include_usage": null
+      },
+      "events": [
+        "start",
+        "delta+",
+        "finish",
+        "[DONE]"
+      ]
+    },
+    {
+      "stream_options": null,
+      "status": 400
+    },
+    {
+      "model": "absent-model-2a",
+      "status": 404,
+      "error": {
+        "message": "model absent-model-2a not found",
+        "type": "invalid_request_error",
+        "code": "model_not_found"
+      }
+    }
+  ],
+  "shapes": {
+    "start": {
+      "role": "assistant",
+      "content": ""
+    },
+    "delta": "Ordered incremental output. Ignore keepalive events. One response ID per turn.",
+    "finish": "One non-null finish_reason with timings. No extra finish.",
+    "usage": "Exactly one empty choices array and usage with metrics, never when disabled.",
+    "lostEngine": "After real start terminate only the owned worker. Require exactly one server_error then [DONE], no successful finish, and a subsequent healthy request."
+  },
+  "activity": {
+    "bothModes": [
+      "complete",
+      "stream usage enabled"
+    ],
+    "prefix": "Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. Orchard district, weather, local conditions and growing season. ",
+    "suffixes": [
+      "Summarize in two sentences.",
+      "List two features."
+    ],
+    "run": "Use prefix + each suffix as user content in order with one fresh home per pair. Independently observe a positive matched prefix on the second turn. Exercise the enabled THINK-1 request and require actual counted reasoning. For active drafting request 96 output tokens of a numbered orchard inventory. For inactive drafting cap a fresh turn at one token. Confirm engine activity separately. Missing activation blocks the case.",
+    "comparison": "Require usage.prompt_tokens_details.cached_tokens and timings.cache_n to equal the matched prefix count and usage.completion_tokens_details.reasoning_tokens to equal the independent reasoning count. Require timings.draft_n and timings.draft_n_accepted exactly when drafted tokens exceed zero, equal to drafted and accepted counts respectively. Both must be absent when inactive. Missing activation evidence is BLOCKED. Incorrect values or field presence on observed activity are FAIL.",
+    "counts": "Compare independent per-request Done counts to prompt_tokens and completion_tokens and their sum to total_tokens. Compare stream finish timings and the usage chunk for the same request. Require nonnegative timings."
+  },
+  "errors": [
+    {
+      "cause": "full queue",
+      "status": 503,
+      "code": "frontend_overloaded",
+      "type": "server_error",
+      "rust": "EngineBusy",
+      "require": "Positive Retry-After and matching retry_after_seconds. No automatic retry."
+    },
+    {
+      "cause": "engine deadline_exceeded",
+      "status": 504,
+      "code": "request_timeout",
+      "type": "server_error",
+      "engine_code": "deadline_exceeded",
+      "rust": "EngineRequest",
+      "require": "Use a genuine engine error observation, not the client-side deadline. Compare the exact engine code, message and retryable flag with the same private frame. If retryable compare delay. Never persist message text."
+    }
+  ],
+  "attach": "Require the same typed result for each observed error in both host modes. The deadline_exceeded row is a mapping reference. Missing actual engine rejection evidence cannot establish preservation. Attach detach keeps the independent daemon healthy.",
+  "liveCalls": "Complete and final streamed choices for completed calls require finish_reason tool_calls. No generic stop. Preserve all replay and argument bindings on the independent finish-reason mutation."
+}

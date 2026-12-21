@@ -1,0 +1,21 @@
+{
+  "mode": "artifact",
+  "verdict": "PASS",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [],
+  "checked_classes": [
+    "SCHEMA-1. The draft matrix, fixture patternValidation, constrained-generation requirement and task 1.1, acceptance task 1.4 and both verification documents require a baseline and two independently timed challenges outside the 50 completions. They distinguish a 50 ms match timeout from 10 s of cumulative matching CPU, require release and recovery, and reject each accepted overrun separately under neg-schema-1.",
+    "WIRE-1. The matrix, fixture details, transport requirement and gateway task 1.2, acceptance task 1.6 and both verification documents require positive cache and reasoning observations plus active and inactive draft cases in both delivery modes. Independent counts are bound to each request. Missing activation blocks the case. The four neg-wire-1 mutations preserve totals.",
+    "TOOL-1. The matrix, parallelPair fixture, chat-turns requirement, both task 1.3 entries and both verification documents require live C3 and A9 reads at the original Caf\u00e9 Orchard call index. Escapes, fabricated bytes or a missing split cannot pass. The neg-tool-1 replacement-character mutation preserves the index.",
+    "MEDIA-1. The matrix, fixture pdfBackend and isolation, inline-vision requirement, media task 1.2, acceptance task 1.7 and both verification documents restrict Xberg text extraction and full-page rendering to the confined Rust worker. SAFE-5 retains resource caps, denial observations, startup failure and reap requirements. The neg-media-1 controls challenge omitted attempts and successful unrelated access. PDFium and in-process fallback fail.",
+    "Review was limited to the packet. No fixture bytes, runtime behavior, dependency pins, budgets or adoption were approved or exercised."
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

@@ -35,4 +35,9 @@ Accept inline JPEG, PNG, WebP and GIF and inline base64 PDFs only for the review
 - **AND** Compare worker identity and resolved dependencies to the approved pins and both page outputs to independent text and RGB references.
 - **AND** Require the observed confined Xberg worker for both operations. Missing proof blocks PDF support. Any PDFium or in-process fallback is FAIL.
 
+#### Scenario: MEDIA-1 Refuse file IDs and stop oversized images
+
+- **WHEN** a client submits each file ID and image limit input in fixtures/media/index.json
+- **THEN** Require HTTP 400 for file IDs, over-limit source bytes, aspect ratio, source pixels by codec and JPEG scan count. Require zero fetches and engine dispatches, no expansion past the applicable bound, release and subsequent service. Independently witness rejection before raster decoding when JPEG scan count × source pixels exceeds 3,355,443,200. The 51-scan 8192 × 8192 case is within each individual maximum but exceeds the combined limit. A generic decoder error or missing independent witness cannot establish enforcement. Missing safe input blocks the case.
+
 Evidence is required through POST /v1/chat/completions with inline images and a two-page PDF on a fresh isolated cache. PDF and four image formats only. Other document types, OCR and renderer-wide equivalence are excluded. Missing independent references block this claim.

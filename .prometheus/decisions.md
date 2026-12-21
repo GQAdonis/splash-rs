@@ -16,3 +16,7 @@ Travis selected independent, owner-reviewed synthetic cases from pinned Splash p
 ## 2026-12-21 · Phase 2a acceptance corrections and Xberg
 
 KBD-SCOPE-phase-2a-spec-review-resolution (628) selects Xberg in the confined Rust worker for both PDF text and whole-page rendering. The owner approved independent pattern timeout evidence, activated detailed usage checks and a live split of Café Orchard. These close gaps that could let an unbounded matcher, an always-zero metric or an ASCII-only stream pass. Pins, fixtures, budgets and adoption remain separate. See the [Phase 2a review guide](../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-review.md).
+
+## 2026-12-21 · Phase 2a adoption preparation
+
+Revision 631 accepts sequential live tool fragments because the reference advances only after closing the current call. Require the two actual calls and literal UTF-8 split plus independent interleaved Attach decoding. Scope, additive errors, Xberg isolation, reference profile, proposed dependency candidates and execution ceilings follow the [decision log](../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/decision-log.md). Adoption remains separate.

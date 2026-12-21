@@ -27,3 +27,9 @@ The [final review](review/spec/findings.json) still identifies two acceptance ga
 ## 2026-12-21 · Owner resolution at revision 628
 
 Travis approved the three corrections and Xberg. This supersedes the earlier open PDF choice and the review hold at revision 627. The [resolution record](review/contract/resolution.md) preserves the findings and confirmation. The [draft for review](contract-review.md) keeps the proposed pin, Attach policy, budgets and independent fixture inputs separate from owner approval. No adoption or execution was requested.
+
+## 2026-12-21 · Nine approvals and review package
+
+KBD-SCOPE-phase-2a-adoption-preparation at revision 631 approves scope, additive Attach details, four dependency candidates, isolated Xberg limits, the reference profile, independent fixture preparation, TOOL-1 ordering, budget and closure policy. See [the correction to the source comparison](../../../docs/discovery/verification.md#phase-2a--parallel-calls-and-fragment-order) and [review disposition](review/contract/resolution.md#pre-adoption-package--revision-631). Live sequential delivery and separate interleaved compatibility coverage are both required as described in the contract. The additional live finish and reasoning leakage controls bring the proposed total to 41 with no new packet command.
+
+The [package](contract-review.md) remains unbound. Exact supporting dependencies and timing profiles are proposals. Safe activation of the two independent pattern budgets remains unresolved. No fixture review, pin change, budget consumption reset or runtime authorization follows from this decision.

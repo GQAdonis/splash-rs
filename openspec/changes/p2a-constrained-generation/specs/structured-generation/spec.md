@@ -11,9 +11,9 @@ The gateway MUST enforce the supported strict response subset, reject unsupporte
 - **THEN** all 50 reach natural termination with independently validated values and no duplicated or lost request
 - **AND** Exactly 50 unique IDs and 50 valid objects at observed width four. Each requires native Stop 0 and wire stop with no matched sequence, client Stop or Cancel, truncation or call. Require divergent sibling masks to match the allowlists and forced runs to fit. A real matched-stop control must be excluded even when wire stop looks natural.
 
-#### Scenario: Client stop with valid JSON
+#### Scenario: Client stop during a structured response
 
-- **WHEN** a client sequence matches after a valid object and the wire reports stop
+- **WHEN** the required district key matches a requested stop inside an unfinished object and the wire reports stop
 - **THEN** the answer is excluded from natural completions and cannot replace a scheduled request
 
 #### Scenario: Branch isolation and forced tokens
@@ -34,5 +34,10 @@ The gateway MUST enforce the supported strict response subset, reject unsupporte
 - **THEN** Outside the 50 natural completions use three finite, independently reviewed production cases with a capped worker and a separate host watchdog. First succeed below both limits. Then reach the 50 ms timeout on one match. Finally exceed 10 s of matching thread CPU in one validation with every match below 50 ms.
 - **AND** Use independent monotonic match intervals and per-thread CPU deltas summed only over matches within that validation. Freeze safe triggers, caps and tolerances before adoption.
 - **AND** Require termination at the individual timeout and at the first cumulative crossing respectively. For each affected completed response require HTTP 500 output_validation_failed, no success, released capacity and a healthy next request. A real accepted overrun is FAIL. Unsafe or missing fixtures, pre-evaluation refusal, a limit never reached, missing independent measurements or a watchdog kill leave enforcement BLOCKED.
+
+#### Scenario: SCHEMA-1 Exclude client stops independently of output validity
+
+- **WHEN** a client requests a stop on the district key during a real structured answer outside the 50 and the observer records the matching range before the closing brace
+- **THEN** Exclude the real interrupted object even on wire stop. Separately retain a valid cohort object and flip only its match flag in the negative comparison. Reject it as non-natural. The mutation establishes no live post-object match.
 
 Evidence is required through POST /v1/chat/completions with strict response_format, no tools and no stop sequence, 50 distinct requests. Only the specified schema and policy cases. No broad JSON Schema or throughput claim. Missing independent references block this claim.

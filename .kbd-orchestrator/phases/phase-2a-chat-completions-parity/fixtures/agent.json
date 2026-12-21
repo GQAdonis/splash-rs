@@ -1,0 +1,103 @@
+{
+  "case": "AGENT-1",
+  "basis": "Synthetic fixed local tables. Only input is sent to UAR. Keep expected data out of prompts, tool descriptions and retained evidence.",
+  "catalog": "weather",
+  "providerNames": [
+    "weather__lookup_place",
+    "weather__lookup_weather"
+  ],
+  "tools": [
+    {
+      "name": "lookup_place",
+      "input": {
+        "type": "object",
+        "properties": {
+          "place": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "place"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "lookup_weather",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "setup": null,
+      "weather": {
+        "id": "wx-invalid"
+      }
+    },
+    {
+      "setup": {
+        "place": "Vale Orchard"
+      },
+      "weather": {
+        "id": "wx-582k"
+      }
+    }
+  ],
+  "rejection": "Explicit refusal, no weather, no state change in each separate session. A valid ID issued for another job is invalid here.",
+  "jobs": [
+    {
+      "input": "Use the local place and weather tools to find the district and temperature in Celsius at Vale Orchard. Report both.",
+      "placeInput": {
+        "place": "Vale Orchard"
+      },
+      "placeOutput": {
+        "district": "Juniper Ward",
+        "id": "wx-371q"
+      },
+      "weatherInput": {
+        "id": "wx-371q"
+      },
+      "weatherOutput": {
+        "celsius": 17
+      },
+      "requiredFacts": [
+        "Juniper Ward",
+        17,
+        "Celsius or °C"
+      ]
+    },
+    {
+      "input": "Use the local place and weather tools to find the district and temperature in Celsius at Cliff Orchard. Report both.",
+      "placeInput": {
+        "place": "Cliff Orchard"
+      },
+      "placeOutput": {
+        "district": "Cedar Ward",
+        "id": "wx-582k"
+      },
+      "weatherInput": {
+        "id": "wx-582k"
+      },
+      "weatherOutput": {
+        "celsius": 8
+      },
+      "requiredFacts": [
+        "Cedar Ward",
+        8,
+        "Celsius or °C"
+      ]
+    }
+  ],
+  "comparison": "Fresh session per job. Observe one successful lookup of each kind in order, bind the second argument to the first actual result and both replay IDs, require successful completion and both user-visible facts. For every provider turn match input and output to independent engine Done counters. Sum by job and match agui.done.usage input_tokens, output_tokens and total_tokens exactly. Missing receipts or fallback provider fail."
+}

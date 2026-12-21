@@ -1,0 +1,48 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "adopted-contract.json#/scenarioMatrix/2/oracle",
+      "claim": "The live stop fixture cannot witness the specified client stop after a valid object.",
+      "evidence": "The structured-generation scenario requires a match \u201cafter a valid object\u201d. The only real stop in fixtures/schema.json is \u201cdistrict\u201d, a mandatory key inside that object. Matching it cuts the object before completion. The valid-object mutation changes a recorded flag only.",
+      "suggested_fix": "Provide a separately reachable real post-object match with independent offsets, or explicitly separate live mid-object stop coverage from the valid-object comparator challenge and reconcile the OpenSpec claim."
+    },
+    {
+      "severity": "CRITICAL",
+      "file": "adopted-contract.json#/scenarioMatrix/1/oracle/comparator",
+      "claim": "Completed live calls can finish with stop and still satisfy the TOOL-1 comparator.",
+      "evidence": "chat-turns requires \u201cReturn tool_calls on a completed call\u201d. The matrix observes finish reason but never compares it to tool_calls on live turns. Only the synthetic Attach fixture fixes that value. wire.json requires a non-null finish reason.",
+      "suggested_fix": "Require tool_calls on completed live invocations in both modes and challenge a live finish changed to stop with arguments and replay intact. Keep the synthetic decoder result separate."
+    },
+    {
+      "severity": "CRITICAL",
+      "file": "adopted-contract.json#/scenarioMatrix/3/oracle",
+      "claim": "The fixed THINK-1 cases can pass with broken reasoning fallback and reasoning-to-tool separation.",
+      "evidence": "chat-turns requires string reasoning fallback and a scenario with \u201cindependent visible, reasoning and tool fields\u201d. Every THINK-1 request uses reasoning_content, no tools and temperature zero. The TOOL-1 requests disable thinking. The illustrative callOpen offsets explicitly cannot substitute for live activation.",
+      "suggested_fix": "Include a fallback-only history row and a real enabled-reasoning tool turn in both modes. Require independent channel attribution, a witnessed transition and a rejection for reasoning entering arguments. Supply the required tiny positive temperature case as well."
+    },
+    {
+      "severity": "CRITICAL",
+      "file": "adopted-contract.json#/scenarioMatrix/6/oracle",
+      "claim": "The framing cases allow a server that accepts forbidden transfer encoding or duplicate equal lengths to pass.",
+      "evidence": "chat-transport requires \u201cexactly one positive Content-Length, no Transfer-Encoding\u201d. limits-host.json supplies only \u201ctwo conflicting Content-Length values\u201d and Content-Encoding gzip. The latter tests a separate header.",
+      "suggested_fix": "Add fixed raw cases for missing, zero and repeated identical Content-Length values and Transfer-Encoding. Require the specified refusal before generation and independent evidence of released capacity."
+    }
+  ],
+  "checked_classes": [
+    "AT 01\u201305 and 13, 20 \u2014 scope, calibration, adoption limits and separate execution and release authority",
+    "AT 06\u201308, 17, 21 \u2014 all eight comparators, controls, live versus synthetic observations, activation and sampling",
+    "AT 09\u201312, 14\u201316, 18\u201319, 22 \u2014 identity, retry accounting, recovery, restoration, evidence applicability, environment and privacy"
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

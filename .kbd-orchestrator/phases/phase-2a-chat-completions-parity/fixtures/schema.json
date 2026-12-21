@@ -1,0 +1,468 @@
+{
+  "id": "SCHEMA-1",
+  "source": [
+    "server/tool_schema.py:182–194,302–325,1389–1445",
+    "server/schema_validation.py:34–76,247–275",
+    "server/constraints.py:51–129",
+    "server/output.py:1186–1188"
+  ],
+  "request": {
+    "model": "mlx-community/Qwen4-35B-A3B-4bit",
+    "temperature": 0,
+    "enable_thinking": false,
+    "messages": [
+      {
+        "role": "user",
+        "content": "Give the district and its active flag. Use Juniper and true."
+      }
+    ],
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": {
+        "name": "district_status",
+        "strict": true,
+        "schema": {
+          "type": "object",
+          "properties": {
+            "district": {
+              "type": "string",
+              "enum": [
+                "Juniper",
+                "Cedar"
+              ]
+            },
+            "active": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "district",
+            "active"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "cohort": {
+    "requestIds": [
+      "natural-01",
+      "natural-02",
+      "natural-03",
+      "natural-04",
+      "natural-05",
+      "natural-06",
+      "natural-07",
+      "natural-08",
+      "natural-09",
+      "natural-10",
+      "natural-11",
+      "natural-12",
+      "natural-13",
+      "natural-14",
+      "natural-15",
+      "natural-16",
+      "natural-17",
+      "natural-18",
+      "natural-19",
+      "natural-20",
+      "natural-21",
+      "natural-22",
+      "natural-23",
+      "natural-24",
+      "natural-25",
+      "natural-26",
+      "natural-27",
+      "natural-28",
+      "natural-29",
+      "natural-30",
+      "natural-31",
+      "natural-32",
+      "natural-33",
+      "natural-34",
+      "natural-35",
+      "natural-36",
+      "natural-37",
+      "natural-38",
+      "natural-39",
+      "natural-40",
+      "natural-41",
+      "natural-42",
+      "natural-43",
+      "natural-44",
+      "natural-45",
+      "natural-46",
+      "natural-47",
+      "natural-48",
+      "natural-49",
+      "natural-50"
+    ],
+    "schedule": "Unique submission IDs correlated to actual engine IDs. Refill up to four outstanding with final drain. One response per ID. Require native Stop 0 and wire stop, no matched stop sequence, client Stop, Cancel, cutoff or tool call. Preserve every failure.",
+    "admittedObjects": [
+      {
+        "district": "Juniper",
+        "active": true
+      },
+      {
+        "district": "Juniper",
+        "active": false
+      },
+      {
+        "district": "Cedar",
+        "active": true
+      },
+      {
+        "district": "Cedar",
+        "active": false
+      }
+    ],
+    "check": "Compare object key set and exact JSON types to any listed member, ignoring key order. Reject duplicate keys. Independently bind each response to its own visible engine bytes, never compare generated text between requests.",
+    "reject": [
+      {
+        "district": "Cedar",
+        "active": true,
+        "extra": 0
+      },
+      {
+        "district": "Juniper",
+        "active": "true"
+      }
+    ]
+  },
+  "policyOutsideCohort": {
+    "apply": "Use the base request once per case, replacing json_schema.schema where specified. A 400 must precede dispatch and any fetch.",
+    "cases": [
+      {
+        "schema": {
+          "$ref": "https://fixture.invalid/schema"
+        },
+        "status": 400
+      },
+      {
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "array",
+                                "items": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "array",
+                                                  "items": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "array",
+                                                      "items": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "array",
+                                                          "items": {
+                                                            "type": "array",
+                                                            "items": {
+                                                              "type": "array",
+                                                              "items": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                  "type": "array",
+                                                                  "items": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                      "type": "array",
+                                                                      "items": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                          "type": "array",
+                                                                          "items": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                              "type": "array",
+                                                                              "items": {
+                                                                                "type": "array",
+                                                                                "items": {
+                                                                                  "type": "array",
+                                                                                  "items": {
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                      "type": "array",
+                                                                                      "items": {
+                                                                                        "type": "array",
+                                                                                        "items": {
+                                                                                          "type": "array",
+                                                                                          "items": {
+                                                                                            "type": "array",
+                                                                                            "items": {
+                                                                                              "type": "array",
+                                                                                              "items": {
+                                                                                                "type": "array",
+                                                                                                "items": {
+                                                                                                  "type": "array",
+                                                                                                  "items": {
+                                                                                                    "type": "array",
+                                                                                                    "items": {
+                                                                                                      "type": "array",
+                                                                                                      "items": {
+                                                                                                        "type": "array",
+                                                                                                        "items": {
+                                                                                                          "type": "array",
+                                                                                                          "items": {
+                                                                                                            "type": "array",
+                                                                                                            "items": {
+                                                                                                              "type": "array",
+                                                                                                              "items": {
+                                                                                                                "type": "array",
+                                                                                                                "items": {
+                                                                                                                  "type": "array",
+                                                                                                                  "items": {
+                                                                                                                    "type": "array",
+                                                                                                                    "items": {
+                                                                                                                      "type": "array",
+                                                                                                                      "items": {
+                                                                                                                        "type": "array",
+                                                                                                                        "items": {
+                                                                                                                          "type": "array",
+                                                                                                                          "items": {
+                                                                                                                            "type": "array",
+                                                                                                                            "items": {
+                                                                                                                              "type": "array",
+                                                                                                                              "items": {
+                                                                                                                                "type": "array",
+                                                                                                                                "items": {
+                                                                                                                                  "type": "array",
+                                                                                                                                  "items": {
+                                                                                                                                    "type": "array",
+                                                                                                                                    "items": {
+                                                                                                                                      "type": "array",
+                                                                                                                                      "items": {
+                                                                                                                                        "type": "array",
+                                                                                                                                        "items": {
+                                                                                                                                          "type": "string"
+                                                                                                                                        }
+                                                                                                                                      }
+                                                                                                                                    }
+                                                                                                                                  }
+                                                                                                                                }
+                                                                                                                              }
+                                                                                                                            }
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            }
+                                                                                                          }
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        }
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "depth": 65,
+        "status": 400
+      },
+      {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ids": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "ids"
+          ],
+          "additionalProperties": false
+        },
+        "status": 400
+      },
+      {
+        "ignore_eos": true,
+        "status": 400
+      },
+      {
+        "schema": {
+          "type": "object",
+          "properties": {
+            "ids": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "ids"
+          ],
+          "additionalProperties": false
+        },
+        "strict": false,
+        "accept": "Require one ids array of integers. Do not score uniqueness."
+      },
+      {
+        "tool": {
+          "type": "function",
+          "function": {
+            "name": "record_ids",
+            "strict": true,
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  },
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "ids"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "replaceResponseFormat": true,
+        "tool_choice": "required",
+        "accept": "Constrain ids to an integer array without a postvalidation claim for uniqueness."
+      },
+      {
+        "max_completion_tokens": 1,
+        "expected": "length cutoff, ineligible"
+      },
+      {
+        "stop": [
+          "district"
+        ],
+        "expected": "Observe the true matched byte offsets inside the district key before the closing brace. Exclude this interrupted result even on wire stop. Separately challenge a valid natural object's eligibility by flipping only its client match flag. Do not claim a real post-object match."
+      }
+    ]
+  },
+  "branch": {
+    "schema": {
+      "type": "string",
+      "enum": [
+        "10x",
+        "11x",
+        "22x",
+        "23x"
+      ]
+    },
+    "prompt": "Choose a two-digit code with the x suffix from the allowed set.",
+    "derivation": "Inspect the inner string after its opening quote. Each digit is one token. The allowed first digits are 1 and 2. After 1 only 0 or 1 can follow. After 2 only 2 or 3 can follow. All other bits in these three rows must be zero. Token IDs from pinned vocab.json. Rows are full little-endian u32 arrays of ceil(Ready vocabulary / 32) words.",
+    "vocabulary": 248320,
+    "words": 7760,
+    "rows": [
+      {
+        "prefix": "\"",
+        "allowedIds": [
+          16,
+          17
+        ],
+        "firstWord": 196608
+      },
+      {
+        "prefix": "\"1",
+        "allowedIds": [
+          15,
+          16
+        ],
+        "firstWord": 98304
+      },
+      {
+        "prefix": "\"2",
+        "allowedIds": [
+          17,
+          18
+        ],
+        "firstWord": 393216
+      }
+    ],
+    "selectedChild": "\"1",
+    "observation": "Identify by actual prefix and parent relation, not proposal ordinal. Require a real sibling fork with both digit paths. A rejected or stopped child inherits its parent mask with no forcing. Check the initial pre-generation row independently against the selected grammar opening and permitted whitespace. Require nonempty full-width rows, correct anchor bit, reply within 5 s. Missing actual fork or mismatch between selected grammar and reference blocks use of this fixture. An observed wrong row fails.",
+    "forcedName": "f12121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212121212",
+    "forcedCase": "Name the supplied function with an empty object schema in a separate forced request and disable thinking. Its 248 digits are distinct tokens by position in the stream. Require an independently counted forced opening longer than Ready.maskRows minus one, correctly resumed after each capped response. Absent activation blocks coverage."
+  }
+}

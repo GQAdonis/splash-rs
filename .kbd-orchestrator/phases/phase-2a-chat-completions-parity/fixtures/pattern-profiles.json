@@ -1,0 +1,242 @@
+{
+  "case": "SCHEMA-1",
+  "scope": "Proposed finite workload definitions for owner review. Do not execute during preparation. No assurance a specific matcher will cross either limit.",
+  "basis": "Use the schema request envelope in schema.json with these replacements. Exclude all three from the 50. Use a real completed response. Require the stated shape and actually observed match intervals before scoring.",
+  "baseline": {
+    "schema": {
+      "type": "string",
+      "enum": [
+        "orchard"
+      ],
+      "pattern": "^orchard$"
+    },
+    "expected": "HTTP 200, string orchard, both budgets unspent"
+  },
+  "single": {
+    "schema": {
+      "type": "string",
+      "pattern": "^[a-z]+$",
+      "minLength": 4096,
+      "maxLength": 4096
+    },
+    "prompt": "Return the lowercase letter a repeated 4096 times as a single JSON string.",
+    "require": "One actual search hits the 50 ms timeout. Independently measure the elapsed match interval with a monotonic clock."
+  },
+  "cumulative": {
+    "schema": {
+      "type": "object",
+      "minProperties": 512,
+      "maxProperties": 512,
+      "patternProperties": {
+        "^p00": {
+          "type": "integer"
+        },
+        "^p01": {
+          "type": "integer"
+        },
+        "^p02": {
+          "type": "integer"
+        },
+        "^p03": {
+          "type": "integer"
+        },
+        "^p04": {
+          "type": "integer"
+        },
+        "^p05": {
+          "type": "integer"
+        },
+        "^p06": {
+          "type": "integer"
+        },
+        "^p07": {
+          "type": "integer"
+        },
+        "^p08": {
+          "type": "integer"
+        },
+        "^p09": {
+          "type": "integer"
+        },
+        "^p10": {
+          "type": "integer"
+        },
+        "^p11": {
+          "type": "integer"
+        },
+        "^p12": {
+          "type": "integer"
+        },
+        "^p13": {
+          "type": "integer"
+        },
+        "^p14": {
+          "type": "integer"
+        },
+        "^p15": {
+          "type": "integer"
+        },
+        "^p16": {
+          "type": "integer"
+        },
+        "^p17": {
+          "type": "integer"
+        },
+        "^p18": {
+          "type": "integer"
+        },
+        "^p19": {
+          "type": "integer"
+        },
+        "^p20": {
+          "type": "integer"
+        },
+        "^p21": {
+          "type": "integer"
+        },
+        "^p22": {
+          "type": "integer"
+        },
+        "^p23": {
+          "type": "integer"
+        },
+        "^p24": {
+          "type": "integer"
+        },
+        "^p25": {
+          "type": "integer"
+        },
+        "^p26": {
+          "type": "integer"
+        },
+        "^p27": {
+          "type": "integer"
+        },
+        "^p28": {
+          "type": "integer"
+        },
+        "^p29": {
+          "type": "integer"
+        },
+        "^p30": {
+          "type": "integer"
+        },
+        "^p31": {
+          "type": "integer"
+        },
+        "^p32": {
+          "type": "integer"
+        },
+        "^p33": {
+          "type": "integer"
+        },
+        "^p34": {
+          "type": "integer"
+        },
+        "^p35": {
+          "type": "integer"
+        },
+        "^p36": {
+          "type": "integer"
+        },
+        "^p37": {
+          "type": "integer"
+        },
+        "^p38": {
+          "type": "integer"
+        },
+        "^p39": {
+          "type": "integer"
+        },
+        "^p40": {
+          "type": "integer"
+        },
+        "^p41": {
+          "type": "integer"
+        },
+        "^p42": {
+          "type": "integer"
+        },
+        "^p43": {
+          "type": "integer"
+        },
+        "^p44": {
+          "type": "integer"
+        },
+        "^p45": {
+          "type": "integer"
+        },
+        "^p46": {
+          "type": "integer"
+        },
+        "^p47": {
+          "type": "integer"
+        },
+        "^p48": {
+          "type": "integer"
+        },
+        "^p49": {
+          "type": "integer"
+        },
+        "^p50": {
+          "type": "integer"
+        },
+        "^p51": {
+          "type": "integer"
+        },
+        "^p52": {
+          "type": "integer"
+        },
+        "^p53": {
+          "type": "integer"
+        },
+        "^p54": {
+          "type": "integer"
+        },
+        "^p55": {
+          "type": "integer"
+        },
+        "^p56": {
+          "type": "integer"
+        },
+        "^p57": {
+          "type": "integer"
+        },
+        "^p58": {
+          "type": "integer"
+        },
+        "^p59": {
+          "type": "integer"
+        },
+        "^p60": {
+          "type": "integer"
+        },
+        "^p61": {
+          "type": "integer"
+        },
+        "^p62": {
+          "type": "integer"
+        },
+        "^p63": {
+          "type": "integer"
+        }
+      }
+    },
+    "prompt": "Give 512 distinct keys from p00000 through p00511 with integer value zero.",
+    "require": "Sum only matching-thread CPU deltas within this validation. Every individual call stays below 50 ms. Terminate on the first match taking the cumulative CPU past 10 s."
+  },
+  "guard": {
+    "workerMemoryMiB": 512,
+    "workerTimeSeconds": 15,
+    "hostWatchdogSeconds": 20,
+    "clockUncertaintyMs": 1,
+    "individualObservationMs": [
+      49,
+      55
+    ],
+    "cumulative": "Require previous sum at or below 10000 ms and current sum above 10000 ms. Bound each cumulative observation's uncertainty to 1 ms. If the interval overlaps the threshold without independent proof, block.",
+    "releaseWithinSeconds": 2
+  },
+  "onLimit": "Require HTTP 500 output_validation_failed, no successful value, no additional match, release and a healthy next request. A witnessed accepted overrun fails. No synthetic sleeps, altered thresholds or injected verdicts.",
+  "readiness": "Safe linear workloads may finish early, exceed grammar support or never reach validation. Missing trigger, unapproved tolerance, ambiguous clock, refusal or outer kill means BLOCKED. These inputs are uncalibrated. Resolve trigger feasibility before binding."
+}

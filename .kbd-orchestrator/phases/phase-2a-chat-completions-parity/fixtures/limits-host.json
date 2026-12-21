@@ -1,0 +1,231 @@
+{
+  "cases": [
+    "LIMIT-1",
+    "HOST-1"
+  ],
+  "basis": "server/connections.py:530–559, server/frontend.py:1056 and boundary-reviewed Phase 1 host behavior. ASCII seed strings have one byte per character.",
+  "body": "{\"model\":\"mlx-community/Qwen4-35B-A3B-4bit\",\"temperature\":0,\"enable_thinking\":false,\"messages\":[{\"role\":\"user\",\"content\":\"Give one short greeting.\"}]}",
+  "bodyBytes": 150,
+  "padding": "Insert ASCII spaces immediately before final } to make exactly target minus bodyBytes added bytes. Never send a giant prompt. Set one positive Content-Length.",
+  "sizes": [
+    {
+      "cap": 1048576,
+      "accepted": 1048576,
+      "rejected413": 1048577
+    },
+    {
+      "cap": 134217728,
+      "accepted": 134217728,
+      "rejected413": 134217729
+    },
+    {
+      "cap": 335544320,
+      "accepted": 335544320,
+      "rejected413": 335544321
+    }
+  ],
+  "reservations": [
+    {
+      "capMiB": 128,
+      "aggregateMiB": 512,
+      "heldMiB": [
+        128,
+        128,
+        128,
+        128
+      ],
+      "edgeOverrideMiB": 1
+    },
+    {
+      "capMiB": 320,
+      "aggregateMiB": 640,
+      "heldMiB": [
+        256,
+        256,
+        128
+      ]
+    }
+  ],
+  "retained": {
+    "source": "schema.json request with no tools, stops or images. Only response_format is retained. Encode the one-element list compactly in supplied key order.",
+    "encoded": "[{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"district_status\",\"strict\":true,\"schema\":{\"type\":\"object\",\"properties\":{\"district\":{\"type\":\"string\",\"enum\":[\"Juniper\",\"Cedar\"]},\"active\":{\"type\":\"boolean\"}},\"required\":[\"district\",\"active\"],\"additionalProperties\":false}}}]",
+    "bytes": 267,
+    "fillerBytes": [
+      134217728,
+      134217728,
+      134217728,
+      134217461
+    ],
+    "sumIncludingJob": 536870912,
+    "expected": "Hold fillers after reservation and before delivery. One additional byte receives 503 until final release, then is admitted within 2 s. Independently observe body charge, handler retention, generation slots and release."
+  },
+  "edgeCases": [
+    [
+      "two conflicting Content-Length values",
+      400
+    ],
+    [
+      "Content-Encoding gzip",
+      415
+    ],
+    [
+      "Content-Type text/plain",
+      415
+    ],
+    [
+      "129 nested JSON containers",
+      400
+    ],
+    [
+      "Origin null",
+      403
+    ],
+    [
+      "Host fixture.invalid",
+      403
+    ],
+    [
+      "non-null priority or cache_salt",
+      400
+    ],
+    [
+      "33rd outstanding generation at default cap",
+      503
+    ]
+  ],
+  "clocks": [
+    {
+      "outerSeconds": 60,
+      "progress": "none after first byte",
+      "seconds": 30
+    },
+    {
+      "outerSeconds": 60,
+      "bytes": 1048576,
+      "bytesPerSecond": 1024,
+      "seconds": 32
+    },
+    {
+      "outerSeconds": 5,
+      "bytes": 1048576,
+      "bytesPerSecond": 1024,
+      "seconds": 5
+    }
+  ],
+  "require": "HTTP 408 request_timeout on readable connection. Tolerance -250/+1000 ms. Release within 2 s. Preserve slow-reader charge through response. Confirm control access and successful recovery.",
+  "host": {
+    "modes": [
+      "Managed",
+      "Attach"
+    ],
+    "inputRefs": [
+      "tokenizer/index.json TOOL-1 named",
+      "schema.json request",
+      "tokenizer/index.json enabled THINK-1",
+      "media/images-request.json",
+      "media/document-request.json"
+    ],
+    "engine": "One load at a time in separate fresh homes. Compare 16-byte little-endian nonzero install salt and Normal priority to independent home values. Real queue saturation must give EngineBusy. Check recovery after Attach drops.",
+    "deadlineMs": 5000,
+    "setupRangeMs": [
+      1000,
+      2000
+    ],
+    "expiryRangeMs": [
+      4750,
+      5250
+    ],
+    "releaseMs": 2000,
+    "observe": "Measure from public invocation across actual setup and withheld delivery. No late success. Compare usage to per-turn Done. Require typed errors per wire.json."
+  },
+  "rawFraming": {
+    "path": "POST /v1/chat/completions HTTP/1.1",
+    "common": [
+      "Host: 127.0.0.1",
+      "Content-Type: application/json",
+      "Connection: close"
+    ],
+    "instruction": "Use the allowed Host with the actual loopback port. Join lines with CRLF, append CRLF CRLF and then the indicated ASCII body on one new connection per row. Do not let the client add a length. Compare the actual response and frame, byte and slot ledgers. Require a successful follow-up after every rejection. Verify rejection in framing, before JSON parsing, using the accepted unmodified body as a positive control. An unrelated HTTP 400 cannot establish rejection.",
+    "cases": [
+      {
+        "headers": [],
+        "body": "",
+        "status": 400,
+        "dispatches": 0,
+        "remainingBytes": 0,
+        "remainingSlots": 0
+      },
+      {
+        "headers": [
+          "Content-Length: 0"
+        ],
+        "body": "",
+        "status": 400,
+        "dispatches": 0,
+        "remainingBytes": 0,
+        "remainingSlots": 0
+      },
+      {
+        "headers": [
+          "Content-Length: 150",
+          "Content-Length: 150"
+        ],
+        "body": "{\"model\":\"mlx-community/Qwen4-35B-A3B-4bit\",\"temperature\":0,\"enable_thinking\":false,\"messages\":[{\"role\":\"user\",\"content\":\"Give one short greeting.\"}]}",
+        "status": 400,
+        "dispatches": 0,
+        "remainingBytes": 0,
+        "remainingSlots": 0
+      },
+      {
+        "headers": [
+          "Content-Length: 150",
+          "Content-Length: 151"
+        ],
+        "body": "{\"model\":\"mlx-community/Qwen4-35B-A3B-4bit\",\"temperature\":0,\"enable_thinking\":false,\"messages\":[{\"role\":\"user\",\"content\":\"Give one short greeting.\"}]}",
+        "status": 400,
+        "dispatches": 0,
+        "remainingBytes": 0,
+        "remainingSlots": 0
+      },
+      {
+        "headers": [
+          "Transfer-Encoding: chunked"
+        ],
+        "body": "96\r\n{\"model\":\"mlx-community/Qwen4-35B-A3B-4bit\",\"temperature\":0,\"enable_thinking\":false,\"messages\":[{\"role\":\"user\",\"content\":\"Give one short greeting.\"}]}\r\n0\r\n\r\n",
+        "status": 400,
+        "dispatches": 0,
+        "remainingBytes": 0,
+        "remainingSlots": 0
+      }
+    ]
+  },
+  "contentTypes": {
+    "path": "POST /v1/chat/completions HTTP/1.1",
+    "common": [
+      "Host: 127.0.0.1",
+      "Connection: close",
+      "Content-Length: 150"
+    ],
+    "body": "{\"model\":\"mlx-community/Qwen4-35B-A3B-4bit\",\"temperature\":0,\"enable_thinking\":false,\"messages\":[{\"role\":\"user\",\"content\":\"Give one short greeting.\"}]}",
+    "instruction": "Use the same loopback authority and CRLF convention as rawFraming. Supply exactly the content-type lines shown, with no implicit client headers. Restore capacity and confirm a valid follow-up after each.",
+    "cases": [
+      {
+        "headers": [
+          "Content-Type: application/vnd.orchard+json"
+        ],
+        "status": 200,
+        "admitted": true,
+        "dispatches": 1
+      },
+      {
+        "headers": [
+          "Content-Type: application/json",
+          "Content-Type: application/json"
+        ],
+        "status": 415,
+        "admitted": false,
+        "dispatches": 0
+      }
+    ]
+  }
+}

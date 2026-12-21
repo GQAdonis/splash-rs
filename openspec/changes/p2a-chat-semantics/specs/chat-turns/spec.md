@@ -9,24 +9,24 @@ The service MUST support auto, none, required, named selection, strict tools and
 - **GIVEN** Chat Completions client using the isolated Phase 2a profile
 - **WHEN** a reviewed two-tool conversation is sent with selection variants and a separate parallel request
 - **THEN** rendered bytes and token IDs match the independent reference and reconstructed names, types and arguments agree in both modes
-- **AND** Exact in-memory render and token equality. Compare object values and types, link IDs within each turn, reject crossed fragments and incorrect choice cardinality. A purely simulated interleave cannot prove real interleaving.
+- **AND** Exact in-memory render and token equality. Compare object values and types, link IDs within each turn, reject crossed fragments and incorrect choice cardinality. Accept ordered live fragments and require a separate compatibility observation.
 
 #### Scenario: No calls allowed
 
 - **WHEN** tool_choice is none even though tools are declared
 - **THEN** no executable call is produced and no tool result is inferred
 
-#### Scenario: Independent calls can interleave
+#### Scenario: Independent calls preserve their indexes
 
-- **WHEN** two unrelated place lookups use parallel calls with interleaved fragments
+- **WHEN** two place calls arrive in one live response and a separate Attach compatibility example alternates fragment indexes
 - **THEN** each complete argument object retains its own type, index, name and ID even across UTF-8 splits
 - **AND** the consumer refuses duplicate IDs, an unknown named choice and any unfinished call
 
 #### Scenario: TOOL-1 production evidence and controls
 
 - **WHEN** the operator observes the full case through the production entry
-- **THEN** Use both the whole-response and streamed variant sets. Observe a real parallel multi-call response, separate argument fragments including a split multibyte character at the transport boundary and indexed interleaving at the receiving parser. Record only fragment positions and type and linkage checks. Include a truncated call and an unknown forced name.
-- **AND** Require actual observed transitions, type equality, correct forced name, strict constraints, no call under none, one or more under required, at most one when disabled, no completed invocation from a truncated argument and HTTP 400 for an unknown name. A serial-only stream leaves interleaving BLOCKED. Synthetic or replay-only fragments cannot establish live coverage.
+- **THEN** Use both the whole-response and streamed variant sets. Observe two independent lookup_place calls in one real response and the literal UTF-8 split on the original streamed bytes. Sequential delivery by index is valid. Separately feed fixtures/tool-interleaved.sse through the production Attach stream decoder and match both indexed results to fixtures/tool-expected.json. Record only fragment positions and type and linkage checks. Include a truncated call and an unknown forced name.
+- **AND** Require actual observed transitions, type equality, correct forced name, strict constraints, no call under none, one or more under required, at most one when disabled, no completed invocation from a truncated argument and HTTP 400 for an unknown name. Require distinct live IDs, complete indexed arguments and correctly linked replay. The independent 0,1,0,1 compatibility stream must reconstruct both bindings exactly. A missing leg blocks TOOL-1. Wrong reconstruction fails. Fixture events cannot substitute for a live call or its UTF-8 split.
 
 #### Scenario: TOOL-1 Reassemble UTF-8 at the receiving client
 
@@ -34,6 +34,11 @@ The service MUST support auto, none, required, named selection, strict tools and
 - **THEN** the client must reconstruct both indexed arguments from the original bytes
 - **AND** An independent byte observer correlates both reads with the call index and the separately frozen parallel pair.
 - **AND** Require the exact decoded Café Orchard at the original call index without a replacement character. Escaped-only output, a missing split or a fabricated stream leaves the split NOT_EXERCISED and blocks TOOL-1. Wrong reconstruction on a witnessed split is FAIL.
+
+#### Scenario: TOOL-1 Identify completed live calls
+
+- **WHEN** a live tool invocation completes in a full or streamed response
+- **THEN** Every completed live invocation requires finish_reason tool_calls on the response or final streamed choice in its respective mode. Validate arguments, IDs and replay independently of that field.
 
 Evidence is required through POST /v1/chat/completions at temperature zero, complete then streamed, with a follow-up tool result. Only the exact observed layouts qualify. Missing required live paths are BLOCKED. Missing independent references block this claim.
 
@@ -62,7 +67,12 @@ The service MUST separate reasoning_content, visible content and tool arguments 
 #### Scenario: THINK-1 production evidence and controls
 
 - **WHEN** the operator observes the full case through the production entry
-- **THEN** Run enable and disable variants separately in complete and streaming mode. Associate independent reference delimiter offsets with visible, tool and reasoning channels, verifying visible text and the enabled reasoning transition per mode. Require a real streamed delimiter split and history with and without preservation. In each response mode hold enable_thinking true and history fixed while toggling preserve_thinking true then false. Place the earlier assistant reasoning marker before the final user turn. Repeat both preservation settings with thinking disabled.
+- **THEN** Run enable and disable variants separately in complete and streaming mode. Associate independent reference delimiter offsets with visible, tool and reasoning channels, verifying visible text and the enabled reasoning transition per mode. Observe the real decoded closing delimiter across a read boundary before channel projection, plus history with and without preservation. The single-token delimiter must stay out of client-visible events. In each response mode hold enable_thinking true and history fixed while toggling preserve_thinking true then false. Place the earlier assistant reasoning marker before the final user turn. Repeat both preservation settings with thinking disabled.
 - **AND** Require nonempty enabled reasoning in each mode, no suppressed history or reasoning leakage, correct effort, budget and sampler mapping, and zero inference for conflicting enablement. Missing required boundary observations are BLOCKED. Unexpected channel loss on observed transitions is FAIL. Compare the four history renders per mode against independent references. The earlier marker must be present only with preservation enabled regardless of current enablement.
+
+#### Scenario: THINK-1 Preserve fallback history and isolate reasoning from arguments
+
+- **WHEN** a client runs fallbackOnly, tinyTemperature and reasoningTool in both modes
+- **THEN** Require fallback string history to match enabledKeep exactly, 0.0001 to clamp to 0.01, and a nonempty live reasoning span followed by a correctly typed lookup_place with no reasoning in its arguments. Require the actual transition in both modes. Absent activation blocks the claim.
 
 Evidence is required through POST /v1/chat/completions with reasoning_effort, enable_thinking and preserve_thinking variants in both response modes. Does not establish private reasoning quality or support for unrelated model templates. Missing independent references block this claim.

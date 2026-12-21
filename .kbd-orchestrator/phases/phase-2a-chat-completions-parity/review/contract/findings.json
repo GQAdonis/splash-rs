@@ -5,13 +5,19 @@
   "isolation_mode": "harness-native",
   "producer_model": "gpt-6",
   "cross_model_check": "same-model-collision",
-  "findings": [],
+  "findings": [
+    {
+      "severity": "WARNING",
+      "file": "openspec/changes/p2a-inline-media/design.md",
+      "claim": "The implementation guidance omits the combined JPEG scan and pixel limit required by the new fixture.",
+      "evidence": "The design specifies \u201cJPEG 64 \u00d7 1024\u00b2 with at most 100 scans\u201d. The jpeg-combined-work fixture has exactly 64 \u00d7 1024\u00b2 pixels and 51 scans, so it satisfies both stated limits. Only the fixture declares the 3,355,443,200 scan-pixel ceiling that requires rejection.",
+      "suggested_fix": "Specify the combined scan-pixel limit in the design and name it separately from scan count in the MEDIA-1 requirement, task and comparator. Require an independent observation that this guard rejects the 51-scan case before raster decoding."
+    }
+  ],
   "checked_classes": [
-    "SCHEMA-1. The draft matrix, fixture patternValidation, constrained-generation requirement and task 1.1, acceptance task 1.4 and both verification documents require a baseline and two independently timed challenges outside the 50 completions. They distinguish a 50 ms match timeout from 10 s of cumulative matching CPU, require release and recovery, and reject each accepted overrun separately under neg-schema-1.",
-    "WIRE-1. The matrix, fixture details, transport requirement and gateway task 1.2, acceptance task 1.6 and both verification documents require positive cache and reasoning observations plus active and inactive draft cases in both delivery modes. Independent counts are bound to each request. Missing activation blocks the case. The four neg-wire-1 mutations preserve totals.",
-    "TOOL-1. The matrix, parallelPair fixture, chat-turns requirement, both task 1.3 entries and both verification documents require live C3 and A9 reads at the original Caf\u00e9 Orchard call index. Escapes, fabricated bytes or a missing split cannot pass. The neg-tool-1 replacement-character mutation preserves the index.",
-    "MEDIA-1. The matrix, fixture pdfBackend and isolation, inline-vision requirement, media task 1.2, acceptance task 1.7 and both verification documents restrict Xberg text extraction and full-page rendering to the confined Rust worker. SAFE-5 retains resource caps, denial observations, startup failure and reap requirements. The neg-media-1 controls challenge omitted attempts and successful unrelated access. PDFium and in-process fallback fail.",
-    "Review was limited to the packet. No fixture bytes, runtime behavior, dependency pins, budgets or adoption were approved or exercised."
+    "MEDIA-1 now requires the file_id mutation and separate byte, aspect, codec-specific pixel and JPEG scan cases. The fixture requires attribution to the exact guard, zero dispatch and access attempts, resource release and recovery. A generic decode failure cannot pass.",
+    "LIMIT-1 now uses an identical 150-byte body on fresh connections with explicit admission, status, dispatch and recovery expectations for a valid JSON suffix and duplicate Content-Type. The requirements, tasks, verification and matrix agree.",
+    "The specification includes edge variants within fixed sets. Owner approval of fixture bytes, exact pins, adoption and execution remain pending. No runtime verdict was derived."
   ],
   "sycophancy_screen": {
     "reject_cap": 2,

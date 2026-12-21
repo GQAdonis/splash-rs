@@ -319,3 +319,9 @@ The 128 MiB default replaces the Phase 1 target of 32 MiB for the proposed phase
 
 - `chat_messages.py:89–114,201–207`, `images.py:33–58,114–128,137–163,194–228,266–294` and `frontend.py:389–434` cover inline data URLs, JPEG, PNG, WebP and GIF, 32 MiB per image, source decode limits, aspect ratio at most 200, orientation, white alpha compositing, 32-aligned RGB and matching placeholders. No network fetch.
 - `documents.py:17–27,47–58,109–162,257–265,293–315` accepts inline base64 PDF data, excludes remote URLs and file IDs, and orders extracted text then raster per page. Limits include 64 MiB input and 64 pages across documents. `document_worker.py:20–30,227–282,304–321` describes a restricted worker with 30 s, 1 GiB memory and 64 MiB output bounds. Equivalent isolation in Rust remains unverified.
+
+## Phase 2a · Parallel calls and fragment order
+
+Parallel tool selection permits two independent calls in one turn. Splash emits a call’s argument fragments against its current index and advances only after closing it ([output.py](../../vendor/splash/server/output.py#L537), [call closure](../../vendor/splash/server/output.py#L718)). The [publisher](../../vendor/splash/server/server.py#L896) forwards events in order to the [OpenAI adapter](../../vendor/splash/server/dialects/openai.py#L119). The original TOOL-1 rule requiring live alternation could block the reference itself.
+
+Decision 631 accepts sequential live delivery, retaining two real calls, their IDs, indexed replay and a split inside the UTF-8 bytes of é. Independently authored alternating fragments exercise Attach compatibility separately. Neither leg can replace the other. This conclusion comes from reading pinned Splash 4e1b206c. No Python server was run.
