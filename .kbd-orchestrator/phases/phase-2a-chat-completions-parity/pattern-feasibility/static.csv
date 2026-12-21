@@ -1,0 +1,4 @@
+case,bytes,tokens,roundtrip,allowance,reserve,context,within,grammar,compile
+A,4098,514,true,6146,4096,524288,true,valid,ok
+B,65538,8194,true,67586,4096,524288,true,valid,ok
+C,24595,5127,true,26643,4096,524288,true,valid,ok

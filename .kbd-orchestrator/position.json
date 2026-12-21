@@ -2,13 +2,13 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 637,
-  "derivedRevision": 637,
+  "sourceRevision": 640,
+  "derivedRevision": 640,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 637
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 640
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-21T23:19:01.145138Z",
+  "updatedAt": "2026-12-21T23:27:55.039583Z",
   "cursor": [
     "phase-2a-chat-completions-parity",
     "spec",

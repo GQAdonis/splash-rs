@@ -55,3 +55,9 @@ The smallest passing input has six 4,096-letter strings. Across five observation
 Travis approved the proposed SCHEMA-1 C fixture from 4e71a03 in KBD-SCOPE-phase-2a-c-fixture-approved at revision 637. The normalized C object (`jq -S -c '.C'` including the newline) has SHA-256 259c1f41d3d9d898103429d812d76e16f426e5920d3019422b0727dd01013dd7. The six 4,096-letter strings separated the first search from the first two in all five calibration observations at 3 µs cumulative CPU. Keep 50 ms per search. The second search must exhaust the budget and the third must never start.
 
 This settles the C selection question in the 4e71a03 review snapshot. Keep the other fixture choices, live CPU attribution, independent precision and recovery evidence separate. The draft remains unbound. No calibration or execution authority follows.
+
+## 2026-12-21 · Phase 2a approvals and one feasibility exercise
+
+Revision 638 approves the remaining recommendations on the 4e71a03 review package, including the six direct requirements with their reviewed features, A and D alongside C, the remaining independent references apart from B, worker permissions, isolation and the existing acceptance structure. Keep the reviewed versions and features unchanged. Approval does not modify versions.toml or the workspace.
+
+KBD-METHOD-phase-2a-pattern-feasibility at 639 bound [the exercise](pattern-feasibility/report.md) to the previous draft. KBD-SCOPE-phase-2a-feasibility-result at 640 closed the exception. The old B window was narrower than the observed timing uncertainty. Requests were recorded at 12 µs and handler entry at 19–34 µs in five rounds. The new B tolerances remain proposals. C crossed at update two in five scratch workers. No product behavior was exercised. Disclose decisions 633, 635 and 639 at closure. No further calibration or adoption authority.

@@ -1,0 +1,50 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "fixtures/pattern-profiles.json",
+      "claim": "B.require leaves the verdict ambiguous when cancellation is requested on time but the matcher returns normally before interruption and the service rejects the result.",
+      "evidence": "B.require mandates preemption before normal return but explicitly fails only a normal return accepted over budget, early or late cancellation, or late interruption. The shared outcomes also fail a deadline checked only after return. An active matcher at 10 \u00b5s, request at 12 \u00b5s, normal return at 24 \u00b5s and HTTP 500 satisfies none of these explicit failure cases. The report notes a previous complete search faster than round three's handler entry.",
+      "suggested_fix": "Specify the verdict for a proven normal return after an on-time cancellation request with no effective preemption and a correctly rejected result. Distinguish this race from failure to request cancellation or accepting a late result. Mirror the rule in the comparator and grader."
+    },
+    {
+      "severity": "WARNING",
+      "file": "adopted-contract.json",
+      "claim": "SCHEMA-1.negativeControl does not challenge the revised B timing or active-interruption checks independently of the HTTP outcome.",
+      "evidence": "The B mutation marks the single-match timeout as accepted while preserving all measurements. A comparator checking only the HTTP error for B would reject that mutation while accepting a request after 15 \u00b5s, interruption after 40 \u00b5s or a wrapper-only witness on an unchanged HTTP 500.",
+      "suggested_fix": "Submit separate copied-observation challenges for late request, late interruption and missing active-work evidence for owner review. Keep HTTP 500 and the remaining evidence unchanged. Do not silently expand the 42 approved rejections."
+    },
+    {
+      "severity": "WARNING",
+      "file": "pattern-feasibility/report.md",
+      "claim": "The proposed B request window has less usable measurement margin than the upper-bound comparison conveys.",
+      "evidence": "The five observations all place the request at 12 \u00b5s with a 1 \u00b5s clock resolution. B.require adds known observer error to the \u00b12 \u00b5s guard. At 12 \u00b5s any additional symmetric error puts the lower bound below 10 \u00b5s. With integer-microsecond readings, 13 \u00b5s instead puts the upper bound above 15 \u00b5s for any positive additional symmetric error.",
+      "suggested_fix": "Disclose the zero additional symmetric margin at either representable request time on this clock. Require a justified live uncertainty model and classify inconclusive intervals as BLOCKED without rescoring or repeating the exercise."
+    },
+    {
+      "severity": "WARNING",
+      "file": "fixtures/pattern-profiles.json",
+      "claim": "D.request does not distinguish a fresh validation correctly exhausting its own tight budget from failed recovery.",
+      "evidence": "D requires HTTP 200 under the previous 10 \u00b5s or 3 \u00b5s settings. C.verdict calls failed recovery FAIL, while the report states A ran before C and no D request was observed. A fresh D crossing 3000 ns with a zero initial total can correctly receive HTTP 500 despite successful cleanup and capacity release.",
+      "suggested_fix": "Specify the verdict when independent measurements show a valid fresh D overrun. Distinguish it from stale accounting, failed cleanup or rejection within budget. Preserve the existing approval boundary for D."
+    }
+  ],
+  "checked_classes": [
+    "Raw B timestamps, handler exits, normal-return markers and original-window classifications",
+    "C charge accumulation, crossing ordinals and shared-clock limitations",
+    "Static target lengths, allowances and scope of grammar and tokenizer evidence",
+    "Prospective decision status, no additional calibration authority and unbound adoption identity",
+    "False passes and false failures in B, C and D controls and verdicts"
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

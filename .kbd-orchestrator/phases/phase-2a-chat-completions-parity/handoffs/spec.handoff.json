@@ -1,6 +1,6 @@
 {
   "stage": "spec",
-  "completedAt": "2026-12-21T22:06:10Z",
+  "completedAt": "2026-12-21T23:33:17Z",
   "outputs": [
     "openspec/changes/p2a-chat-semantics/proposal.md",
     "openspec/changes/p2a-constrained-generation/proposal.md",
@@ -26,10 +26,13 @@
     "review/spec/timeout/findings.json",
     "pattern-calibration-c/report.md",
     "pattern-calibration-c/SHA256SUMS",
-    "review/spec/timeout-c/findings.json"
+    "review/spec/timeout-c/findings.json",
+    "pattern-feasibility/report.md",
+    "pattern-feasibility/SHA256SUMS",
+    "review/spec/feasibility/findings.json"
   ],
   "nextStage": "plan",
-  "summaryForNext": "STOP for owner review before adoption. See contract-review.md and pattern-calibration-c/report.md. Decision 636 closes the one additional C-only series. Disclose 633 and 635 at closure. C proposes six strings of 4096 letters, 3 µs CPU, stop after two searches. Observe actual thread CPU source and charges. Require wrong cumulative clock rejection. C checks after each search. B needs an in-flight interrupt. Review both profiles, D recovery, error bounds, grammar, context and token feasibility, fixture bytes and four candidate pins. Preserve A B D C D outside the 50. Six changes, 24 tasks, 8 cases, 42 named rejections, 23 commands. No calibration, binding, Plan or product execution authority.",
+  "summaryForNext": "STOP for owner review before adoption. See contract-review.md and pattern-feasibility/report.md. Decision 638 approves reviewed inputs apart from B, direct requirements and isolation. Decision 640 exhausts the exercise in 639. Disclose 633, 635 and 639 at closure. The former 10–11 µs criterion was missed in every round. Review prospective B request 10–16 µs and interruption by 40 µs from dispatch with uncertainty included. Keep the 10 µs deadline, mandatory active interruption and no late success. Require B4 for live evidence, recovery and independent CPU attribution. Preserve A B D C D outside the 50. Six changes, 24 tasks, 8 cases, 42 approved rejections plus 3 proposed B controls and D clarification, 23 commands. No calibration, binding, Plan or product execution authority.",
   "skipped": false,
   "skipReason": null
 }

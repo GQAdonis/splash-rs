@@ -1,5 +1,5 @@
 # Inert Phase 2a review data. No workspace or authoritative pins are changed.
-# The four exact requirements in [pins] remain candidates.
+# Decision 638 approves the four direct pins and features. Decision 632 covers both media additions.
 # Feature requests apply to direct edges. Review the effective graph separately.
 
 [proposal]

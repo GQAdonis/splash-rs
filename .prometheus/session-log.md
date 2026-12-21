@@ -570,3 +570,9 @@ The first review exposed a false pass from an elapsed clock and a risk of falsel
 ## 2026-12-21 · Phase 2a adoption walkthrough
 
 Revision 637 records approval of fixture C alone. The normalized contract remains f15683e9 and the original review package is unchanged. The remaining timing risk is whether B can interrupt a live search in the specified window. C still needs independent measurement and D must succeed under each tightened profile. Reviewed adoption decisions separately from B4 evidence. No calibration, Plan, product or acceptance commands.
+
+## 2026-12-21 · Phase 2a feasibility and review stop
+
+Decision 638 confirms owner approval of the prior recommendations. One invocation under 639 yielded three compiled static grammars, exact tokenizer round trips, five B requests at 12 µs, handler entries at 19–34 µs and five C stops on update two. The 10–11 µs window was missed. An initial static harness build used the wrong receiver for LLGuidance. It was corrected before observation. The timing build warned on four documented scratch-only unsafe blocks. A later document check initially read the individual charge instead of the cumulative CSV field. Checking field eight confirmed all five crossings without re-execution. See [the evidence](../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/pattern-feasibility/report.md).
+
+The revised draft proposes 10–16 µs requests and interruption by 40 µs with independent error bounds. The approved 42 rejections remain distinguished from three additional proposals. Procedure 640 ends the exception at Spec. No contract binding, Plan, product build, B4 or D recovery evidence. Require owner review of the revised terms and final digest.

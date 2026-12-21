@@ -1,0 +1,21 @@
+{
+  "mode": "artifact",
+  "verdict": "PASS",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [],
+  "checked_classes": [
+    "Elapsed-time substitution. In .kbd-orchestrator/phases/phase-2a-chat-completions-parity/fixtures/pattern-profiles.json, observer and outcomes require an independent trace of clock reads feeding the production accumulator, bound to request and validation IDs. A wrong source is FAIL and missing independent evidence is BLOCKED, even if the HTTP 500 and dispatch order match.",
+    "Incorrect CPU charges or totals. In fixtures/pattern-profiles.json, C.require and outcomes require each matching-only CPU interval inside (0, 3000) ns, first upper \u2264 2750 ns and first two lowers totaling \u2265 3250 ns. The accumulator starts at zero, each charge must fall within its independent interval, and every running total must equal the exact sum of charges within the summed bounds. The second update above 3000 ns must cause output_validation_failed.",
+    "Insensitive negative control. In fixtures/pattern-profiles.json controls and adopted-contract.json SCHEMA-1 negativeControl.input and expectedRejection, the third copy changes only the C clock source to monotonic elapsed time while preserving charges, CPU intervals, dispatches and the HTTP error. The named rejection is \u201cwrong cumulative clock\u201d under neg-schema-1, distinct from \u201csingle match overrun\u201d and \u201ccumulative matching overrun\u201d.",
+    "False rejection after normal return. In fixtures/pattern-profiles.json B.require and outcomes, B requires interruption before normal return with a trigger in [10,11] \u00b5s. C requires a check immediately after each completed search before another dispatch or successful delivery. The third search must never start.",
+    "Conflicting copies. Phase 2a specification.md \u00a7 SCHEMA-1, adopted-contract.json SCHEMA-1 oracle.expectedTruthSource and oracle.comparator, and openspec/changes/p2a-constrained-generation/specs/structured-generation/spec.md scenario \u201cEnforce both pattern limits during output validation\u201d each require independent CPU attribution, a second update above 3000 ns linked to the error, and the after-return failure rule scoped to B. Both openspec/changes/p2a-constrained-generation/verification.md and openspec/changes/p2a-agent-acceptance/verification.md carry the separate wrong-clock rejection."
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}
