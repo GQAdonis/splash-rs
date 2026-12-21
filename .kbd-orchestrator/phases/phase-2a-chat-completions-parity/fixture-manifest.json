@@ -1,6 +1,6 @@
 {
   "phase": "phase-2a-chat-completions-parity",
-  "authority": "Decision 631 approves the scope, policies, reference profile and preparation. The independent files and exact pins await owner review. Do not derive truth from candidate output. No transcript capture or downloads.",
+  "authority": "Decision 631 approves the scope, policies, reference profile and preparation. Decision 632 approves base64 and sha2. Decision 634 ends the isolated calibration exception. The four candidate pins and fixture bytes await review. SCHEMA-1 blocks adoption. Do not derive truth from candidate output. No transcript capture or downloads.",
   "source": "Read-only identity comparison on 2026-12-21. Phase 1 reference installation and model.json, direct snapshot checksums including all target and draft shards, processor, tokenizer and template, engine and two Metal files, vendor HEAD, UAR commit and Liter gitlink match the entries below. Reconfirm at B4. No runtime capability inferred.",
   "engine": {
     "vendor": "4e1b206cf26bef6f6b897a04bb91c05f39651b55",
@@ -162,11 +162,20 @@
       "distinctRows": "Bind a preselected child with an independently known allowed set different from its parent. Require both expected and observed inequality before the challenge.",
       "patternValidation": {
         "outsideSamples": true,
-        "individualTimeoutMs": 50,
-        "cumulativeThreadCpuSeconds": 10,
-        "schedule": "Outside the 50 natural completions use three finite, independently reviewed production cases with a capped worker and a separate host watchdog. First succeed below both limits. Then reach the 50 ms timeout on one match. Finally exceed 10 s of matching thread CPU in one validation with every match below 50 ms.",
-        "observer": "Use independent monotonic match intervals and per-thread CPU deltas summed only over matches within that validation. Freeze safe triggers, caps and tolerances before adoption.",
-        "outcomes": "Require termination at the individual timeout and at the first cumulative crossing respectively. For each affected completed response require HTTP 500 output_validation_failed, no success, released capacity and a healthy next request. A real accepted overrun is FAIL. Unsafe or missing fixtures, pre-evaluation refusal, a limit never reached, missing independent measurements or a watchdog kill leave enforcement BLOCKED."
+        "defaultAndMaximumUs": {
+          "pattern_match_timeout_us": 50000,
+          "pattern_cpu_budget_us": 10000000
+        },
+        "configuration": "Only the operator may lower pattern_match_timeout_us and pattern_cpu_budget_us. Resolve positive integer microseconds from defaults (50000 and 10000000 respectively), YAML, RUSTYSPLASH_PATTERN_MATCH_TIMEOUT_US and RUSTYSPLASH_PATTERN_CPU_BUDGET_US, then --pattern-match-timeout-us and --pattern-cpu-budget-us. Reject zero, negative, fractional, overflowing or above-default values at startup with exit 2 before binding. Reject either top-level client field with HTTP 400 unsupported_field before dispatch. Observe both effective values and precedence.",
+        "schedule": "Outside the 50 natural completions run A, B, D, C, D once in that order using real completed nonstreaming answers and the same production matcher with operator-only settings. A succeeds at default ceilings of 50 ms elapsed per search and 10 s matching-thread CPU per validation. B reaches a tightened individual deadline with CPU remaining. C exceeds a tightened cumulative budget with every search under the individual limit. D repeats A under the preceding tight settings on the same service.",
+        "observer": "Use independent monotonic search intervals and matching-thread CPU deltas within one validation. Exclude observer cost and nonmatching work. Require a live search at the B deadline and a previous sum at or below and current sum strictly above the C budget. Require at least two positive CPU contributions through the crossing, each search CPU upper bound below the entire C budget, and an independently expected next search that must never begin. Bind profiles, clock uncertainty and caps in pattern-profiles.json before adoption. C is BLOCKED pending a separable workload.",
+        "outcomes": "Require effective defaults and tightening only. Reject invalid configuration with exit 2 and client overrides with HTTP 400 unsupported_field before dispatch. Require actual matching and HTTP 200 on A and both D requests. Interrupt the in-flight B search at its deadline and stop C at the first cumulative crossing. Require HTTP 500 output_validation_failed for each, no successful value or further search, worker cleanup and capacity release within two seconds, then healthy D. A witnessed wrong verdict, late check after return or failed cleanup is FAIL. Missing activation, uncertain measurement, unavailable safe fixtures or watchdog intervention alone are BLOCKED. No default exhaustion claim.",
+        "profiles": "fixtures/pattern-profiles.json",
+        "calibration": {
+          "index": "pattern-calibration/SHA256SUMS",
+          "sha256": "4be50f7f1122c77021e3120a8b48c52dbe8f75bafdb6ef136cdafb6beb66cb42",
+          "use": "Fixture selection only. No runtime verdict. Require index and all members before adoption and at B4."
+        }
       }
     },
     "THINK-1": {
@@ -304,7 +313,7 @@
   "reviewBeforeAdoption": [
     "Review the exact independent files under fixtures and the measured identities. Approving examples did not approve these bytes.",
     "Review dependency pins, direct features, worker permissions and local tool authorization. Resource availability, actual isolation and trigger observations require B4.",
-    "Resolve the safe pattern activation gap and proposed timing tolerances before adoption. No trigger can be inferred from the input alone."
+    "Block adoption until B interruption feasibility, request reachability, C workload, matching-only CPU bounds and exact tighter ceilings are reviewed and frozen. No fallback or default exhaustion claim."
   ],
   "references": {
     "AGENT-1": [
@@ -344,14 +353,14 @@
   "bundle": {
     "root": "fixtures",
     "index": "fixtures/SHA256SUMS",
-    "sha256": "a89590f0107cc461153877494482e73d9af64c13b69d462558a7520f5de65a9f",
+    "sha256": "2b798343b2c0f65c51194ff40d98487e38458cde00d878cae0c410809ea7c5f8",
     "ownerReview": "pending",
     "rule": "Verify the complete index and every member before use. The media index additionally names its sixteen files."
   },
   "dependencyProposal": {
     "file": "proposed-pins.toml",
-    "sha256": "16872de984a619082cd8b419786df5cbe68cef81be2fae86b7442ec940870a15",
+    "sha256": "ad576add6d5e68a421caf742132c989d375e873c465bef2c68fb5db28f9dfd27",
     "review": "dependency-review.md",
-    "ownerReview": "pending"
+    "ownerReview": "Decision 632 approves base64 0.23.1 and sha2 0.11.3. Review the four candidate pins and feature choices."
   }
 }

@@ -1,6 +1,6 @@
 {
   "stage": "spec",
-  "completedAt": "2026-12-21T17:28:13Z",
+  "completedAt": "2026-12-21T17:50:41Z",
   "outputs": [
     "openspec/changes/p2a-chat-semantics/proposal.md",
     "openspec/changes/p2a-constrained-generation/proposal.md",
@@ -20,10 +20,13 @@
     "fixtures/SHA256SUMS",
     "proposed-pins.toml",
     "dependency-review.md",
-    "review/spec/adoption/findings.json"
+    "review/spec/adoption/findings.json",
+    "pattern-calibration/report.md",
+    "pattern-calibration/SHA256SUMS",
+    "review/spec/timeout/findings.json"
   ],
   "nextStage": "plan",
-  "summaryForNext": "Review contract-review.md before adoption. Decision 631 covers all nine policy recommendations including sequential live TOOL-1 and independent interleaved Attach input. Six changes, 24 pending tasks, 25 fixture members, 8 cases, 41 proposed rejection checks, 23 commands. One JPEG combined-work warning is preserved and explicitly addressed in the final text. Review the two supporting pins, independent bytes, uncalibrated pattern activation and tolerances before binding. No adoption, Plan or B4 authority.",
+  "summaryForNext": "STOP before adoption. Decision 632 approves the supporting pins. Decision 634 retires the isolated exception in 633. Disclose it at closure. Review contract-review.md and pattern-calibration/report.md. B requires credible live interruption and length feasibility. C lacks a matching-only CPU workload and limit. Preserve A B D C D outside the 50 and both overrun controls. No further calibration, binding, Plan, product execution or B4 authority. Six changes, 24 pending tasks, eight scenarios, 23 commands. Review fixture bytes and the four exact candidates separately.",
   "skipped": false,
   "skipReason": null
 }

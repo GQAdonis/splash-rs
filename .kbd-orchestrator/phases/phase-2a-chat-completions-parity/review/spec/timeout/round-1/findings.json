@@ -1,0 +1,43 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "fixtures/pattern-profiles.json",
+      "claim": "C can pass with a matcher that resets CPU accounting on every search.",
+      "evidence": "C requires only a previous sum at or below budget, a current sum above it and each search under 50 ms elapsed. A first search consuming 2 ms CPU against a 1 ms CPU budget satisfies all three. A crossing on the last search also leaves no further work to suppress.",
+      "suggested_fix": "Before binding C, require at least two searches contributing to the crossing, every individual CPU upper bound below the cumulative budget, and an independently expected subsequent search that must never start."
+    },
+    {
+      "severity": "WARNING",
+      "file": "fixtures/pattern-profiles.json",
+      "claim": "The preflight can miss broken lower-priority configuration layers.",
+      "evidence": "The preflight asks for \u201cconflicting valid layers\u201d and \u201cboth invalid and above-maximum values per key.\u201d A CLI-only implementation can win an all-layers conflict while ignoring YAML and environment. One invalid case also leaves the other named rejection classes untested.",
+      "suggested_fix": "Specify expected values for defaults, YAML alone, environment over YAML and CLI over both. Enumerate each invalid class for each key and require exit 2 before binding."
+    },
+    {
+      "severity": "WARNING",
+      "file": "pattern-calibration/report.md",
+      "claim": "The statement that the next smaller size falls short of twice the proposed budget omits one observation above that threshold.",
+      "evidence": "single-32768 sample 5 recorded 41,083 ns against a 20,000 ns threshold. The other four recorded 15,542\u201315,625 ns.",
+      "suggested_fix": "State that single-32768 missed the twice-budget threshold in four of five samples and therefore failed the all-five preference."
+    }
+  ],
+  "checked_classes": [
+    "Calibration ranges and blank-pair arithmetic against supplied CSV",
+    "Independent timing, interruption, cumulative crossing, recovery and negative controls",
+    "Configuration authority and precedence",
+    "Draft identity, approval boundaries, retired exception and adoption blockers across the packet",
+    "AT-01 through AT-22 identifiers were not defined in the supplied mandate or artifact. Applied the stated oracle, control and nondeterminism criteria."
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

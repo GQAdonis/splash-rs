@@ -1,5 +1,5 @@
 # Inert Phase 2a review data. No workspace or authoritative pins are changed.
-# Only the four candidate names in [pins] have owner approval as candidates.
+# The four exact requirements in [pins] remain candidates.
 # Feature requests apply to direct edges. Review the effective graph separately.
 
 [proposal]
@@ -15,8 +15,8 @@ jsonschema = "0.67.0"
 image = "0.25.10"
 xberg-native-pdf = "1.5.5"
 
-# Separate owner decision required for these two additions.
-[supporting_candidates]
+# Travis approved these direct additions under decision 632.
+[approved_supporting_pins]
 base64 = "0.23.1"
 sha2 = "0.11.3"
 

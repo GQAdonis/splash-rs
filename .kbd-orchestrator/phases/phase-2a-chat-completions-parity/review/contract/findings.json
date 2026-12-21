@@ -8,16 +8,16 @@
   "findings": [
     {
       "severity": "WARNING",
-      "file": "openspec/changes/p2a-inline-media/design.md",
-      "claim": "The implementation guidance omits the combined JPEG scan and pixel limit required by the new fixture.",
-      "evidence": "The design specifies \u201cJPEG 64 \u00d7 1024\u00b2 with at most 100 scans\u201d. The jpeg-combined-work fixture has exactly 64 \u00d7 1024\u00b2 pixels and 51 scans, so it satisfies both stated limits. Only the fixture declares the 3,355,443,200 scan-pixel ceiling that requires rejection.",
-      "suggested_fix": "Specify the combined scan-pixel limit in the design and name it separately from scan count in the MEDIA-1 requirement, task and comparator. Require an independent observation that this guard rejects the 51-scan case before raster decoding."
+      "file": "fixtures/pattern-profiles.json",
+      "claim": "The revised preflight still accepts a resolver that takes the minimum of all layers instead of applying precedence.",
+      "evidence": "Both settings decrease at every step from [50000,10000000] to [40000,8000000], [30000,6000000] and [20000,4000000]. A minimum-based resolver produces every expected pair while ignoring source priority.",
+      "suggested_fix": "Add a second sequence with YAML [20000,4000000], environment [30000,6000000] and CLI [40000,8000000]. Require each newly added pair to win while retaining lower layers. All values remain below the default maxima."
     }
   ],
   "checked_classes": [
-    "MEDIA-1 now requires the file_id mutation and separate byte, aspect, codec-specific pixel and JPEG scan cases. The fixture requires attribution to the exact guard, zero dispatch and access attempts, resource release and recovery. A generic decode failure cannot pass.",
-    "LIMIT-1 now uses an identical 150-byte body on fresh connections with explicit admission, status, dispatch and recovery expectations for a valid JSON suffix and duplicate Content-Type. The requirements, tasks, verification and matrix agree.",
-    "The specification includes edge variants within fixed sets. Owner approval of fixture bytes, exact pins, adoption and execution remain pending. No runtime verdict was derived."
+    "C now requires two positive CPU contributions, individual CPU upper bounds below the cumulative budget and suppression of an independently expected next search. A reset on each search cannot explain the required interruption.",
+    "Preflight now observes each layer and rejects all five invalid classes for each key and source before binding. The valid precedence sequence retains the minimum-selection ambiguity.",
+    "Calibration prose matches all five single-32768 measurements. Four fell below 20 \u00b5s and one reached 41.083 \u00b5s."
   ],
   "sycophancy_screen": {
     "reject_cap": 2,

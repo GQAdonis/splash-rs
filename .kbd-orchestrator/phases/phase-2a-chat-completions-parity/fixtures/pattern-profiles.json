@@ -1,18 +1,105 @@
 {
   "case": "SCHEMA-1",
-  "scope": "Proposed finite workload definitions for owner review. Do not execute during preparation. No assurance a specific matcher will cross either limit.",
-  "basis": "Use the schema request envelope in schema.json with these replacements. Exclude all three from the 50. Use a real completed response. Require the stated shape and actually observed match intervals before scoring.",
-  "baseline": {
-    "schema": {
-      "type": "string",
-      "enum": [
-        "orchard"
-      ],
-      "pattern": "^orchard$"
-    },
-    "expected": "HTTP 200, string orchard, both budgets unspent"
+  "readiness": "BLOCKED before adoption. B is a candidate only. No C workload or tighter CPU limit cleared measurement overhead. Null settings prohibit execution and never select defaults.",
+  "basis": "Use fixtures/schema.json request with the message content and response_format.json_schema.schema replaced below. One real completion per row. Confirm available context and output allowance before adoption. No fallback, synthetic completion, altered clock, injected delay or retry.",
+  "configuration": "Only the operator may lower pattern_match_timeout_us and pattern_cpu_budget_us. Resolve positive integer microseconds from defaults (50000 and 10000000 respectively), YAML, RUSTYSPLASH_PATTERN_MATCH_TIMEOUT_US and RUSTYSPLASH_PATTERN_CPU_BUDGET_US, then --pattern-match-timeout-us and --pattern-cpu-budget-us. Reject zero, negative, fractional, overflowing or above-default values at startup with exit 2 before binding. Reject either top-level client field with HTTP 400 unsupported_field before dispatch. Observe both effective values and precedence.",
+  "preflight": {
+    "scope": "Inside SCHEMA-1 only. Observe effective pairs in microseconds in the order match timeout, CPU budget. Start with clean defaults, add one layer per row, retaining lower layers. Compare both values each time. No inference for configuration checks. Run both sequences separately from clean defaults. A higher-priority override may raise a lower-layer value within the fixed default maximum. Taking the minimum across layers is incorrect.",
+    "layers": [
+      {
+        "source": "defaults",
+        "expected": [
+          50000,
+          10000000
+        ]
+      },
+      {
+        "source": "YAML",
+        "set": [
+          40000,
+          8000000
+        ],
+        "expected": [
+          40000,
+          8000000
+        ]
+      },
+      {
+        "source": "environment",
+        "set": [
+          30000,
+          6000000
+        ],
+        "expected": [
+          30000,
+          6000000
+        ]
+      },
+      {
+        "source": "CLI",
+        "set": [
+          20000,
+          4000000
+        ],
+        "expected": [
+          20000,
+          4000000
+        ]
+      }
+    ],
+    "invalid": "For each key independently in YAML, environment and CLI with no other override, try 0, -1, 1.5, 18446744073709551616 and one above its maximum (50001 or 10000001). Require exit 2 before binding in every case. Keep each observation.",
+    "client": "Add each top-level budget field with integer value 1 separately to an otherwise valid request. Require HTTP 400 unsupported_field before dispatch and unchanged effective settings.",
+    "increasingLayers": [
+      {
+        "source": "defaults",
+        "expected": [
+          50000,
+          10000000
+        ]
+      },
+      {
+        "source": "YAML",
+        "set": [
+          20000,
+          4000000
+        ],
+        "expected": [
+          20000,
+          4000000
+        ]
+      },
+      {
+        "source": "environment",
+        "set": [
+          30000,
+          6000000
+        ],
+        "expected": [
+          30000,
+          6000000
+        ]
+      },
+      {
+        "source": "CLI",
+        "set": [
+          40000,
+          8000000
+        ],
+        "expected": [
+          40000,
+          8000000
+        ]
+      }
+    ]
   },
-  "single": {
+  "order": [
+    "A",
+    "B",
+    "D-after-B",
+    "C",
+    "D-after-C"
+  ],
+  "A": {
     "schema": {
       "type": "string",
       "pattern": "^[a-z]+$",
@@ -20,223 +107,42 @@
       "maxLength": 4096
     },
     "prompt": "Return the lowercase letter a repeated 4096 times as a single JSON string.",
-    "require": "One actual search hits the 50 ms timeout. Independently measure the elapsed match interval with a monotonic clock."
+    "requiredValue": "Exactly 4096 lowercase ASCII a characters after JSON decoding. Compare in memory.",
+    "settings": "Defaults only",
+    "require": "At least one real measured search, within both budgets. HTTP 200 with the required value."
   },
-  "cumulative": {
+  "B": {
     "schema": {
-      "type": "object",
-      "minProperties": 512,
-      "maxProperties": 512,
-      "patternProperties": {
-        "^p00": {
-          "type": "integer"
-        },
-        "^p01": {
-          "type": "integer"
-        },
-        "^p02": {
-          "type": "integer"
-        },
-        "^p03": {
-          "type": "integer"
-        },
-        "^p04": {
-          "type": "integer"
-        },
-        "^p05": {
-          "type": "integer"
-        },
-        "^p06": {
-          "type": "integer"
-        },
-        "^p07": {
-          "type": "integer"
-        },
-        "^p08": {
-          "type": "integer"
-        },
-        "^p09": {
-          "type": "integer"
-        },
-        "^p10": {
-          "type": "integer"
-        },
-        "^p11": {
-          "type": "integer"
-        },
-        "^p12": {
-          "type": "integer"
-        },
-        "^p13": {
-          "type": "integer"
-        },
-        "^p14": {
-          "type": "integer"
-        },
-        "^p15": {
-          "type": "integer"
-        },
-        "^p16": {
-          "type": "integer"
-        },
-        "^p17": {
-          "type": "integer"
-        },
-        "^p18": {
-          "type": "integer"
-        },
-        "^p19": {
-          "type": "integer"
-        },
-        "^p20": {
-          "type": "integer"
-        },
-        "^p21": {
-          "type": "integer"
-        },
-        "^p22": {
-          "type": "integer"
-        },
-        "^p23": {
-          "type": "integer"
-        },
-        "^p24": {
-          "type": "integer"
-        },
-        "^p25": {
-          "type": "integer"
-        },
-        "^p26": {
-          "type": "integer"
-        },
-        "^p27": {
-          "type": "integer"
-        },
-        "^p28": {
-          "type": "integer"
-        },
-        "^p29": {
-          "type": "integer"
-        },
-        "^p30": {
-          "type": "integer"
-        },
-        "^p31": {
-          "type": "integer"
-        },
-        "^p32": {
-          "type": "integer"
-        },
-        "^p33": {
-          "type": "integer"
-        },
-        "^p34": {
-          "type": "integer"
-        },
-        "^p35": {
-          "type": "integer"
-        },
-        "^p36": {
-          "type": "integer"
-        },
-        "^p37": {
-          "type": "integer"
-        },
-        "^p38": {
-          "type": "integer"
-        },
-        "^p39": {
-          "type": "integer"
-        },
-        "^p40": {
-          "type": "integer"
-        },
-        "^p41": {
-          "type": "integer"
-        },
-        "^p42": {
-          "type": "integer"
-        },
-        "^p43": {
-          "type": "integer"
-        },
-        "^p44": {
-          "type": "integer"
-        },
-        "^p45": {
-          "type": "integer"
-        },
-        "^p46": {
-          "type": "integer"
-        },
-        "^p47": {
-          "type": "integer"
-        },
-        "^p48": {
-          "type": "integer"
-        },
-        "^p49": {
-          "type": "integer"
-        },
-        "^p50": {
-          "type": "integer"
-        },
-        "^p51": {
-          "type": "integer"
-        },
-        "^p52": {
-          "type": "integer"
-        },
-        "^p53": {
-          "type": "integer"
-        },
-        "^p54": {
-          "type": "integer"
-        },
-        "^p55": {
-          "type": "integer"
-        },
-        "^p56": {
-          "type": "integer"
-        },
-        "^p57": {
-          "type": "integer"
-        },
-        "^p58": {
-          "type": "integer"
-        },
-        "^p59": {
-          "type": "integer"
-        },
-        "^p60": {
-          "type": "integer"
-        },
-        "^p61": {
-          "type": "integer"
-        },
-        "^p62": {
-          "type": "integer"
-        },
-        "^p63": {
-          "type": "integer"
-        }
-      }
+      "type": "string",
+      "pattern": "^[a-z]+$",
+      "minLength": 65536,
+      "maxLength": 65536
     },
-    "prompt": "Give 512 distinct keys from p00000 through p00511 with integer value zero.",
-    "require": "Sum only matching-thread CPU deltas within this validation. Every individual call stays below 50 ms. Terminate on the first match taking the cumulative CPU past 10 s."
+    "prompt": "Return the lowercase letter a repeated 65536 times as a single JSON string.",
+    "requiredValue": "Exactly 65536 lowercase ASCII a characters after JSON decoding. Compare in memory.",
+    "pattern_match_timeout_us": 10,
+    "pattern_cpu_budget_us": 25000,
+    "require": "Measure from actual dispatch. Independently witness an active search at 10 µs, an armed deadline and effective interruption before normal return with CPU remaining. Require trigger in [10,11] µs including measurement uncertainty. An earlier completion cannot activate B. Prove timing feasibility before adoption."
+  },
+  "C": {
+    "schema": null,
+    "prompt": null,
+    "pattern_match_timeout_us": 50000,
+    "pattern_cpu_budget_us": null,
+    "require": "All individual upper bounds strictly below 50 ms. Previous adjusted CPU upper bound at or below budget and current adjusted lower bound above. Freeze input, limit and error bound before adoption. No tested key matrix qualifies. Require at least two positive CPU contributions through the crossing, each search CPU upper bound below the entire C budget, and an independently expected next search that must never begin."
+  },
+  "D": {
+    "request": "Repeat the exact A request immediately after each timeout on the same service without restart, retaining that profile. Require A success and fresh per-validation accounting."
   },
   "guard": {
     "workerMemoryMiB": 512,
     "workerTimeSeconds": 15,
     "hostWatchdogSeconds": 20,
-    "clockUncertaintyMs": 1,
-    "individualObservationMs": [
-      49,
-      55
-    ],
-    "cumulative": "Require previous sum at or below 10000 ms and current sum above 10000 ms. Bound each cumulative observation's uncertainty to 1 ms. If the interval overlaps the threshold without independent proof, block.",
-    "releaseWithinSeconds": 2
+    "releaseWithinSeconds": 2,
+    "scope": "Worker caps and outer watchdog apply to validation only. Require independent start, interrupt, completion and release events correlated by request. Record IDs, counts, settings, timings and classifications only. Do not charge clock reads, waiting, schema compilation or IPC to CPU."
   },
-  "onLimit": "Require HTTP 500 output_validation_failed, no successful value, no additional match, release and a healthy next request. A witnessed accepted overrun fails. No synthetic sleeps, altered thresholds or injected verdicts.",
-  "readiness": "Safe linear workloads may finish early, exceed grammar support or never reach validation. Missing trigger, unapproved tolerance, ambiguous clock, refusal or outer kill means BLOCKED. These inputs are uncalibrated. Resolve trigger feasibility before binding."
+  "schedule": "Outside the 50 natural completions run A, B, D, C, D once in that order using real completed nonstreaming answers and the same production matcher with operator-only settings. A succeeds at default ceilings of 50 ms elapsed per search and 10 s matching-thread CPU per validation. B reaches a tightened individual deadline with CPU remaining. C exceeds a tightened cumulative budget with every search under the individual limit. D repeats A under the preceding tight settings on the same service.",
+  "observer": "Use independent monotonic search intervals and matching-thread CPU deltas within one validation. Exclude observer cost and nonmatching work. Require a live search at the B deadline and a previous sum at or below and current sum strictly above the C budget. Require at least two positive CPU contributions through the crossing, each search CPU upper bound below the entire C budget, and an independently expected next search that must never begin. Bind profiles, clock uncertainty and caps in pattern-profiles.json before adoption. C is BLOCKED pending a separable workload.",
+  "outcomes": "Require effective defaults and tightening only. Reject invalid configuration with exit 2 and client overrides with HTTP 400 unsupported_field before dispatch. Require actual matching and HTTP 200 on A and both D requests. Interrupt the in-flight B search at its deadline and stop C at the first cumulative crossing. Require HTTP 500 output_validation_failed for each, no successful value or further search, worker cleanup and capacity release within two seconds, then healthy D. A witnessed wrong verdict, late check after return or failed cleanup is FAIL. Missing activation, uncertain measurement, unavailable safe fixtures or watchdog intervention alone are BLOCKED. No default exhaustion claim.",
+  "controls": "Mutate each actual overrun observation separately to success. Require single match overrun and cumulative matching overrun rejections. Preserve original observations."
 }

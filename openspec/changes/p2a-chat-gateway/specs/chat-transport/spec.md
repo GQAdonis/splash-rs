@@ -81,3 +81,8 @@ The daemon MUST default to 128 MiB per request and max(512 MiB, twice the config
 - **THEN** Require HTTP 200 and one dispatch for a single application/vnd.orchard+json. Reject duplicate Content-Type with 415 before generation. Require release and healthy follow-up for both.
 
 Evidence is required through Loopback POST /v1/chat/completions with bounded raw clients plus GET /health and GET /v1/models. Controlled local concurrency only. Excludes fleet throughput and hostile-network claims. Missing independent references block this claim.
+
+#### Scenario: SCHEMA-1 Restrict validation budgets to the operator
+
+- **WHEN** the operator sets pattern budgets or a caller attempts to override either budget
+- **THEN** Only the operator may lower pattern_match_timeout_us and pattern_cpu_budget_us. Resolve positive integer microseconds from defaults (50000 and 10000000 respectively), YAML, RUSTYSPLASH_PATTERN_MATCH_TIMEOUT_US and RUSTYSPLASH_PATTERN_CPU_BUDGET_US, then --pattern-match-timeout-us and --pattern-cpu-budget-us. Reject zero, negative, fractional, overflowing or above-default values at startup with exit 2 before binding. Reject either top-level client field with HTTP 400 unsupported_field before dispatch. Observe both effective values and precedence.

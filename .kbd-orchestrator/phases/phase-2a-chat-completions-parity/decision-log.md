@@ -37,3 +37,9 @@ The [package](contract-review.md) remains unbound. Exact supporting dependencies
 ## 2026-12-21 · Supporting dependency approval
 
 At revision 632, Travis approved base64 0.23.1 and sha2 0.11.3 as direct Phase 2a media dependencies under KBD-SCOPE-phase-2a-supporting-dependencies. This supersedes the pending status of those two entries in the 1e68998 review snapshot. Preserve the reviewed hashes. The approval does not modify versions.toml or the lockfile, change SCHEMA-1 timing rules, adopt the contract or authorize execution.
+
+## 2026-12-21 · Phase 2a operator budgets and bounded calibration
+
+Travis approved tightening-only operator settings with 50 ms per search and 10 s per validation as default maxima. Keep both real enforcement paths and each immediate recovery outside the 50 natural answers. Never accept a later check on a returned search as evidence of interrupting it.
+
+KBD-METHOD-phase-2a-bounded-fixture-calibration (633) allowed one isolated measurement series on draft 076edab4. KBD-SCOPE-phase-2a-pattern-limits (634) supersedes that exception. [All observations](pattern-calibration/report.md) are retained. The 10 µs proposal needs feasibility review. Clock overhead obscured cumulative CPU, so that profile remains unset. Block adoption pending a safe measurable workload, explicit timing bounds and owner review. Disclose the exception at closure. VLBV remains B4 once and B5 after an authorized repair. No further measurements or product execution.

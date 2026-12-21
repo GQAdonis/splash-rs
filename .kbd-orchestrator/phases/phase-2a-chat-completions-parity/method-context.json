@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-21T17:28:13.890Z",
+  "generatedAt": "2026-12-21T17:50:58.930Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-2a-chat-completions-parity",
-  "sourceRevision": 631,
+  "sourceRevision": 634,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json",
     "observation": "observed",
-    "sha256": "0314b43665b03ddb8d619896c20d9bd91ae2aa7700ed957851f4559e53ec1093",
-    "contractDigest": "076edab43e4a43e5f10b0e4cee1ec2e31481e9ce0690e854250e09de2612af8d",
+    "sha256": "1d9bbc895779d9d9dcba42a6997278b7cbb56b2b58790bda1aa99a1f1177f154",
+    "contractDigest": "4baee5f2b841627983997f2ae6913eeebb257a10f3665d36aff12ded7ede0da7",
     "binding": null,
     "identity": {
       "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
