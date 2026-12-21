@@ -20,3 +20,7 @@ KBD-SCOPE-phase-2a-spec-review-resolution (628) selects Xberg in the confined Ru
 ## 2026-12-21 · Phase 2a adoption preparation
 
 Revision 631 accepts sequential live tool fragments because the reference advances only after closing the current call. Require the two actual calls and literal UTF-8 split plus independent interleaved Attach decoding. Scope, additive errors, Xberg isolation, reference profile, proposed dependency candidates and execution ceilings follow the [decision log](../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/decision-log.md). Adoption remains separate.
+
+## 2026-12-21 · Supporting dependency approval
+
+At revision 632, Travis approved base64 0.23.1 and sha2 0.11.3 as direct Phase 2a media dependencies under KBD-SCOPE-phase-2a-supporting-dependencies. This supersedes the pending status of those two entries in the 1e68998 review snapshot. Preserve the reviewed hashes. The approval does not modify versions.toml or the lockfile, change SCHEMA-1 timing rules, adopt the contract or authorize execution.

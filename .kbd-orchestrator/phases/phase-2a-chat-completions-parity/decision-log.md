@@ -33,3 +33,7 @@ Travis approved the three corrections and Xberg. This supersedes the earlier ope
 KBD-SCOPE-phase-2a-adoption-preparation at revision 631 approves scope, additive Attach details, four dependency candidates, isolated Xberg limits, the reference profile, independent fixture preparation, TOOL-1 ordering, budget and closure policy. See [the correction to the source comparison](../../../docs/discovery/verification.md#phase-2a--parallel-calls-and-fragment-order) and [review disposition](review/contract/resolution.md#pre-adoption-package--revision-631). Live sequential delivery and separate interleaved compatibility coverage are both required as described in the contract. The additional live finish and reasoning leakage controls bring the proposed total to 41 with no new packet command.
 
 The [package](contract-review.md) remains unbound. Exact supporting dependencies and timing profiles are proposals. Safe activation of the two independent pattern budgets remains unresolved. No fixture review, pin change, budget consumption reset or runtime authorization follows from this decision.
+
+## 2026-12-21 · Supporting dependency approval
+
+At revision 632, Travis approved base64 0.23.1 and sha2 0.11.3 as direct Phase 2a media dependencies under KBD-SCOPE-phase-2a-supporting-dependencies. This supersedes the pending status of those two entries in the 1e68998 review snapshot. Preserve the reviewed hashes. The approval does not modify versions.toml or the lockfile, change SCHEMA-1 timing rules, adopt the contract or authorize execution.
