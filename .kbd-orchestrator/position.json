@@ -2,16 +2,16 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 645,
-  "derivedRevision": 645,
+  "sourceRevision": 651,
+  "derivedRevision": 651,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 645
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 651
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-21T23:44:36.959534Z",
+  "updatedAt": "2026-12-21T23:53:34.701228Z",
   "cursor": [
     "phase-2a-chat-completions-parity",
-    "plan",
+    "execute",
     "p2a-chat-semantics",
     "1.1"
   ],
@@ -283,7 +283,7 @@
           {
             "type": "change",
             "id": "p2a-chat-semantics",
-            "status": "PENDING",
+            "status": "IN_PROGRESS",
             "progress": {
               "done": 0,
               "total": 3

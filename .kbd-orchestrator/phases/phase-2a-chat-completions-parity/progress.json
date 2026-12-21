@@ -2,16 +2,16 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 645,
-  "derivedRevision": 645,
+  "sourceRevision": 651,
+  "derivedRevision": 651,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 645
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 651
   },
   "conflictCount": 0,
   "phase": "phase-2a-chat-completions-parity",
   "phaseId": "phase-2a-chat-completions-parity",
   "parentPhase": null,
-  "last_updated": "2026-12-21T23:44:36.959534Z",
+  "last_updated": "2026-12-21T23:53:34.701228Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 6,
   "changes_completed": 0,
@@ -73,8 +73,8 @@
     {
       "id": "p2a-chat-semantics",
       "title": "Render conversations and preserve tool identity",
-      "status": "PENDING",
-      "implementation_status": "PENDING",
+      "status": "IN_PROGRESS",
+      "implementation_status": "IN_PROGRESS",
       "tasks_total": 3,
       "tasks_done": 0,
       "last_task_completed": null,

@@ -1,0 +1,55 @@
+# EXECUTION: phase-2a-chat-completions-parity
+
+RustySplash · Execute entered at revision 648 on 2026-12-21. [Binding 2](contract-amendment-candidate.json) · plan revision 1 · SHA-256 `474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe`. [Dispatch receipt](execute-dispatch.json).
+
+**Stop before B4.** Travis authorized production and then executable BDD authoring. No product execution, checks, probes, candidate freeze, QA, acceptance, repairs, closure or archive at dispatch. Use VLBV. Retain the first failure and all unexercised effects. The 48 hours include any later authorized boundary work and repairs, so completion within the budget remains uncertain.
+
+## Backend and scope
+
+Use OpenSpec 2.3.0 through KBD apply to keep each change attributable to its source requirement. The native driver owns typed transitions and receipts. Resolve each displayed OpenSpec ordinal against its registered task ID and exact title. Keep shared files serial. Refer to [prior context](prior-context.md#lessons) for the text path’s loss of tool identity and the limits of older discovery. Use the owner-reviewed synthetic cases and isolated UAR plus Liter. Xberg supersedes the earlier PDFium option.
+
+- [p2a-chat-semantics](../../../openspec/changes/p2a-chat-semantics/tasks.md) — Render conversations and preserve tool identity
+- [p2a-constrained-generation](../../../openspec/changes/p2a-constrained-generation/tasks.md) — Constrain generation against the engine vocabulary
+- [p2a-inline-media](../../../openspec/changes/p2a-inline-media/tasks.md) — Read inline images and PDF pages safely
+- [p2a-public-hosts](../../../openspec/changes/p2a-public-hosts/tasks.md) — Expose the same chat journey in both host modes
+- [p2a-chat-gateway](../../../openspec/changes/p2a-chat-gateway/tasks.md) — Serve complete and streamed Chat Completions within input limits
+- [p2a-agent-acceptance](../../../openspec/changes/p2a-agent-acceptance/tasks.md) — Demonstrate the real agent and host journeys
+
+## Worker handoffs
+
+Every row below uses its exact [plan assignment](plan.md#task-model-assignments), including role ownership, predecessor, rationale and prerequisites. Use Codex native `collaboration.spawn_agent` with fresh context, exact `gpt-6.3-astra` and high reasoning effort. A worker retained for its next assignment keeps the route. Native discovery confirmed both controls on 2026-12-21. No substitution. Stop on mismatch. The workspace is `/Volumes/T7/Projects/prometheus/splash-rs`. Read signed status, method context, contract, plan, reviewed fixtures, applicable OpenSpec and role, Rust standard, topic skills and pinned source. Use file and documentation reads and scoped edits. Return concrete paths, calls, limitations and usage to the driver. No worker writes KBD state. Native same-model review is separate and deferred.
+
+| Full phase | Change | Backend ID | Route |
+|---|---|---|---|
+| phase-2a-chat-completions-parity | p2a-chat-semantics | 1.1 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-chat-semantics | 1.2 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-chat-semantics | 1.3 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-constrained-generation | 1.1 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-constrained-generation | 1.2 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-constrained-generation | 1.3 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-inline-media | 1.1 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-inline-media | 1.2 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-inline-media | 1.3 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-public-hosts | 1.1 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-public-hosts | 1.2 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-public-hosts | 1.3 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-chat-gateway | 1.1 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-chat-gateway | 1.2 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-chat-gateway | 1.3 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.1 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.2 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.3 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.4 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.5 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.6 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.7 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.8 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.9 | Codex gpt-6.3-astra high |
+
+## Cumulative accounting
+
+Start at 2026-12-21T23:53:27Z. Charge driver and worker calls, resumed work and repairs. Limits are 2,880 minutes, 1,500 calls, tokens UNKNOWN, one first-run failure, three authorized repairs and two no-progress attempts. Reassess at each change. Retain uncertainties and stop on exhaustion. The CLI lost its output pipe after entering Execute. Canonical status showed revision 648 and Execute in progress, so the transition was never retried.
+
+## Task journal
+
+- Chat semantics 1.1 — the prior text-only representation drops call and reasoning identity. Carry typed conversation data through the HTTP-independent chat layer. Dispatched to api_gateway_engineer.

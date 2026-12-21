@@ -1,10 +1,13 @@
 {
   "stage": "plan",
-  "completedAt": "2026-12-21T23:44:41Z",
+  "completedAt": "2026-12-21T23:52:35Z",
   "outputs": [
     "plan.md",
     "adopted-contract.json",
-    "adopted/42264109bea25ec769334329068e28e7b7b652efc92c2333a93ca2bb48c340c5.json",
+    "contract-amendment-candidate.json",
+    "amendments/phase-2a-budget-routing.json",
+    "amendments/phase-2a-budget-routing.json.sig",
+    "adopted/474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe.json",
     "decision-log.md",
     "review/plan/findings.json",
     "openspec/changes/p2a-agent-acceptance/tasks.md",
@@ -15,7 +18,7 @@
     "openspec/changes/p2a-public-hosts/tasks.md"
   ],
   "nextStage": "execute",
-  "summaryForNext": "STOP for Travis’s review before implementation or execution. Six serial changes share chat, frame and host boundaries, starting with p2a-chat-semantics/1.1, and plan.md § Task model assignments binds all 24 pending tasks. Preserve the 900-minute ceiling against an 18–40 hour estimate before B4, verify the unresolved exact gpt-6 route and owner-entered pins before dependent work, and retain the same-model review limitation (worker attempts, capacity checks and watchdog corrected, separate AT checklist unavailable to critic).",
+  "summaryForNext": "Travis authorized implementation through BDD authoring only, then stop before B4 for approval. Six serial changes share chat, frame and host boundaries, starting with p2a-chat-semantics/1.1, and plan.md § Task model assignments binds all 24 pending tasks. Binding 2 requires Codex gpt-6.3-astra high for each worker and separate fresh-context review, 2880 minutes and 1500 calls cumulative with reassessment after each change, all six pins recorded, unchanged 8 scenarios and 45 rejections.",
   "skipped": false,
   "skipReason": null,
   "identity": {
@@ -23,6 +26,6 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "phaseId": "phase-2a-chat-completions-parity",
     "planRevision": 1,
-    "contractDigest": "42264109bea25ec769334329068e28e7b7b652efc92c2333a93ca2bb48c340c5"
+    "contractDigest": "474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe"
   }
 }

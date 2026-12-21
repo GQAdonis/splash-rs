@@ -12,4 +12,4 @@ Predecessor: p2a-constrained-generation. Production work only after plan and ado
 
 **1.1 · MEDIA-1** — Independently witness rejection before raster decoding when JPEG scan count × source pixels exceeds 3,355,443,200. The 51-scan 8192 × 8192 case is within each individual maximum but exceeds the combined limit. See pinned server/images.py:193–232.
 
-See [Task model assignments](../../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/plan.md#task-model-assignments) for `phase-2a-chat-completions-parity` / `p2a-inline-media` / 1.1, 1.2, 1.3. Await owner review before implementation.
+See [Task model assignments](../../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/plan.md#task-model-assignments) for `phase-2a-chat-completions-parity` / `p2a-inline-media` / 1.1, 1.2, 1.3. Stop before B4 for owner approval.

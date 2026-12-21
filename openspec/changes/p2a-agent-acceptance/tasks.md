@@ -56,4 +56,4 @@ Task 1.1 binds the immutable case observation to the canonical contract, adoptio
 
 **1.8 · LIMIT-1** — Send both contentTypes cases in limits-host.json with the same valid body and fresh connections. Require HTTP 200 and one dispatch for a single application/vnd.orchard+json. Reject duplicate Content-Type with 415 before generation. Require release and healthy follow-up for both.
 
-See [Task model assignments](../../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/plan.md#task-model-assignments) for `phase-2a-chat-completions-parity` / `p2a-agent-acceptance` / 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9. Await owner review before implementation.
+See [Task model assignments](../../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/plan.md#task-model-assignments) for `phase-2a-chat-completions-parity` / `p2a-agent-acceptance` / 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9. Stop before B4 for owner approval.
