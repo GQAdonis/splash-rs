@@ -1,0 +1,28 @@
+{
+  "assertion": "every re-encoded client frame equals the fixture bytes",
+  "cause": "flipped_byte",
+  "cleanup_failures": 0,
+  "command": "neg-proto-1",
+  "exit": 101,
+  "failed_steps": 1,
+  "observations": {
+    "client_frames": 9,
+    "decoded_events": 22,
+    "flipped_indices": [
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16,
+      16
+    ]
+  },
+  "outcome": "rejected",
+  "passed_steps": 3,
+  "run": "b5-3-016f4a8f-a931b7a96ec9-refresh",
+  "scenario": "PROTO-1",
+  "selected": 1
+}

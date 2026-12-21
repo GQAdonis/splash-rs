@@ -1,0 +1,21 @@
+{
+  "assertion": "the connection is refused",
+  "cause": "loopback_connected",
+  "cleanup_failures": 0,
+  "command": "neg-side-2",
+  "exit": 101,
+  "failed_steps": 1,
+  "observations": {
+    "connected": true,
+    "loopback": true,
+    "port": 59572,
+    "ready": true,
+    "refused": false,
+    "sidecar_pid": 59890
+  },
+  "outcome": "rejected",
+  "passed_steps": 2,
+  "run": "b5-3-016f4a8f-a931b7a96ec9-refresh",
+  "scenario": "SIDE-2",
+  "selected": 1
+}

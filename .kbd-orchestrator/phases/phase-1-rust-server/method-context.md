@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-1-rust-server; revision: 568; status: BLOCKED.
+Method: VLBV (project-pin); phase: phase-1-rust-server; revision: 585; status: BLOCKED.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,12 +8,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-20T16:43:37.498Z",
+  "generatedAt": "2026-12-21T14:26:57.129Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-1-rust-server",
-  "sourceRevision": 568,
+  "sourceRevision": 585,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-1-rust-server",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-1-rust-server/adopted-contract.json",
@@ -171,16 +171,7 @@ This is a recovery index, not execution permission. Resolve current canonical de
         "exactSignal": "Starting phase 1 out of 1: p1-review-remediation"
       }
     },
-    "blockers": [
-      {
-        "id": "phase-1-stale-scenarios",
-        "summary": "B5 attempt 3 passed all five owner-selected scenarios and controls on a931b7a. Binding 3 invalidates PROTO-1, LIB-3 and SIDE-2 on this source. Owner explicitly left them stale. Three of three repairs used. Do not sign earlier drafts, rerun or transition on the earlier evidence.",
-        "resolved": false,
-        "resolution": null,
-        "class": "measurement",
-        "evidenceRef": ".kbd-orchestrator/phases/phase-1-rust-server/boundary-results-b5-3.json"
-      }
-    ],
+    "blockers": [],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."
   },
   "preserve": [

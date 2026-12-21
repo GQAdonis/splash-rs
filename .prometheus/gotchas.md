@@ -61,3 +61,7 @@ The method index reads the historical adopted-contract.json after an amendment. 
 The scenario package compiles its own host but starts the daemon from target/debug/rustysplashd. A repaired daemon requires a fresh binary before exercising that path. A valid targeted verdict does not restore evidence invalidated by binding 3. Keep earlier signature drafts tied to their historical candidate.
 
 A single deadline across setup and event delivery must release the response or engine stream before waiting to enqueue a terminal error. A blocking tokenizer already running can finish after expiry. Its result is discarded.
+
+## 2026-12-21 · Supersedes the stale evidence hold at revision 568
+
+All eight verdicts now cover a931b7a. The unsigned successor depends on the exact operator exit draft. Any change to that draft requires deriving a new predecessor key. Compare against the recorded key after signed closure. A complete scenario set does not supply missing historical budget totals.

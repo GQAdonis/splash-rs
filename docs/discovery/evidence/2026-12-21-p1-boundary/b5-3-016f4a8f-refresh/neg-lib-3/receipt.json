@@ -1,0 +1,20 @@
+{
+  "assertion": "the engine process is gone within 30 seconds",
+  "cause": "host_retained",
+  "cleanup_failures": 0,
+  "command": "neg-lib-3",
+  "exit": 101,
+  "failed_steps": 1,
+  "observations": {
+    "deadline_seconds": 30,
+    "engine_live": true,
+    "engine_pid": 58015,
+    "host_live": true,
+    "host_pid": 57963
+  },
+  "outcome": "rejected",
+  "passed_steps": 2,
+  "run": "b5-3-016f4a8f-a931b7a96ec9-refresh",
+  "scenario": "LIB-3",
+  "selected": 1
+}

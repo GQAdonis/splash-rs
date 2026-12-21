@@ -141,3 +141,19 @@ The owner confirmed five affected scenarios and their controls once, leaving the
 All five positive commands exited 0. Each negative control exited 101 on exactly the adopted assertion with no cleanup failures. No repeat. No standalone lint or workspace checks. KBD recorded outcomes at 560–567. PROTO-1, LIB-3 and SIDE-2 are NOT_EXERCISED on this candidate. The signed cases do not inject a slow consumer, a stalled response or an invalid host list. The source review confirmed both fixes. It cannot establish those edge cases at runtime.
 
 Phase 1 remains open at revision 568 with phase-1-stale-scenarios unresolved and 3/3 repairs consumed. This supersedes the earlier review hold. The original baseline remains a measurement of 137012f. The previous unsigned closure and successor drafts are stale. No transition or further execution.
+
+## 2026-12-21 · Phase 1 evidence refresh
+
+The owner authorized only the three stale scenarios and their controls, once each. KBD recorded KBD-REFRESH-phase-1-rust-server-b5-3-016f4a8f at revision 569. No fourth repair. All 111 recorded inputs matched a931b7a before and after this refresh. Both engine commits and the reference executable and Metal library matched binding 3. The five PASS receipts from 2026-12-20 remain unchanged.
+
+The integration gates ran `cargo test -p splash-features --test p1 -- --tags @ID` with the indicated tag, followed by the same scenario with its signed control switch. The [combined results](boundary-results-b5-3-refreshed.json) include the exact command arguments and the [dated evidence](../../../docs/discovery/evidence/2026-12-21-p1-boundary/b5-3-016f4a8f-refresh/) holds the six receipts and command output. All positives exited 0. Each control exited 101 at its sole expected assertion. Cleanup failures were zero.
+
+| Scenario | PASS observation | Control |
+|---|---|---|
+| PROTO-1 | 9 frames matched, 22 events decoded | Byte 16 flipped in all nine frames |
+| LIB-3 | Host and engine gone by 30 seconds | Both retained through the deadline |
+| SIDE-2 | Non-loopback refused on port 59266 | Loopback connected on port 59572 |
+
+Revisions 582–584 recorded the verdicts. Revision 585 cleared phase-1-stale-scenarios. The historical method index still compares the old adopted-contract.json with the current binding. The readiness checker returned READY for signed binding 3, digest 016f4a8f. The combined results have SHA-256 36ebddfdcc5e790ed5d975ac41f6a63b2f97d8ea970823adea0f2b54e3c84f84.
+
+The new [closure draft](amendments/phase-1-closure.json) and [start draft](amendments/start-phase-2a.json) supersede the earlier unsigned drafts. Read-only phase validate-exit returned valid true. The proposed operator exit records CLOSED_SUPERSEDED, all eight PASS and no withdrawals. Three repairs were used. Historical time, tool calls and no-progress cycles remain incomplete. The projected predecessor key is 8083944689ada3c504e4f304f751ab200b6f776a14f6ea1f6050119c44d1746c. Compare it to the canonical closure before using the successor. No signatures or transitions.

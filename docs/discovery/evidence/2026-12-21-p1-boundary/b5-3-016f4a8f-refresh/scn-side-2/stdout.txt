@@ -1,0 +1,17 @@
+Feature: A sidecar shares one engine on this Mac
+  Scenario: A sidecar is local only
+   ✔  Given a rustysplashd sidecar that is listening
+   ✔  When a client connects to the sidecar's port on a non-loopback address of this Mac
+   ✔  Then the connection is refused
+[Summary]
+1 feature
+1 scenario (1 passed)
+3 steps (3 passed)
+{
+  "gateId": "51e0d79dd27cbf684397c2a1151b73d06e283d36cf89e44a227dd8a6e4d9beb2",
+  "outcome": "passed",
+  "exitCode": 0,
+  "durationMs": 51988,
+  "summary": "integration gate passed",
+  "revision": 579
+}
