@@ -32,5 +32,13 @@ serde-saphyr = "3.1.0"
 cucumber = "git:GQAdonis/cucumber@08b5448accc94b3cc63e7bd1a9a56c80e88f5389"   # 0.23.0
 gherkin = "git:GQAdonis/gherkin@527dc26ea34798c740749acff293cf0ca795a874"     # 0.16.0
 
+# Phase 2a — Chat Completions parity
+llguidance = "1.8.0"
+jsonschema = "0.67.0"
+image = "0.25.10"
+xberg-native-pdf = "1.5.5"
+base64 = "0.23.1"
+sha2 = "0.11.3"
+
 [decisions]
 # id = "rationale"
