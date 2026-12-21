@@ -1,0 +1,19 @@
+{
+  "mode": "artifact",
+  "verdict": "PASS",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [],
+  "checked_classes": [
+    "Elapsed-time false pass. Independent evidence must identify the production clock, reconcile each charge and running total with matching-thread CPU bounds, and link the second update to the error. A clock-only mutation must fail while the HTTP error and dispatch order remain unchanged.",
+    "Incorrect rejection of completed C searches. Only B requires interruption before normal return. C checks immediately after each completed search and before further dispatch or successful delivery.",
+    "Consistency across the fixture, acceptance contract, scenario matrix and OpenSpec. The clock evidence, wrong-clock control and distinct B and C timing rules agree across the relevant copies."
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

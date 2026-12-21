@@ -1,0 +1,35 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "fixtures/pattern-profiles.json",
+      "claim": "The C oracle can accept a validator that accumulates elapsed time instead of matching-thread CPU.",
+      "evidence": "C.require checks independent CPU bounds, elapsed upper bounds and dispatch order. The control changes only the outcome to success. In samples.csv, the selected first observation has elapsed times 2083 and 2041 ns. Accumulated elapsed time also crosses 3000 ns on item two. An elapsed-time implementation can return the required error, suppress item three and recover on D while passing every stated comparison.",
+      "suggested_fix": "Require independent observation of the production budget clock source and the deltas actually charged to each accumulator update. Compare both charged contributions and running totals against independent matching-only CPU intervals and correlate the threshold decision with the error. Challenge a copy with a wrong clock source or out-of-bounds charge while preserving the HTTP error and dispatch order."
+    },
+    {
+      "severity": "WARNING",
+      "file": "fixtures/pattern-profiles.json",
+      "claim": "The generic late-check failure rule can reject a correct C implementation.",
+      "evidence": "The shared outcomes say \u201clate check after return or failed cleanup is FAIL.\u201d C requires measuring two searches and forbids the third. The protocol selects the crossing from completed search durations, while B explicitly requires interruption before normal return.",
+      "suggested_fix": "Scope the after-return prohibition to B. For C specify checking accumulated CPU immediately after each completed search and before any subsequent dispatch or successful delivery. Propagate the distinction to the matrix and OpenSpec copies."
+    }
+  ],
+  "checked_classes": [
+    "Selection arithmetic and candidate ordering, including 538 ns correction, 424 ns minimum margin and 24,595-byte winner",
+    "Bounded schedule, 249 data rows, 140 observed searches, resource evidence and retired exceptions",
+    "Live activation, independent attribution, withheld third search, false passes and negative-control sensitivity",
+    "Approval limits, recovery, blocked prerequisites and consistency across fixture, matrix and OpenSpec"
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

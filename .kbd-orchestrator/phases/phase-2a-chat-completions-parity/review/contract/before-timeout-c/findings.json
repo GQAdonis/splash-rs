@@ -1,0 +1,27 @@
+{
+  "mode": "artifact",
+  "verdict": "PASS",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "WARNING",
+      "file": "fixtures/pattern-profiles.json",
+      "claim": "The revised preflight still accepts a resolver that takes the minimum of all layers instead of applying precedence.",
+      "evidence": "Both settings decrease at every step from [50000,10000000] to [40000,8000000], [30000,6000000] and [20000,4000000]. A minimum-based resolver produces every expected pair while ignoring source priority.",
+      "suggested_fix": "Add a second sequence with YAML [20000,4000000], environment [30000,6000000] and CLI [40000,8000000]. Require each newly added pair to win while retaining lower layers. All values remain below the default maxima."
+    }
+  ],
+  "checked_classes": [
+    "C now requires two positive CPU contributions, individual CPU upper bounds below the cumulative budget and suppression of an independently expected next search. A reset on each search cannot explain the required interruption.",
+    "Preflight now observes each layer and rejects all five invalid classes for each key and source before binding. The valid precedence sequence retains the minimum-selection ambiguity.",
+    "Calibration prose matches all five single-32768 measurements. Four fell below 20 \u00b5s and one reached 41.083 \u00b5s."
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

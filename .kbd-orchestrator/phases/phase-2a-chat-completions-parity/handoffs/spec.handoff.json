@@ -1,6 +1,6 @@
 {
   "stage": "spec",
-  "completedAt": "2026-12-21T17:50:41Z",
+  "completedAt": "2026-12-21T22:06:10Z",
   "outputs": [
     "openspec/changes/p2a-chat-semantics/proposal.md",
     "openspec/changes/p2a-constrained-generation/proposal.md",
@@ -23,10 +23,13 @@
     "review/spec/adoption/findings.json",
     "pattern-calibration/report.md",
     "pattern-calibration/SHA256SUMS",
-    "review/spec/timeout/findings.json"
+    "review/spec/timeout/findings.json",
+    "pattern-calibration-c/report.md",
+    "pattern-calibration-c/SHA256SUMS",
+    "review/spec/timeout-c/findings.json"
   ],
   "nextStage": "plan",
-  "summaryForNext": "STOP before adoption. Decision 632 approves the supporting pins. Decision 634 retires the isolated exception in 633. Disclose it at closure. Review contract-review.md and pattern-calibration/report.md. B requires credible live interruption and length feasibility. C lacks a matching-only CPU workload and limit. Preserve A B D C D outside the 50 and both overrun controls. No further calibration, binding, Plan, product execution or B4 authority. Six changes, 24 pending tasks, eight scenarios, 23 commands. Review fixture bytes and the four exact candidates separately.",
+  "summaryForNext": "STOP for owner review before adoption. See contract-review.md and pattern-calibration-c/report.md. Decision 636 closes the one additional C-only series. Disclose 633 and 635 at closure. C proposes six strings of 4096 letters, 3 µs CPU, stop after two searches. Observe actual thread CPU source and charges. Require wrong cumulative clock rejection. C checks after each search. B needs an in-flight interrupt. Review both profiles, D recovery, error bounds, grammar, context and token feasibility, fixture bytes and four candidate pins. Preserve A B D C D outside the 50. Six changes, 24 tasks, 8 cases, 42 named rejections, 23 commands. No calibration, binding, Plan or product execution authority.",
   "skipped": false,
   "skipReason": null
 }

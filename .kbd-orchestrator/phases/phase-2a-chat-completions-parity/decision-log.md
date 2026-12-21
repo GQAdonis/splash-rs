@@ -43,3 +43,9 @@ At revision 632, Travis approved base64 0.23.1 and sha2 0.11.3 as direct Phase 2
 Travis approved tightening-only operator settings with 50 ms per search and 10 s per validation as default maxima. Keep both real enforcement paths and each immediate recovery outside the 50 natural answers. Never accept a later check on a returned search as evidence of interrupting it.
 
 KBD-METHOD-phase-2a-bounded-fixture-calibration (633) allowed one isolated measurement series on draft 076edab4. KBD-SCOPE-phase-2a-pattern-limits (634) supersedes that exception. [All observations](pattern-calibration/report.md) are retained. The 10 µs proposal needs feasibility review. Clock overhead obscured cumulative CPU, so that profile remains unset. Block adoption pending a safe measurable workload, explicit timing bounds and owner review. Disclose the exception at closure. VLBV remains B4 once and B5 after an authorized repair. No further measurements or product execution.
+
+## 2026-12-21 · Phase 2a cumulative CPU selection
+
+Travis authorized one additional isolated C-only series. KBD-METHOD-phase-2a-calibration-c-only (635) bound the protocol to draft 4baee5f2. KBD-SCOPE-phase-2a-calibration-c-result (636) superseded the exception on completion. Retain [the raw observations and selection](pattern-calibration-c/report.md). Disclose both 633 and 635 at closure. No additional calibration, product execution or adoption was authorized.
+
+The smallest passing input has six 4,096-letter strings. Across five observations, a 3 µs CPU budget separated the first search from the first two with at least 424 ns estimated margin. The proposed profile requires suppression of search three and recovery under the same settings. This replaces the unset C proposal in revision 634. The owner still needs to review the profiles, independent timing precision and model reachability. B4 remains once, B5 by specific authorization.

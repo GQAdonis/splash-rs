@@ -1,6 +1,6 @@
 {
   "case": "SCHEMA-1",
-  "readiness": "BLOCKED before adoption. B is a candidate only. No C workload or tighter CPU limit cleared measurement overhead. Null settings prohibit execution and never select defaults.",
+  "readiness": "BLOCKED before adoption. Review B interruption feasibility, C matching-only measurements, grammar, token allowance and both workloads. Neither calibration exercised an actual timeout.",
   "basis": "Use fixtures/schema.json request with the message content and response_format.json_schema.schema replaced below. One real completion per row. Confirm available context and output allowance before adoption. No fallback, synthetic completion, altered clock, injected delay or retry.",
   "configuration": "Only the operator may lower pattern_match_timeout_us and pattern_cpu_budget_us. Resolve positive integer microseconds from defaults (50000 and 10000000 respectively), YAML, RUSTYSPLASH_PATTERN_MATCH_TIMEOUT_US and RUSTYSPLASH_PATTERN_CPU_BUDGET_US, then --pattern-match-timeout-us and --pattern-cpu-budget-us. Reject zero, negative, fractional, overflowing or above-default values at startup with exit 2 before binding. Reject either top-level client field with HTTP 400 unsupported_field before dispatch. Observe both effective values and precedence.",
   "preflight": {
@@ -125,11 +125,28 @@
     "require": "Measure from actual dispatch. Independently witness an active search at 10 µs, an armed deadline and effective interruption before normal return with CPU remaining. Require trigger in [10,11] µs including measurement uncertainty. An earlier completion cannot activate B. Prove timing feasibility before adoption."
   },
   "C": {
-    "schema": null,
-    "prompt": null,
+    "schema": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+$",
+        "minLength": 4096,
+        "maxLength": 4096
+      }
+    },
+    "prompt": "Return a JSON array of six strings. Repeat a 4096 times for the first string, b 4096 times for the second, then c, d, e and f 4096 times each in that order. Use only the indicated lowercase letter in each string.",
+    "requiredValue": "Compare the completed engine value in memory before client delivery. Require six strings in order, each consisting solely of its designated letter repeated exactly 4096 times. Reconstruct independently. Do not log the value or inject it as a response.",
+    "reference": {
+      "encoding": "Compact UTF-8 JSON array, literal ASCII letters, no whitespace, BOM or trailing newline. Identity applies to the reference after compact encoding. Ignore JSON whitespace and equivalent escaping on input.",
+      "bytes": 24595,
+      "sha256": "14a292680fec96aaf5433c63b2cfe61289d896c8ef84db5849ef5f526bb91ab5"
+    },
     "pattern_match_timeout_us": 50000,
-    "pattern_cpu_budget_us": null,
-    "require": "All individual upper bounds strictly below 50 ms. Previous adjusted CPU upper bound at or below budget and current adjusted lower bound above. Freeze input, limit and error bound before adoption. No tested key matrix qualifies. Require at least two positive CPU contributions through the crossing, each search CPU upper bound below the entire C budget, and an independently expected next search that must never begin."
+    "pattern_cpu_budget_us": 3,
+    "require": "In one validation require a positive contribution from each of the first two item searches. Each CPU lower must be positive and each CPU upper strictly below 3000 ns. Each monotonic elapsed upper must be below 50 ms. Use independently justified inclusive bounds in nanoseconds, including uncertainty from clocks, observation and matching-only attribution. Require first upper at most 2750 and first two lowers summing to at least 3250. The third distinct item would require the same search under the homogeneous schema. Correlate all dispatches through worker cleanup to prove it never starts.",
+    "verdict": "Treat a correct earlier or later crossing, missing target, unresolved attribution or insufficient margin as BLOCKED for this fixture. Any independently proven mishandled limit, further search after a proven crossing, incorrect error or failed recovery is FAIL even if the target ordinal was missed. Require immediate D on the same 3 µs profile with fresh accounting. No retries."
   },
   "D": {
     "request": "Repeat the exact A request immediately after each timeout on the same service without restart, retaining that profile. Require A success and fresh per-validation accounting."
@@ -139,10 +156,10 @@
     "workerTimeSeconds": 15,
     "hostWatchdogSeconds": 20,
     "releaseWithinSeconds": 2,
-    "scope": "Worker caps and outer watchdog apply to validation only. Require independent start, interrupt, completion and release events correlated by request. Record IDs, counts, settings, timings and classifications only. Do not charge clock reads, waiting, schema compilation or IPC to CPU."
+    "scope": "Worker caps and outer watchdog apply to validation only. Require independent start, interrupt, completion and release events correlated by request. Record IDs, counts, settings, timing deltas and sums, clock source and classifications only. Do not charge clock reads, waiting, schema compilation or IPC to CPU."
   },
   "schedule": "Outside the 50 natural completions run A, B, D, C, D once in that order using real completed nonstreaming answers and the same production matcher with operator-only settings. A succeeds at default ceilings of 50 ms elapsed per search and 10 s matching-thread CPU per validation. B reaches a tightened individual deadline with CPU remaining. C exceeds a tightened cumulative budget with every search under the individual limit. D repeats A under the preceding tight settings on the same service.",
-  "observer": "Use independent monotonic search intervals and matching-thread CPU deltas within one validation. Exclude observer cost and nonmatching work. Require a live search at the B deadline and a previous sum at or below and current sum strictly above the C budget. Require at least two positive CPU contributions through the crossing, each search CPU upper bound below the entire C budget, and an independently expected next search that must never begin. Bind profiles, clock uncertainty and caps in pattern-profiles.json before adoption. C is BLOCKED pending a separable workload.",
-  "outcomes": "Require effective defaults and tightening only. Reject invalid configuration with exit 2 and client overrides with HTTP 400 unsupported_field before dispatch. Require actual matching and HTTP 200 on A and both D requests. Interrupt the in-flight B search at its deadline and stop C at the first cumulative crossing. Require HTTP 500 output_validation_failed for each, no successful value or further search, worker cleanup and capacity release within two seconds, then healthy D. A witnessed wrong verdict, late check after return or failed cleanup is FAIL. Missing activation, uncertain measurement, unavailable safe fixtures or watchdog intervention alone are BLOCKED. No default exhaustion claim.",
-  "controls": "Mutate each actual overrun observation separately to success. Require single match overrun and cumulative matching overrun rejections. Preserve original observations."
+  "observer": "Use independent monotonic search intervals and matching-thread CPU deltas within one validation. Exclude observer cost and nonmatching work. Require a live search at the B deadline and a previous sum at or below and current sum strictly above the C budget. Require at least two positive CPU contributions through the crossing, each search CPU upper bound below the entire C budget, and an independently expected next search that must never begin. Bind profiles, clock uncertainty and caps in pattern-profiles.json before adoption. For C use the six distinct 4096-letter strings in pattern-profiles.json. Measure each search independently on the matching thread. Account for clock resolution and observer error in both bounds. Never use scratch adjustments as live evidence. Trace the actual C thread CPU source, charges, sums and threshold decision independently of the validator.",
+  "outcomes": "Require effective defaults and tightening only. Reject invalid configuration with exit 2 and client overrides with HTTP 400 unsupported_field before dispatch. Require actual matching and HTTP 200 on A and both D requests. Interrupt the in-flight B search at its deadline and stop C at the first cumulative crossing. For C require a 3 µs CPU budget, the first CPU upper at most 2750 ns and the first two CPU lowers summing to at least 3250 ns, each CPU interval strictly inside (0, 3000) ns. Both elapsed upper bounds must be below 50 ms. Verify the exact completed array and ordered searches on its first two items in memory. No third search may start. Require HTTP 500 output_validation_failed for each, no successful value or further search, worker cleanup and capacity release within two seconds, then healthy D. Check C immediately after each completed search before any next dispatch or successful delivery. A witnessed wrong verdict, a B deadline checked only after return, a missed C crossing or failed cleanup is FAIL. Independently trace the clock reads feeding the production accumulator on the matching thread and the actual charges and decision, bound to request and validation IDs. Require thread CPU as the source, a zero initial total, each charge inside its matching-only interval and each running total equal to the exact sum of charges inside the summed bounds. A reported clock label alone is insufficient. Link the second update above 3000 ns to the error. Missing independent evidence is BLOCKED. A witnessed wrong source, charge, sum or decision is FAIL. Missing activation, uncertain measurement, unavailable safe fixtures or watchdog intervention alone are BLOCKED. No default exhaustion claim.",
+  "controls": "Mutate each actual overrun observation separately to success. Require single match overrun and cumulative matching overrun rejections. Preserve original observations. On a third copy change only the observed clock source for the C accumulator to monotonic elapsed time. Keep charges, independent CPU intervals, dispatches and the HTTP error intact. Require wrong cumulative clock."
 }
