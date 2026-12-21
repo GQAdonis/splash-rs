@@ -1,0 +1,24 @@
+{
+  "mode": "artifact",
+  "verdict": "PASS",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "WARNING",
+      "file": "assessment.md",
+      "claim": "The assessment omits the requested comparison of client-visible error shapes.",
+      "evidence": "The goals explicitly include “error shapes”. The assessment reports “a 404 on mismatch” and “no final sentinel after an error” but gives no current or expected HTTP error body or streamed error payload. A client could receive the expected status and stream termination while failing to parse the error.",
+      "suggested_fix": "Identify the current and pinned upstream error envelopes for a representative rejected request and a failure after streaming begins. Record which fields differ or remain unknown and what the client must be able to extract."
+    },
+    {
+      "severity": "WARNING",
+      "file": "assessment.md",
+      "claim": "The public library scenario is not defined in the reviewable assessment.",
+      "evidence": "The goals require “a public library scenario”. The “Public Managed and Attach journey” row lists current API limitations and a risk of losing timings. The assessment links to “eight proposed cases and their controls” in scenario-candidates.md, which is absent from the packet. It never states which request a host makes in each mode and which observable results must agree.",
+      "suggested_fix": "Summarize one concrete host journey through Managed and Attach, including the request, expected tool events, terminal usage and timing observations, and an observable failure. Alternatively, include the referenced scenario document in the review packet."
+    }
+  ]
+}

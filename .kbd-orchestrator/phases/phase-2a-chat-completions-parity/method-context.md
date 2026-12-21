@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 588; status: BLOCKED.
+Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 592; status: BLOCKED.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,12 +8,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-21T14:36:13.265Z",
+  "generatedAt": "2026-12-21T14:48:56.183Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-2a-chat-completions-parity",
-  "sourceRevision": 588,
+  "sourceRevision": 592,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json",
@@ -31,7 +31,7 @@ This is a recovery index, not execution permission. Resolve current canonical de
   "references": [],
   "includedValue": [],
   "exclusions": [],
-  "stage": null,
+  "stage": "assess",
   "stageAuthority": {
     "operations": [
       "discover/define/plan within governing policy"

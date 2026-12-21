@@ -1,0 +1,12 @@
+{
+  "stage": "assess",
+  "completedAt": "2026-12-21T14:48:43Z",
+  "outputs": [
+    "assessment.md",
+    "scenario-candidates.md"
+  ],
+  "nextStage": "analyze",
+  "summaryForNext": "The text path cannot carry tool identity, reasoning, grammar masks or pixels. Travis selected reviewed synthetic cases plus a real dependent place and weather run on isolated UAR 06c7a0e5 with Liter 0c0376b and configurable 128 MiB ingress with upstream aggregate and upload limits. Same-model isolated review (JUDGE_MODEL_COLLISION) warned about error envelopes and the Managed/Attach example, now documented in cases E and H. Fixture identities, additive error details, vision and PDF safety, budget and adoption remain open.",
+  "skipped": false,
+  "skipReason": null
+}

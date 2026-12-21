@@ -524,3 +524,9 @@ The final repaired candidate had five current PASS receipts. The owner authorize
 ## 2026-12-21 · Signed Phase 1 exit and Phase 2a start
 
 Both owner signatures verified. Phase 1 closed by signed operator exit at revision 586 with eight PASS verdicts and zero withdrawals. Cumulative accounting remains incomplete. The predecessor key matched the signed successor exactly. The reflection passed review. KBD activated phase-2a-chat-completions-parity at revision 588 with assessment next. No scope was adopted and no acceptance command ran. The helper left the prior project pointer and a goals placeholder, so both were reconciled to canonical status and the Phase 1 reflection.
+
+## 2026-12-21 · Phase 2a assessment
+
+Source assessment found text-only production paths and missing grammar and pixel exchanges. Eight proposed journeys extend the three §9 examples with reasoning, client errors and accounting, media, admission and public library coverage. An isolated same-model review raised two warnings about error shape and the public host journey. Both were addressed in the assessment. The final wording has no separate reviewer confirmation. No external review, implementation, contract adoption or boundary run occurred.
+
+The transition committed before a closed output pipe interrupted printing. A fresh prometheus kbd status --json read showed revision 592, phase-2a-chat-completions-parity, assess complete. The generated operator note still names Assess. The handoff points to Analyze. No transition was repeated.
