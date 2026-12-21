@@ -1,0 +1,50 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "fixture-manifest.json",
+      "claim": "AGENT-1 can pass a weather tool that accepts another job\u2019s valid ID.",
+      "evidence": "The rule says \u201cWeather accepts only the preceding job ID.\u201d The sole refusal uses wx-invalid before either job. A lookup accepting any known ID passes that refusal and both correctly routed jobs.",
+      "suggested_fix": "In an isolated refusal case establish one place result and submit the other job\u2019s valid ID. Require refusal, zero data and unchanged state. Challenge acceptance of that stale ID independently."
+    },
+    {
+      "severity": "CRITICAL",
+      "file": "fixture-manifest.json",
+      "claim": "THINK-1 cannot distinguish history preservation from thinking enablement.",
+      "evidence": "The only pairs are \u201cenabled, preserve history\u201d and \u201cdisabled, omit history\u201d. An implementation that ignores preserve_thinking and copies enable_thinking passes both pairs in both response modes.",
+      "suggested_fix": "Toggle preservation while holding enablement and history fixed. Require independent rendered-history equality and challenge a flipped inclusion flag."
+    },
+    {
+      "severity": "CRITICAL",
+      "file": "adopted-contract.json",
+      "claim": "LIMIT-1 can pass early release of retained input bytes after upload.",
+      "evidence": "The gateway design requires \u201cKeep totals until the last consumer releases input.\u201d Both pressure profiles hold uploads \u201cafter reservation before body delivery\u201d. The slow-reader assertion concerns a slot. A service that releases the byte charge immediately after parsing while downstream work still retains the input passes those checks.",
+      "suggested_fix": "Hold a known retained input after decoding, demonstrate excess admission is refused until the last consumer releases it, and challenge premature release independently of leaked charges."
+    },
+    {
+      "severity": "CRITICAL",
+      "file": "adopted-contract.json",
+      "claim": "HOST-1 can pass a renewed delivery timeout after preparation consumes the original deadline.",
+      "evidence": "The host requirement mandates \u201ca common deadline across preparation and delivery\u201d. The only specific deadline scenario drops an attached stream during real work. Neither mode has a timed preparation-to-delivery assertion in the comparator. A fresh timeout after setup allows that scenario to pass.",
+      "suggested_fix": "Require both modes to consume a measured portion of one deadline during preparation and expire against the original start while delivery stalls. Challenge a reset deadline."
+    },
+    {
+      "severity": "WARNING",
+      "file": "adopted-contract.json",
+      "claim": "SCHEMA-1\u2019s sibling-mask mutation can leave a valid observation unchanged.",
+      "evidence": "The control says \u201creplace one divergent sibling mask comparison with its parent's result\u201d. Both correct comparison flags are true, and divergent siblings need not both differ from their parent.",
+      "suggested_fix": "Bind an independently identified child row differing from its parent and substitute the parent row identity against the unchanged child expectation. Require evidence that the mutation changed the comparison."
+    }
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

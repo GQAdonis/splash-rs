@@ -2,26 +2,26 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 594,
-  "derivedRevision": 594,
+  "sourceRevision": 627,
+  "derivedRevision": 627,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 594
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 627
   },
   "conflictCount": 0,
   "phase": "phase-2a-chat-completions-parity",
   "phaseId": "phase-2a-chat-completions-parity",
   "parentPhase": null,
-  "last_updated": "2026-12-21T16:23:25.958548Z",
+  "last_updated": "2026-12-21T16:54:53.014653Z",
   "last_updated_by": "kbd-runtime",
-  "changes_total": 0,
+  "changes_total": 6,
   "changes_completed": 0,
-  "implementation_total": 0,
+  "implementation_total": 6,
   "implementation_completed": 0,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
       "completed": 0,
-      "total": 0,
+      "total": 6,
       "status": "PENDING"
     },
     "evidence": {
@@ -50,7 +50,7 @@
     "primaryCounter": "implementation",
     "implementation": {
       "completed": 21,
-      "total": 23,
+      "total": 29,
       "status": "IN_PROGRESS"
     },
     "evidence": {
@@ -69,7 +69,89 @@
       "blockers": []
     }
   },
-  "changes": [],
+  "changes": [
+    {
+      "id": "p2a-chat-semantics",
+      "title": "Render conversations and preserve tool identity",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 3,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Represent tool declarations, assistant calls, tool results, template controls and reasoning history without a dependency on HTTP (TOOL-1, THINK-1)",
+      "blockers": []
+    },
+    {
+      "id": "p2a-constrained-generation",
+      "title": "Constrain generation against the engine vocabulary",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 3,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Use approved grammar and validation pins with offline resolution, schema depth and pattern budgets, and separate strict and best-effort policies (SCHEMA-1)",
+      "blockers": [],
+      "depends_on": [
+        "p2a-chat-semantics"
+      ]
+    },
+    {
+      "id": "p2a-inline-media",
+      "title": "Read inline images and PDF pages safely",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 3,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Bind approved decoder features and implement size checks, model-specific image preparation, ordered placeholders and per-span identity (MEDIA-1)",
+      "blockers": [],
+      "depends_on": [
+        "p2a-constrained-generation"
+      ]
+    },
+    {
+      "id": "p2a-public-hosts",
+      "title": "Expose the same chat journey in both host modes",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 3,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Extend the public request, event, result and error types without losing the Phase 1 text journey (HOST-1)",
+      "blockers": [],
+      "depends_on": [
+        "p2a-inline-media"
+      ]
+    },
+    {
+      "id": "p2a-chat-gateway",
+      "title": "Serve complete and streamed Chat Completions within input limits",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 3,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "Enforce loopback authority, framing, shared retained bytes, connection and request admission plus upload deadlines and cancellation (WIRE-1, LIMIT-1)",
+      "blockers": [],
+      "depends_on": [
+        "p2a-public-hosts"
+      ]
+    },
+    {
+      "id": "p2a-agent-acceptance",
+      "title": "Demonstrate the real agent and host journeys",
+      "status": "PENDING",
+      "implementation_status": "PENDING",
+      "tasks_total": 9,
+      "tasks_done": 0,
+      "last_task_completed": null,
+      "next_task_pending": "After all production work, author the pinned BDD runner, isolated fixture loading, independent observers, evidence redaction and cleanup (AGENT-1, TOOL-1, SCHEMA-1, THINK-1, WIRE-1, MEDIA-1, LIMIT-1, HOST-1)",
+      "blockers": [],
+      "depends_on": [
+        "p2a-chat-gateway"
+      ]
+    }
+  ],
   "children": {},
   "migrationStatus": null
 }

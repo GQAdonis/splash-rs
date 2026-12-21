@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "kind": "kbd.calibration-examples",
+  "phaseId": "phase-2a-chat-completions-parity",
+  "reviewedBy": "Travis James",
+  "decision": "KBD-SCOPE-phase-2a-calibration",
+  "positive": [
+    {
+      "id": "P1",
+      "example": "A real UAR weather run executes both local tools in order and records server usage.",
+      "why": "The user receives a grounded result and accountable token consumption.",
+      "verdict": "include"
+    }
+  ],
+  "rejectedOrDeferred": [
+    {
+      "id": "R1",
+      "example": "A plausible answer with missing tool executions or missing usage.",
+      "why": "It cannot demonstrate that the chosen provider and both tools were used.",
+      "verdict": "reject"
+    }
+  ],
+  "rareCritical": [
+    {
+      "id": "C1",
+      "example": "A PDF worker is unconfined even though the pages render correctly.",
+      "why": "Parsing untrusted content without isolation is a mandatory failure.",
+      "verdict": "mandatory failure"
+    }
+  ]
+}

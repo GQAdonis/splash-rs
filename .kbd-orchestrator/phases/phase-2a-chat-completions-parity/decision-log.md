@@ -11,3 +11,15 @@
 ## 2026-12-21 · Review resolution
 
 The [first review](review/analyze/round-1/findings.json) blocked the ambiguous natural-stop criterion and warned that isolation had no distinct decision. Require correlated engine, client-match and control-frame evidence in C. Evaluate host confinement separately from PDF rendering in F. The [second review](review/analyze/findings.json) found no outstanding findings. Both used isolated contexts on the same model. No repository content was submitted to an external judge.
+
+## 2026-12-21 · Spec and the Rust PDF preference
+
+Travis reviewed the [three calibration examples](calibration.json) under KBD decision 596. They distinguish a real weather run, a plausible answer missing tool evidence or usage and mandatory failure for an unconfined PDF worker. This is not contract adoption.
+
+Travis asked about Xberg and staying close to Rust-only processing. The [focused source comparison](research/xberg.md) changes the draft recommendation to xberg-native-pdf for both page text and rendering. It avoids a required PDFium deployment. The existing isolation requirements and independent fixture checks still apply. Broader document ingestion remains out of scope. For Attach the recommendation is to preserve the common OpenAI envelope and additive typed details. Both recommendations and the proposed budget remain subject to adoption.
+
+## 2026-12-21 · Spec review disposition
+
+All six OpenSpec changes passed strict validation. KBD registered 24 pending tasks. The first review found eight critical issues and the next found four. Two revision rounds updated the gate, including independent counts on the same requests, cross-job refusal, independent history flags, live confinement denials, after-upload retention and common host deadlines.
+
+The [final review](review/spec/findings.json) still identifies two acceptance gaps and a multibyte warning. Read the [proposed corrections](specification.md#unresolved-review-findings). The unqualified filename alone did not trigger the installed adoption check. The [contract review copy](review/contract/findings.json) identifies the two exact scenarioMatrix oracle paths so the checker can classify them. The original report is preserved. Lint with canonical owners now exits 2 on those two findings. No adoption, implementation, verification or release authority follows.

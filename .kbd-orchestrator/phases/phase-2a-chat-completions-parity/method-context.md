@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 594; status: BLOCKED.
+Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 627; status: BLOCKED.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,20 +8,26 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-21T16:23:28.709Z",
+  "generatedAt": "2026-12-21T16:54:54.877Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-2a-chat-completions-parity",
-  "sourceRevision": 594,
+  "sourceRevision": 627,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json",
-    "observation": "missing",
-    "sha256": null,
-    "contractDigest": null,
+    "observation": "observed",
+    "sha256": "0814b21208376044e439d9b9654e69ee461a69dcc808148ed432c905e75c33b1",
+    "contractDigest": "71d0c2bbd0767132bcf138a51774263661453df581052faf75d2abae519fa84f",
     "binding": null,
-    "identity": null
+    "identity": {
+      "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
+      "runId": "phase-0-discovery-20261218T185557Z",
+      "phaseId": "phase-2a-chat-completions-parity",
+      "planRevision": null,
+      "contractDigest": null
+    }
   },
   "selectedMethod": "VLBV",
   "methodSource": "project-pin",
@@ -29,9 +35,22 @@ This is a recovery index, not execution permission. Resolve current canonical de
   "methodDecision": null,
   "retiredMethods": [],
   "references": [],
-  "includedValue": [],
-  "exclusions": [],
-  "stage": "analyze",
+  "includedValue": [
+    "Receive a weather answer grounded in both local results with recorded usage",
+    "Execute the intended function with the right typed arguments and return its result to the right call",
+    "Consume validated structured answers under four concurrent requests",
+    "Display visible answers without confusing them with reasoning or tool arguments",
+    "Read correct token accounting and distinguish success from a failed stream",
+    "Recover distinct visual and textual facts in page order without exposing files or network access",
+    "Keep the service available through large inputs, stalled peers and cancellation",
+    "Change between Managed and Attach while preserving tool identity, accounting and ownership"
+  ],
+  "exclusions": [
+    "Python execution or capture and generalized upstream equivalence",
+    "Unreviewed model variants, Office documents, OCR, PDFium fallback and arbitrary network retrieval",
+    "Phase 2b routes, tailnet serving, UI, release, deployment, Phase 8 and speed claims"
+  ],
+  "stage": "spec",
   "stageAuthority": {
     "operations": [
       "discover/define/plan within governing policy"
@@ -69,11 +88,23 @@ This is a recovery index, not execution permission. Resolve current canonical de
   },
   "policyConflicts": [],
   "candidateAndEvidence": {
-    "freshness": "UNKNOWN",
-    "paths": []
+    "freshness": "Bind case receipts to the source, build, runtime, fixture, configuration, observer and assertion identities. A shared input change invalidates every dependent case. Do not refresh unrelated evidence without authority. Uncertain dependencies mean stale until reconciled.",
+    "paths": [
+      ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/boundary-results.json",
+      "docs/discovery/evidence/phase-2a-chat-completions-parity with immutable run and command directories"
+    ]
   },
   "budgets": {
-    "adopted": null,
+    "adopted": {
+      "timeMinutes": 900,
+      "toolCalls": 600,
+      "firstRunFailures": 1,
+      "repairAttempts": 3,
+      "noProgressLimit": 2,
+      "tokenBudget": "UNKNOWN",
+      "tokenFallback": "Use the tool call ceiling. Record elapsed time and counts cumulatively from the first implementation task, including resumed work.",
+      "exhaustion": "Proposed ceilings only. Stop at first unexpected result. On exhaustion checkpoint BLOCKED with pending effects. No automatic retry, reset, silent scope change or extension."
+    },
     "consumption": "UNKNOWN; recover original canonical/evidence receipts before execution"
   },
   "unresolved": {
@@ -145,7 +176,7 @@ This is a recovery index, not execution permission. Resolve current canonical de
   },
   "status": "BLOCKED",
   "blockers": [
-    "adopted contract unavailable"
+    "contract missing canonical binding or changed since adoption"
   ]
 }
 ```

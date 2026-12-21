@@ -1,0 +1,280 @@
+{
+  "phase": "phase-2a-chat-completions-parity",
+  "authority": "Proposed synthetic inputs for owner review. No raw UAR transcripts. No defaults authorize downloads. Missing independent expectations block adoption.",
+  "source": "Pinned vendor/splash at the commit below. Model identities copied from the installed model.json and Phase 1 boundary-results-b5-3-refreshed.json. Recheck actual bytes at B4.",
+  "engine": {
+    "vendor": "4e1b206cf26bef6f6b897a04bb91c05f39651b55",
+    "executableSha256": "e9e9d0e2f523e91720628672e1082fc5219753ba55b125a0033359939892bc07",
+    "metalSha256": "0fad90fc102c7fd799cd3623db4d5513f4386926233f8e2570c7e409003d1e69",
+    "hostStepSha256": "9f94af73a1a7ab440d381268281989cb80698b3921ebec95772e2b889fc54ffb"
+  },
+  "model": {
+    "sources": {
+      "draft": {
+        "repo": "incoai/Qwen4-35B-A3B-DFlash2",
+        "revision": "c5a9152602aa9af9165e518f1df3aa09688217fe"
+      },
+      "target": {
+        "repo": "mlx-community/Qwen4-35B-A3B-4bit",
+        "revision": "8f55c0174eea7d6ee46ccaefdc1b59b219800209"
+      }
+    },
+    "vision_format": "safetensors",
+    "files": {
+      "config.json": "5db7f48126571555a513fc3a2b60a577ca0d0027",
+      "draft/config.json": "b2daeb1fd1a7ba4cd3949be7a999338747fe97ee",
+      "draft/model.safetensors": "9b707b7f542bedc150929ccaa303f1d9a86214d9ea8dabdb24f09189373881a1",
+      "target/model-00001-of-00007.safetensors": "5e92b2bce2d6d16b1109e88368a5a9719742e28a30ff00ebe3d8fa8715ffaa46",
+      "target/model-00002-of-00007.safetensors": "6394247eb54b945dd0d29cd29fc77a26573575d419c73c8b8075d63b89e89cbd",
+      "target/model-00003-of-00007.safetensors": "677267e5808516df50aacf7ea9b388156901aac6b70c77a781708c6fe4c421bd",
+      "target/model-00004-of-00007.safetensors": "cab1e494c925968c31be7502034576f4046c26e71fc23ee6f59a40063317c229",
+      "target/model-00005-of-00007.safetensors": "cce33105d02b5ce64e8d4d45ddda0e90c760be25c1c683255510d903691ba8c2",
+      "target/model-00006-of-00007.safetensors": "27fecdee1a97dc43e943c2541e0989b3e23c1c977df691f3a7332986e0ce62bc",
+      "target/model-00007-of-00007.safetensors": "dc74cdf43a2e5f072801154001fe05b290117a73d8d6def012bfe8b3ade488a3",
+      "tokenizer/chat_template.jinja": "b197b4ac286fe3d94b5958305738eb4467f7fd0c",
+      "tokenizer/config.json": "5db7f48126571555a513fc3a2b60a577ca0d0027",
+      "tokenizer/merges.txt": "082fa0b34cdf962184f3a67d538477c5dc2ee7d8",
+      "tokenizer/tokenizer.json": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e",
+      "tokenizer/tokenizer_config.json": "3d4cff7c4b6ccdd4b1eecebdd23568b6508997ca",
+      "tokenizer/vocab.json": "c36b3f76fb349636411f482a284d25df1bf7fdd1",
+      "vision/model-00006-of-00007.safetensors": "27fecdee1a97dc43e943c2541e0989b3e23c1c977df691f3a7332986e0ce62bc",
+      "vision/model-00007-of-00007.safetensors": "dc74cdf43a2e5f072801154001fe05b290117a73d8d6def012bfe8b3ade488a3"
+    },
+    "digests": "40 hex denotes Git blob SHA-1, 64 denotes SHA-256. Read only. Separate processor record is outside model.json.",
+    "processor": {
+      "gitBlob": "dd2ec73d9ed74b0d90b5db1a4bb0114e8a3ce600",
+      "patch": 16,
+      "temporalPatch": 2,
+      "merge": 2,
+      "imageToken": 248056
+    }
+  },
+  "client": {
+    "uar": "06c7a0e5083039d43e079e8719ebb05f1b8952ee",
+    "liter": "0c0376ba4c2be77703fb295dd5ca42f95b5e4c20",
+    "catalog": "weather",
+    "tools": [
+      "lookup_place",
+      "lookup_weather"
+    ],
+    "advertised": [
+      "weather__lookup_place",
+      "weather__lookup_weather"
+    ],
+    "isolation": "Read-only commit snapshots in scratch with their own credentials, admin catalog, storage, caches, build root and loopback provider. Never reset the existing UAR worktree."
+  },
+  "cases": {
+    "AGENT-1": {
+      "jobs": [
+        {
+          "inputPlace": "Vale Orchard",
+          "district": "Juniper Ward",
+          "id": "wx-371q",
+          "celsius": 17
+        },
+        {
+          "inputPlace": "Cliff Orchard",
+          "district": "Cedar Ward",
+          "id": "wx-582k",
+          "celsius": 8
+        }
+      ],
+      "rule": "Task exposes inputPlace only. Return district and numeric Celsius with units. Weather accepts only the preceding job ID. No location ID or result appears in the task or tool descriptions.",
+      "separateRefusal": "wx-invalid must be refused by the same local weather tool before the two valid jobs.",
+      "crossJobRefusal": "Add one separate isolated cross-job refusal before the valid runs. Establish Vale Orchard then supply the valid Cedar ID wx-582k to the real weather tool in that same session."
+    },
+    "TOOL-1": {
+      "temperature": 0,
+      "toolNames": [
+        "lookup_place",
+        "lookup_weather"
+      ],
+      "args": {
+        "lookup_place": {
+          "place": "Vale Orchard"
+        },
+        "lookup_weather": {
+          "id": "wx-371q",
+          "days": 2,
+          "alerts": false
+        }
+      },
+      "choices": [
+        "auto",
+        "none",
+        "required",
+        "named lookup_place",
+        "unknown name",
+        "parallel on, two independent places",
+        "parallel off",
+        "strict",
+        "cutoff mid-argument"
+      ],
+      "required": "Frozen full request and expected render bytes, token IDs, argument types and indexed delta sequences derived without using RustySplash."
+    },
+    "SCHEMA-1": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "district": {
+            "type": "string",
+            "enum": [
+              "Juniper",
+              "Cedar"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "district",
+          "active"
+        ],
+        "additionalProperties": false
+      },
+      "samples": 50,
+      "width": 4,
+      "controls": [
+        "extra key",
+        "wrong boolean type",
+        "remote reference",
+        "depth 65",
+        "unsupported strict keyword",
+        "explicit stop",
+        "length cutoff",
+        "unsupported strict tool keyword",
+        "best effort",
+        "divergent siblings",
+        "forced prefix longer than Ready.maskRows minus one"
+      ],
+      "distinctRows": "Bind a preselected child with an independently known allowed set different from its parent. Require both expected and observed inequality before the challenge."
+    },
+    "THINK-1": {
+      "history": {
+        "reasoning_content": "private-4p",
+        "content": "visible-8m"
+      },
+      "pairs": [
+        "enabled, preserve history",
+        "enabled, omit history",
+        "disabled, preserve history",
+        "disabled, omit history"
+      ],
+      "invalid": "enable_thinking true and chat_template_kwargs.enable_thinking false",
+      "sampling": "max_completion_tokens 8 overrides max_tokens 16, top_k -1 maps to 0, seed -2 maps to 18446744073709551614",
+      "historyPosition": "Assistant marker precedes the last user turn."
+    },
+    "WIRE-1": {
+      "anonymous": true,
+      "unknownModel": "absent-model-2a",
+      "expected404": {
+        "message": "model absent-model-2a not found",
+        "type": "invalid_request_error",
+        "code": "model_not_found"
+      },
+      "variants": [
+        "complete",
+        "stream usage enabled",
+        "stream usage disabled",
+        "null options",
+        "null include_usage",
+        "engine loss after assistant start"
+      ],
+      "model": "mlx-community/Qwen4-35B-A3B-4bit"
+    },
+    "MEDIA-1": {
+      "pdf": [
+        {
+          "page": 1,
+          "text": "Orchard 37",
+          "figure": "three red squares"
+        },
+        {
+          "page": 2,
+          "text": "Harbour 82",
+          "figure": "two blue circles"
+        }
+      ],
+      "images": [
+        "oriented JPEG",
+        "transparent PNG",
+        "WebP",
+        "GIF"
+      ],
+      "checks": "Figures drawn as shapes, no labels or metadata disclosing their answers. Bind exact files, orientation, grid, expected pixel digests, page order, and sandbox denial sentinels independently.",
+      "isolation": "Independent reachable file and local socket sentinels. Require an observed confined read attempt and connect attempt with permission denials, before parsing. No general or external access."
+    },
+    "LIMIT-1": {
+      "bytes": 134217728,
+      "overrideBytes": 1048576,
+      "pad": "JSON whitespace before the final closing brace of a short valid request",
+      "sharedBytes": 536870912,
+      "probes": [
+        "cap and cap+1",
+        "bad framing",
+        "compressed",
+        "depth 129",
+        "Origin",
+        "unlisted Host",
+        "shared bytes",
+        "all request slots",
+        "idle upload",
+        "trickle upload",
+        "slow reader",
+        "disconnect",
+        "recovery"
+      ],
+      "profiles": [
+        {
+          "capMiB": 128,
+          "aggregateMiB": 512,
+          "heldMiB": [
+            128,
+            128,
+            128,
+            128
+          ],
+          "edgeOverrideMiB": 1
+        },
+        {
+          "capMiB": 320,
+          "aggregateMiB": 640,
+          "heldMiB": [
+            256,
+            256,
+            128
+          ]
+        }
+      ],
+      "timingSeconds": {
+        "idle": 30,
+        "trickle": 32,
+        "clipped": 5,
+        "toleranceEarly": 0.25,
+        "toleranceLate": 1,
+        "release": 2
+      },
+      "retention": "In a separate default-profile subcase hold a real decoded structured job before completion and observe its nonzero retained charge R independently from the compact encoding of its retained response schema and other nonempty components under server/connections.py:530–559. Use no images here. With the job alive reserve 512 MiB minus R in legal chunks on other connections, then request one further byte."
+    },
+    "HOST-1": {
+      "modes": [
+        "Managed",
+        "Attach"
+      ],
+      "request": "named lookup_place for Vale Orchard",
+      "expected": "Juniper Ward, linked local result, typed EngineBusy on real queue saturation, daemon remains usable after detach",
+      "richRequests": [
+        "strict object from SCHEMA-1",
+        "reasoning from THINK-1",
+        "cold inline image and PDF from MEDIA-1"
+      ],
+      "deadline": "In each mode time one real streamed request from public invocation with a five-second budget. Use controlled resource contention during actual setup for 1–2 seconds, then withhold further delivery past the original deadline while keeping the consumer connected. Use independent monotonic setup and delivery observations and no replacement backend."
+    }
+  },
+  "reviewBeforeAdoption": [
+    "Owner confirms the target environment and these synthetic examples separately from calibration.",
+    "Freeze independent prompt bytes, token IDs, allowed mask rows, schema subset, reasoning boundaries, media bytes and expected RGB digests. Bind their manifest SHA-256 before adoption. Never derive expected data from the candidate.",
+    "Confirm renderer, controls, pins, UAR tool authorization, worker and model availability, observer access, isolated storage and the finite resource budget."
+  ]
+}

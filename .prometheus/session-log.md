@@ -536,3 +536,9 @@ The transition committed before a closed output pipe interrupted printing. A fre
 Compared seven projects against eight proposed user journeys. Kept the existing Rust stack. Four candidates need adapters, one is a reference and two were rejected for the stated use. Reached the documentation and registry query limits, leaving exact dependency compatibility open. The first independent context found an ambiguous stop criterion and incomplete worker isolation analysis. The revised packet passed a fresh same-model review. No owner decision on PDFium or error extensions is inferred.
 
 Canonical prometheus kbd status --json showed revision 594 and analyze complete. The saved handoff names Spec. The generated operator note still names Assess. Candidate field and evidence checks covered A–H and all seven IDs. No implementation, pin change, build, test or acceptance run occurred.
+
+## 2026-12-21 · Phase 2a Spec
+
+At revision 627 Spec is blocked. Six OpenSpec changes passed strict document validation. KBD registered 24 tasks, all pending. The unadopted eight-scenario matrix binds decision 596 and a proposed synthetic fixture manifest. Xberg’s Rust PDF engine is the preferred candidate for page text and rendering in a restricted worker. The draft retains typed Attach details. No implementation, dependency installation, pin edit, test or acceptance command ran.
+
+Three isolated same-model reviews produced eight, four and two critical findings respectively. The two permitted revisions addressed the first two reports. The final open issues concern pattern time limits and detailed usage. A warning concerns multibyte transport. The proposed corrections are in specification.md. Canonical document lint with exact contract review paths exited 2, as required for unaddressed critical acceptance findings. Preserve all review packets and request an owner decision before adopting. No owner override, deployment or publication occurred.

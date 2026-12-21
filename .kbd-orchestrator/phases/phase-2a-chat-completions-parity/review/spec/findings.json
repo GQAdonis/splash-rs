@@ -1,0 +1,42 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "severity": "CRITICAL",
+      "file": "adopted-contract.json",
+      "claim": "SCHEMA-1 can pass without enforcing either mandatory regex CPU limit.",
+      "evidence": "The constrained-generation design requires \u201c50 ms per regex match and ten seconds cumulative matching CPU.\u201d Task 1.1 includes pattern budgets and SAFE-4 requires time limits. The SCHEMA-1 fixture has no pattern, its listed policy cases include neither limit, and its comparator measures only the five-second native mask deadline. An implementation with unlimited matching CPU can satisfy every listed assertion and mutation.",
+      "suggested_fix": "Specify bounded, independently observed challenges for the individual and cumulative matching limits, including the expected refusal or cancellation, resource release, and a separate control for an over-budget observation. Keep these outside the 50 natural completions."
+    },
+    {
+      "severity": "CRITICAL",
+      "file": "adopted-contract.json",
+      "claim": "WIRE-1 can accept a gateway that always reports zero cached and reasoning tokens or omits applicable draft metrics.",
+      "evidence": "The chat-transport requirement says \u201cPreserve cached and reasoning counts and conditional draft metrics.\u201d WIRE-1 schedules complete, streamed, null-option and engine-loss variants, with no required positive cache hit, nonzero reasoning count or observation triggering conditional draft metrics. The comparator checks count equality and arithmetic without requiring these conditions to occur. The other usage comparisons specify input, output and total counts only.",
+      "suggested_fix": "Require a real warm-prefix request, an enabled reasoning request and an independently observed applicable draft-metric case. Compare the field values and conditional presence against the same requests' independent observations, block missing required conditions, and independently mutate these fields while preserving aggregate totals."
+    },
+    {
+      "severity": "WARNING",
+      "file": "fixture-manifest.json",
+      "claim": "The listed TOOL-1 arguments do not exercise the required transport split within a multibyte character.",
+      "evidence": "The draft requires \u201ca split multibyte character at the transport boundary\u201d and blocks a missing live path. The only specified argument strings are \u201cVale Orchard\u201d and \u201cwx-371q\u201d. The parallel pair has no specified second argument, and the reviewed bundle requirements do not specify a multibyte transport sequence.",
+      "suggested_fix": "Bind a non-ASCII argument in the independent parallel pair and require the actual transport bytes to contain a multibyte sequence. Specify how the receiving client splits those live bytes without fabricating or reordering call fragments."
+    }
+  ],
+  "checked_classes": [
+    "AT 01\u201305 and 11\u201316, 18\u201320. The draft separates scope, adoption, implementation, B4/B5, restoration and release. Pending owner approval, pins and independent fixture bytes are declared prerequisites. No second-environment claim is made.",
+    "AT 06\u201308 and 17. AGENT-1 challenges fabricated success, doubled counts, an unknown ID and the valid foreign Cedar ID following Vale. TOOL-1 challenges crossed results, missing interleaving and coerced types. SCHEMA-1 challenges matched stops, crossed associations, extra keys, wrong types and independently distinct sibling and parent rows. THINK-1 crosses history preservation with current enablement in both modes.",
+    "AT 06\u201308 and 17. WIRE-1 challenges a terminator without a classified failure, anonymous discovery and missing timings. MEDIA-1 challenges missing cold pixels, absent denial attempts and successful unrelated reads. LIMIT-1 distinguishes active retained bytes from upload reservations and challenges early release. HOST-1 challenges a deadline restarted after measured setup, lost error types, salt, priority, media and usage.",
+    "AT 09\u201310, 15, 21\u201322. Each scenario has a paired control command, fixed sampling and stop rules, immutable observation binding, invalidation conditions, cleanup and content restrictions. An exit code alone cannot establish sensitivity."
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "stage": "spec",
+  "completedAt": "2026-12-21T16:54:51Z",
+  "outputs": [
+    "openspec/changes/p2a-chat-semantics/proposal.md",
+    "openspec/changes/p2a-constrained-generation/proposal.md",
+    "openspec/changes/p2a-inline-media/proposal.md",
+    "openspec/changes/p2a-public-hosts/proposal.md",
+    "openspec/changes/p2a-chat-gateway/proposal.md",
+    "openspec/changes/p2a-agent-acceptance/proposal.md",
+    "specification.md",
+    "adopted-contract.json",
+    "fixture-manifest.json",
+    "calibration.json",
+    "research/xberg.md",
+    "review/spec/findings.json"
+  ],
+  "nextStage": "plan",
+  "summaryForNext": "Six OpenSpec changes, 24 pending tasks and eight draft scenarios. BLOCKED for CR-30 owner disposition on SCHEMA-1 regex limits and WIRE-1 detailed usage after two revisions, plus the TOOL-1 multibyte warning. Read specification.md before Plan, preserve the proposed Xberg worker, additive Attach fields and review prerequisites, and do not adopt or execute from this draft.",
+  "skipped": false,
+  "skipReason": null
+}

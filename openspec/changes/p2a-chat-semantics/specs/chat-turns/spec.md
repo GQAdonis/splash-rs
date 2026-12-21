@@ -1,0 +1,61 @@
+## ADDED Requirements
+
+### Requirement: Render and replay typed tool calls
+
+The service MUST support auto, none, required, named selection, strict tools and parallel control. Preserve declarations for rendering when calls are forbidden. Force the named function alone, refuse an unknown name with 400, admit no calls under none and at most one when parallel is false. Reassemble by index, preserve distinct IDs, coerce declared types and never execute a truncated argument. Return tool_calls on a completed call and preserve history on replay.
+
+#### Scenario: TOOL-1 Execute the intended function with the right typed arguments and return its result to the right call
+
+- **GIVEN** Chat Completions client using the isolated Phase 2a profile
+- **WHEN** a reviewed two-tool conversation is sent with selection variants and a separate parallel request
+- **THEN** rendered bytes and token IDs match the independent reference and reconstructed names, types and arguments agree in both modes
+- **AND** Exact in-memory render and token equality. Compare object values and types, link IDs within each turn, reject crossed fragments and incorrect choice cardinality. A purely simulated interleave cannot prove real interleaving.
+
+#### Scenario: No calls allowed
+
+- **WHEN** tool_choice is none even though tools are declared
+- **THEN** no executable call is produced and no tool result is inferred
+
+#### Scenario: Independent calls can interleave
+
+- **WHEN** two unrelated place lookups use parallel calls with interleaved fragments
+- **THEN** each complete argument object retains its own type, index, name and ID even across UTF-8 splits
+- **AND** the consumer refuses duplicate IDs, an unknown named choice and any unfinished call
+
+#### Scenario: TOOL-1 production evidence and controls
+
+- **WHEN** the operator observes the full case through the production entry
+- **THEN** Use both the whole-response and streamed variant sets. Observe a real parallel multi-call response, separate argument fragments including a split multibyte character at the transport boundary and indexed interleaving at the receiving parser. Record only fragment positions and type and linkage checks. Include a truncated call and an unknown forced name.
+- **AND** Require actual observed transitions, type equality, correct forced name, strict constraints, no call under none, one or more under required, at most one when disabled, no completed invocation from a truncated argument and HTTP 400 for an unknown name. A serial-only stream leaves interleaving BLOCKED. Synthetic or replay-only fragments cannot establish live coverage.
+
+Evidence is required through POST /v1/chat/completions at temperature zero, complete then streamed, with a follow-up tool result. Only the exact observed layouts qualify. Missing required live paths are BLOCKED. Missing independent references block this claim.
+
+### Requirement: Reasoning and history separation
+
+The service MUST separate reasoning_content, visible content and tool arguments across token and UTF-8 boundaries. Honor supported effort, enablement, thinking budget, preservation and template controls. Read string reasoning as a fallback for absent reasoning_content. Reject conflicting explicit enablement with 400. Match the pinned sampler and stop rules including max_completion_tokens precedence, tiny positive temperatures, top_k and seed limits.
+
+#### Scenario: THINK-1 Display visible answers without confusing them with reasoning or tool arguments
+
+- **GIVEN** Multi-turn client using the isolated Phase 2a profile
+- **WHEN** the client supplies reviewed assistant history with independent visible, reasoning and tool fields
+- **THEN** preservation affects only the intended history, explicit enablement takes precedence over effort and conflicting explicit flags fail before generation
+- **AND** Compare expected history inclusion, sampling choices and field attribution exactly. Require no generation for conflicting flags. A response with empty reasoning everywhere cannot establish enabled reasoning.
+
+#### Scenario: Contradictory thinking settings
+
+- **WHEN** top-level enable_thinking is true and the template explicitly sets it false
+- **THEN** the client receives HTTP 400 and no engine request is sent
+
+#### Scenario: History and sampler precedence
+
+- **WHEN** history preservation is toggled with explicit enablement and effort, max_completion_tokens 8, max_tokens 16, top_k -1 and seed -2
+- **THEN** only the selected reasoning history enters the template, the completion cap is 8, top_k is 0 and the seed is 18446744073709551614
+- **AND** a fragment belonging only to reasoning never enters visible content or tool arguments
+
+#### Scenario: THINK-1 production evidence and controls
+
+- **WHEN** the operator observes the full case through the production entry
+- **THEN** Run enable and disable variants separately in complete and streaming mode. Associate independent reference delimiter offsets with visible, tool and reasoning channels, verifying visible text and the enabled reasoning transition per mode. Require a real streamed delimiter split and history with and without preservation. In each response mode hold enable_thinking true and history fixed while toggling preserve_thinking true then false. Place the earlier assistant reasoning marker before the final user turn. Repeat both preservation settings with thinking disabled.
+- **AND** Require nonempty enabled reasoning in each mode, no suppressed history or reasoning leakage, correct effort, budget and sampler mapping, and zero inference for conflicting enablement. Missing required boundary observations are BLOCKED. Unexpected channel loss on observed transitions is FAIL. Compare the four history renders per mode against independent references. The earlier marker must be present only with preservation enabled regardless of current enablement.
+
+Evidence is required through POST /v1/chat/completions with reasoning_effort, enable_thinking and preserve_thinking variants in both response modes. Does not establish private reasoning quality or support for unrelated model templates. Missing independent references block this claim.

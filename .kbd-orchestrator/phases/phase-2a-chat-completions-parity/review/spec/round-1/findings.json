@@ -1,0 +1,78 @@
+{
+  "mode": "artifact",
+  "verdict": "BLOCK",
+  "judge_model": "gpt-6",
+  "isolation_mode": "harness-native",
+  "producer_model": "gpt-6",
+  "cross_model_check": "same-model-collision",
+  "findings": [
+    {
+      "file": "adopted-contract.json",
+      "claim": "AGENT-1 and HOST-1 can accept incorrect actual token counts.",
+      "evidence": "A consistent wrong gateway count survives AG-UI aggregation and host arithmetic.",
+      "suggested_fix": "Compare actual engine counters on the same turns and challenge shared miscounts.",
+      "severity": "CRITICAL"
+    },
+    {
+      "file": "openspec/changes/p2a-agent-acceptance/tasks.md",
+      "claim": "The wrong-ID rejection required for AGENT-1 has no scheduled exercise.",
+      "evidence": "Both jobs use correct IDs. Removing a receipt cannot expose an overpermissive tool.",
+      "suggested_fix": "Exercise the real fixture with one invalid ID outside the successful jobs.",
+      "severity": "CRITICAL"
+    },
+    {
+      "file": "adopted-contract.json",
+      "claim": "TOOL-1 and THINK-1 permit missing evidence for required channel and fragment boundaries.",
+      "evidence": "Unobserved layouts and complete-only reasoning can pass.",
+      "suggested_fix": "Require per-mode observations and disclose substitutes.",
+      "severity": "CRITICAL"
+    },
+    {
+      "file": "openspec/changes/p2a-constrained-generation/verification.md",
+      "claim": "SCHEMA-1 can accept crossed responses and untested schema policies.",
+      "evidence": "A common schema and 50 distinct IDs permit swapped bodies. Several policy cases have no specified outcome.",
+      "suggested_fix": "Correlate independently per request, specify policy outcomes and challenge mask and identity errors.",
+      "severity": "CRITICAL"
+    },
+    {
+      "file": "openspec/changes/p2a-chat-gateway/verification.md",
+      "claim": "WIRE-1 can pass a broken anonymous discovery endpoint.",
+      "evidence": "The comparator does not require the list shape, model identity or subsequent use.",
+      "suggested_fix": "Bind catalog identity to the pin and challenge a missing entry.",
+      "severity": "CRITICAL"
+    },
+    {
+      "file": "openspec/changes/p2a-inline-media/verification.md",
+      "claim": "MEDIA-1 lacks a sensitivity challenge for the owner's rare-critical confinement failure.",
+      "evidence": "Missing denial attempts can be mistaken for denied access.",
+      "suggested_fix": "Require known reachable sentinels, attempted operations and explicit denials. Challenge allowed or missing access evidence.",
+      "severity": "CRITICAL"
+    },
+    {
+      "file": "adopted-contract.json",
+      "claim": "LIMIT-1 can pass incorrect aggregate admission and deadline enforcement.",
+      "evidence": "Both caps select 512 MiB. Cleanup has no timing tolerance and races are treated as deterministic.",
+      "suggested_fix": "Exercise both branches, define synchronized timing bounds and preserve the denominator.",
+      "severity": "CRITICAL"
+    },
+    {
+      "file": "openspec/changes/p2a-public-hosts/verification.md",
+      "claim": "HOST-1 does not establish the public behavior or safety advertised by the host requirement.",
+      "evidence": "A named tool alone omits structured answers, media, reasoning, salt and priority comparisons.",
+      "suggested_fix": "Exercise both real modes and frame-level comparisons including attempted overrides.",
+      "severity": "CRITICAL"
+    },
+    {
+      "file": "specification.md",
+      "claim": "The prescribed receipts omit an explicit contract identity binding.",
+      "evidence": "The receipt list omits the adoption digest and canonical revision.",
+      "suggested_fix": "Bind each receipt and predecessor observation to the adoption, plan, run and command.",
+      "severity": "WARNING"
+    }
+  ],
+  "sycophancy_screen": {
+    "reject_cap": 2,
+    "cap_overridden": false,
+    "cap_default": 2
+  }
+}

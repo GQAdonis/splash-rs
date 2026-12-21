@@ -77,3 +77,7 @@ The committed UAR baseline lacks the discovery note's 750 ms probe. Check anonym
 ## 2026-12-21 · Phase 2a termination and media
 
 An engine Done reason of Stop can follow a client Stop frame. A client sequence match also becomes wire stop in the pinned server. For the 50-request schema case correlate IDs, reason codes, control frames and the match flag before counting a natural completion. Compare no content in logs. A warm image run can omit pixel requests. A named tool's forced opening can exceed a reply frame unless each run is capped at Ready.maskRows minus one. See the engine findings and Phase 2a analysis.
+
+## 2026-12-21 · Phase 2a specification
+
+At UAR 06c7a0e5 the MCP server registers short names but the provider sees server-prefixed tool names. Match both identities, verify replay and isolate history. PDF support needs a whole-page raster as well as text. Embedded image extraction alone can lose vector drawings. Xberg’s Rust backend exposes both operations. Resource isolation and fixture fidelity remain unverified.
