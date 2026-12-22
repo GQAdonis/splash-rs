@@ -1,6 +1,6 @@
 ## 1. Demonstrate the real agent and host journeys
 
-scope: features/**, docs/verification/**, docs/discovery/reference-transcripts/**, docs/discovery/evidence/**, Cargo.lock
+scope: Cargo.toml, crates/splash-chat/**, crates/splash-core/**, crates/splash-engine/**, crates/splash-api/**, bins/**, features/**, docs/verification/**, docs/discovery/reference-transcripts/**, docs/discovery/evidence/**, Cargo.lock
 
 Predecessor: p2a-chat-gateway. Executable behavior authoring begins only after complete phase production.
 
@@ -13,6 +13,14 @@ Predecessor: p2a-chat-gateway. Executable behavior authoring begins only after c
 - [x] 1.7 Author the cold media and sandbox journey and its missing-pixels control (MEDIA-1)
 - [x] 1.8 Author the admission and recovery journey and its leaked-capacity control (LIMIT-1)
 - [x] 1.9 Author the two public host journeys and their typed-failure control (HOST-1)
+
+## 2. Observe real effects under binding 4
+
+- [ ] 2.1 Isolate validation and expose bounded media and private error observations (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)
+- [ ] 2.2 Connect independent observers, fault controls and request comparisons to the live journeys (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)
+- [ ] 2.3 Bind observation provenance, loss accounting and cleanup to the packet and operator guides (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)
+
+The [signed monitoring requirements](../../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/monitoring-requirements.md) and [model assignments](../../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/plan.md#task-model-assignments) govern p2a-agent-acceptance tasks 2.1–2.3. Preserve all earlier tasks and controls. No execution before B4.
 
 ## Required coverage within the listed tasks
 

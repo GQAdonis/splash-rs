@@ -2,27 +2,27 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 759,
-  "derivedRevision": 759,
+  "sourceRevision": 775,
+  "derivedRevision": 775,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 759
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 775
   },
   "conflictCount": 0,
   "phase": "phase-2a-chat-completions-parity",
   "phaseId": "phase-2a-chat-completions-parity",
   "parentPhase": null,
-  "last_updated": "2026-12-22T04:12:39.246098Z",
+  "last_updated": "2026-12-22T04:56:00.897582Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 6,
-  "changes_completed": 6,
+  "changes_completed": 5,
   "implementation_total": 6,
-  "implementation_completed": 6,
+  "implementation_completed": 5,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 6,
+      "completed": 5,
       "total": 6,
-      "status": "COMPLETE"
+      "status": "IN_PROGRESS"
     },
     "evidence": {
       "status": "NOT_TRACKED",
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 27,
+      "completed": 26,
       "total": 29,
       "status": "IN_PROGRESS"
     },
@@ -140,12 +140,12 @@
     {
       "id": "p2a-agent-acceptance",
       "title": "Demonstrate the real agent and host journeys",
-      "status": "DONE",
-      "implementation_status": "COMPLETE",
-      "tasks_total": 9,
+      "status": "IN_PROGRESS",
+      "implementation_status": "IN_PROGRESS",
+      "tasks_total": 12,
       "tasks_done": 9,
       "last_task_completed": "Author the two public host journeys and their typed-failure control (HOST-1)",
-      "next_task_pending": null,
+      "next_task_pending": "Isolate validation and expose bounded media and private error observations (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)",
       "blockers": [],
       "depends_on": [
         "p2a-chat-gateway"

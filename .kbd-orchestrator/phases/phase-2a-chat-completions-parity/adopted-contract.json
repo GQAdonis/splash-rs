@@ -6,7 +6,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "phaseId": "phase-2a-chat-completions-parity",
     "planRevision": 1,
-    "contractDigest": "663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b"
+    "contractDigest": "87ecfa1a9761c80d53e773e9edb15380c6e9f82e9eaf3c41b15c3ef4fc59dcc0"
   },
   "digestNormalization": {
     "algorithm": "sha256",
@@ -52,7 +52,7 @@
     "Change between Managed and Attach while preserving tool identity, accounting and ownership"
   ],
   "resilienceScope": {
-    "policy": "Worker confinement, no fetches, admission and cancellation recovery, authority checks, privacy, per-request isolation and safe cleanup are mandatory. Preserve all adopted obligations on budget exhaustion. Stop and checkpoint BLOCKED.",
+    "policy": "Worker confinement, no fetches, admission and cancellation recovery, authority checks, privacy, per-request isolation and safe cleanup are mandatory. Preserve all adopted obligations on budget exhaustion. Stop and checkpoint BLOCKED. Apply the owner-approved monitoring requirements at .kbd-orchestrator/phases/phase-2a-chat-completions-parity/monitoring-requirements.md (SHA-256 ea0832acf715a713cbbed8301cded8e94f50a8ed5d6db99ae7e0926a4393718b). Preserve prior consumption, all independent evidence obligations, thresholds and controls. Missing proof blocks the affected claim. An established violation fails it.",
     "deferredOptional": [
       "Crash-replay extensions outside this contract",
       "Multi-tenant network scheduling and load benchmarking"
@@ -86,7 +86,7 @@
   },
   "budgets": {
     "timeMinutes": 2880,
-    "toolCalls": 1500,
+    "toolCalls": 2100,
     "firstRunFailures": 1,
     "repairAttempts": 3,
     "noProgressLimit": 2,
@@ -627,7 +627,7 @@
   "requiredSafetyChecks": [
     {
       "id": "SAFE-1",
-      "description": "Vendor pin, read-only sources, no new Python or public engine/network listener and no content or secret disclosure in logs, artifacts or traces",
+      "description": "Vendor pin, read-only sources, no new Python or public engine/network listener and no content or secret disclosure in logs, artifacts or traces. For HOST-1 and WIRE-1 compare genuine private engine errors to requester-only delivery in memory by request ID before discarding equality material. No retained message text or message digest.",
       "scenarioIds": [
         "AGENT-1",
         "TOOL-1",
@@ -658,7 +658,7 @@
     },
     {
       "id": "SAFE-4",
-      "description": "Deny remote schema and media fetches. Enforce mask isolation, time and input limits",
+      "description": "Deny remote schema and media fetches. Enforce mask isolation, time and input limits. Isolate the production matcher in a dedicated Rust validation process with independent memory and time supervision. Require independent observation of attempted egress including denied operations and DNS.",
       "scenarioIds": [
         "SCHEMA-1",
         "MEDIA-1"
@@ -666,7 +666,7 @@
     },
     {
       "id": "SAFE-5",
-      "description": "Fail closed on PDF sandbox startup failure, verify denial of unrelated reads and network, resource caps and worker reap",
+      "description": "Fail closed on PDF sandbox startup failure, verify denial of unrelated reads and network, resource caps and worker reap. Use a scoped Rust verification helper for actual guard observations and owned fault injection. Require independent OS evidence of both confined sentinel denials and independent proof of the combined JPEG rejection before raster entry.",
       "scenarioIds": [
         "MEDIA-1"
       ]
@@ -1069,7 +1069,7 @@
       "One build writer in an isolated target. Capture resolved lock and binary hashes. Local model loads, loopback connections, owned process failure for WIRE-1 and disposable UAR history only. Run one invalid-ID and one cross-job ID refusal before the two valid jobs and retain its distinct receipt.",
       "Each tag runs its complete production journey once. Negative control consumes the matching immutable sanitized observation without repeating generation. Require exact rejection and child exit 101. Each paired command must challenge all listed mutations independently, require a matching named rejection per mutation and preserve the original. Exit 101 is required only after the whole group proves sensitivity. Never use exit status as sole evidence."
     ],
-    "requiredApprovals": "Explicit owner adoption after fixture and pin review, followed by separate B4 authorization, available host memory and trusted local tool permissions. Never issue external requests for review or publication without consent.",
+    "requiredApprovals": "Explicit owner adoption after fixture and pin review, followed by separate B4 authorization, available host memory and trusted local tool permissions. Never issue external requests for review or publication without consent. Before B4 require completion of the approved monitoring work, confirmed host observation capabilities, permission for any privileged operations and a cumulative budget check. This amendment authorizes no implementation, further experiment or acceptance run.",
     "receipts": [
       ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/boundary-results.json",
       "docs/discovery/evidence/phase-2a-chat-completions-parity with immutable run and command directories"

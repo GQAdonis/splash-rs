@@ -1,6 +1,6 @@
 # EXECUTION: phase-2a-chat-completions-parity
 
-RustySplash · Execute entered at revision 648 on 2026-12-21 under [binding 2](contract-amendment-candidate.json). [Dispatch receipt](execute-dispatch.json). Current [binding 3](contract-implementation-candidate.json) · plan revision 1 · SHA-256 `663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b`.
+RustySplash · Execute entered at revision 648 on 2026-12-21 under [binding 2](contract-amendment-candidate.json). [Dispatch receipt](execute-dispatch.json). Current [binding 4](contract-monitoring-candidate.json) · plan revision 1 · SHA-256 `87ecfa1a9761c80d53e773e9edb15380c6e9f82e9eaf3c41b15c3ef4fc59dcc0`.
 
 **Stop before B4.** Travis authorized production and then executable BDD authoring. No product execution, checks, probes, candidate freeze, QA, acceptance, repairs, closure or archive at dispatch. Use VLBV. Retain the first failure and all unexercised effects. The 48 hours include any later authorized boundary work and repairs, so completion within the budget remains uncertain.
 
@@ -45,10 +45,13 @@ Every row below uses its exact [plan assignment](plan.md#task-model-assignments)
 | phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.7 | Codex gpt-6.3-astra high |
 | phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.8 | Codex gpt-6.3-astra high |
 | phase-2a-chat-completions-parity | p2a-agent-acceptance | 1.9 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 2.1 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 2.2 | Codex gpt-6.3-astra high |
+| phase-2a-chat-completions-parity | p2a-agent-acceptance | 2.3 | Codex gpt-6.3-astra high |
 
 ## Cumulative accounting
 
-Start at 2026-12-21T23:53:27Z. Charge driver and worker calls, resumed work and repairs. Limits are 2,880 minutes, 1,500 calls, tokens UNKNOWN, one first-run failure, three authorized repairs and two no-progress attempts. Reassess at each change. Retain uncertainties and stop on exhaustion. The CLI lost its output pipe after entering Execute. Canonical status showed revision 648 and Execute in progress, so the transition was never retried.
+Start at 2026-12-21T23:53:27Z. Charge driver and worker calls, resumed work and repairs. Binding 4 limits are 2,880 minutes, 2,100 calls, tokens UNKNOWN, one first-run failure, three authorized repairs and two no-progress attempts. Reassess at each change. Retain uncertainties and stop on exhaustion. The CLI lost its output pipe after entering Execute. Canonical status showed revision 648 and Execute in progress, so the transition was never retried.
 
 ## Task journal
 
@@ -144,3 +147,11 @@ The owner authorized a disposable exercise and amendment preparation only. The [
 The [signature request](amendments/phase-2a-monitoring-budget.json) proposes normalized digest `87ecfa1a9761c80d53e773e9edb15380c6e9f82e9eaf3c41b15c3ef4fc59dcc0`. The [requirements](monitoring-requirements.md) are bound by SHA-256 `ea0832acf715a713cbbed8301cded8e94f50a8ed5d6db99ae7e0926a4393718b`. KBD contract lint returned eight clean scenarios. The full matrix, 45 control predicates and 23 ordered commands are unchanged. Preserve the original implementation flags and all unexercised verdicts. The proposed monitoring requirements are outstanding work.
 
 Carry forward the prior 1,425-call estimate plus seven scratch-author calls and a 28-call driver allowance through final persistence. Estimated charged total 1,460 of 1,500, about 40 remaining or 640 after signed adoption. About 268 of 2,880 elapsed minutes since the original start. Tokens UNKNOWN. No first-run failure or repair consumed. The one-time exception is closed. Stop for signature. Keep independent host observation and B4 authorization open. Require separate authorization for implementation.
+
+### Monitoring under binding 4 · 2026-12-22
+
+At revisions 766–767 KBD bound the [signed amendment](amendments/phase-2a-monitoring-budget.json) and superseded the prior adoption. The signature, normalized snapshot, requirements file and all eight scenario hashes matched. Keep [the original dispatch](execute-dispatch.json) as history. The [plan handoff](handoffs/plan.handoff.json) now points to binding 4. Authorization is limited to the approved monitoring implementation. The independent host evidence and owner B4 holds remain. Do not repeat the feasibility exercise.
+
+KBD decision KBD-SCOPE-phase-2a-monitoring-implementation records the three assignments at plan revision 1. KBD apply reconciled 24/27 tasks with zero drift across runtime, projection and backend. OpenSpec requirements digest b29eb70a1279a1f189a24cabb2eb9a9cb9f4176c1fa216088c3de09bf0f4f419 matched. Preserve the earlier 1,460 estimate and the original 23:53:27 UTC start.
+
+- Acceptance 2.1 — prior operator-only actions need explicit permission. No probes or host tracing during generation. Native Codex gpt-6.3-astra high was available at dispatch. The architect owns validation worker isolation, gateway owns the media guards and scoped controls, and engine integration owns request-private error comparisons. The three slices share only coordinated interfaces.

@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-22T04:21:04.075Z",
+  "generatedAt": "2026-12-22T04:54:11.716Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-2a-chat-completions-parity",
-  "sourceRevision": 765,
+  "sourceRevision": 768,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json",
     "observation": "observed",
-    "sha256": "8c05ffe1bc4c927d1c3b660e4f93a747dd89d27256baabb980ced244dda455cb",
-    "contractDigest": "663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b",
+    "sha256": "59b49fbb73039e11c30ef933d8be47f1e4ea632ab1c9bac0a2de74e0dc74c06a",
+    "contractDigest": "87ecfa1a9761c80d53e773e9edb15380c6e9f82e9eaf3c41b15c3ef4fc59dcc0",
     "binding": {
-      "contractPath": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-implementation-candidate.json",
-      "contractDigest": "663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b",
+      "contractPath": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-monitoring-candidate.json",
+      "contractDigest": "87ecfa1a9761c80d53e773e9edb15380c6e9f82e9eaf3c41b15c3ef4fc59dcc0",
       "scenarioDigests": {
         "AGENT-1": "94ec77a9c290f3d28bf73e3d11d23b8b52bdcc1b255ff382061239556fc78dd8",
         "HOST-1": "2441d959bad0aae1d6e9351fe61f96174e40292776deeec973a58e1f963fab38",
@@ -27,12 +27,12 @@
         "WIRE-1": "1d41970e5f16740f4a234b3077ab7fc76cdca2ae8d70e08880bfaa73a00d3984"
       },
       "planRevision": 1,
-      "adoptionDecisionId": "contract-adoption-phase-2a-chat-completions-parity-663e71da",
-      "bindingRevision": 3,
+      "adoptionDecisionId": "contract-adoption-phase-2a-chat-completions-parity-87ecfa1a",
+      "bindingRevision": 4,
       "authority": {
-        "manifestRaw": "{\"action\":\"amend-contract\",\"approver\":\"travis@tribehealthsolutions.com\",\"contractPath\":\".kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-implementation-candidate.json\",\"kind\":\"kbd.scope-authority\",\"namespace\":\"prometheus-kbd-scope-amendment\",\"newContractDigest\":\"663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b\",\"nonce\":\"f1a9da68138dd78e43dd28c28d3bac08\",\"phaseId\":\"phase-2a-chat-completions-parity\",\"previousContractDigest\":\"474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe\",\"projectId\":\"a5731dbb-f9fb-41d2-9d99-7576c302c59d\",\"reason\":\"Record implementation of all 24 Phase 2a source tasks. Scenarios, controls, budgets, packet and routing are unchanged. Host prerequisites remain outstanding. B4 requires separate approval. Behavior acceptance, release eligibility and release authorization remain false.\",\"runId\":\"phase-0-discovery-20261218T185557Z\",\"scenarioChanges\":{\"added\":[],\"modified\":[],\"removed\":[]},\"schemaVersion\":\"1\",\"timestamp\":\"2026-12-22T03:18:57Z\"}",
-        "manifestSha256": "0e809931b00956684a10637a1ba3d29f25e9f865d752b95e7b5d7f712db032f6",
-        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgsgqOvzJMpDfEY0CKRyfxixLl97\nUxT+bg/r6Jl4BBHFcAAAAecHJvbWV0aGV1cy1rYmQtc2NvcGUtYW1lbmRtZW50AAAAAAAA\nAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQLJuR0iDjmNKnQe7bqTN9RFwhlz10u\nA2Ag5bRJrC4HgXeIaYa427L5X5PEz5A3rii6NY9ZtT76VQS2ATD5RyVgQ=\n-----END SSH SIGNATURE-----\n",
+        "manifestRaw": "{\"action\":\"amend-contract\",\"approver\":\"travis@tribehealthsolutions.com\",\"contractPath\":\".kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-monitoring-candidate.json\",\"kind\":\"kbd.scope-authority\",\"namespace\":\"prometheus-kbd-scope-amendment\",\"newContractDigest\":\"87ecfa1a9761c80d53e773e9edb15380c6e9f82e9eaf3c41b15c3ef4fc59dcc0\",\"nonce\":\"70dfd897cc5c54dc1f770ec7e2c3c53b\",\"phaseId\":\"phase-2a-chat-completions-parity\",\"previousContractDigest\":\"663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b\",\"projectId\":\"a5731dbb-f9fb-41d2-9d99-7576c302c59d\",\"reason\":\"Raise the cumulative tool-call limit from 1500 to 2100 without resetting consumption. Bind monitoring-requirements.md SHA-256 ea0832acf715a713cbbed8301cded8e94f50a8ed5d6db99ae7e0926a4393718b for isolated Rust validation and egress evidence, scoped media guards and fault injection with independent OS denials, and private request-bound engine error comparison. Preserve all 8 scenarios, 45 controls, 23 packet commands, 2880 minutes and failure and repair limits. Separate implementation and B4 approval required.\",\"runId\":\"phase-0-discovery-20261218T185557Z\",\"scenarioChanges\":{\"added\":[],\"modified\":[],\"removed\":[]},\"schemaVersion\":\"1\",\"timestamp\":\"2026-12-22T04:20:37Z\"}",
+        "manifestSha256": "7dcf10e91193d13531661628e89c03244e369ade1b99e72ce4ebb4cb60cdd94d",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgsgqOvzJMpDfEY0CKRyfxixLl97\nUxT+bg/r6Jl4BBHFcAAAAecHJvbWV0aGV1cy1rYmQtc2NvcGUtYW1lbmRtZW50AAAAAAAA\nAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQPuAYcsYfttgotO0cuzCV+HzGCBs7H\nWFJAgHPkf0X7BjzOgNIebU4rX5n2t4qNvpcs8IPYfVPH3vzr67q+SEvgg=\n-----END SSH SIGNATURE-----\n",
         "approver": "travis@tribehealthsolutions.com",
         "namespace": "prometheus-kbd-scope-amendment",
         "allowedSignersSha256": "4c32adefb70e281e6c78f3ecb562088ef82209c54a9a01b1ed630ba3ed78a573"
@@ -43,7 +43,7 @@
       "runId": "phase-0-discovery-20261218T185557Z",
       "phaseId": "phase-2a-chat-completions-parity",
       "planRevision": 1,
-      "contractDigest": "663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b"
+      "contractDigest": "87ecfa1a9761c80d53e773e9edb15380c6e9f82e9eaf3c41b15c3ef4fc59dcc0"
     }
   },
   "selectedMethod": "VLBV",
@@ -114,7 +114,7 @@
   "budgets": {
     "adopted": {
       "timeMinutes": 2880,
-      "toolCalls": 1500,
+      "toolCalls": 2100,
       "firstRunFailures": 1,
       "repairAttempts": 3,
       "noProgressLimit": 2,
@@ -177,15 +177,6 @@
         "fingerprint": "phase-2a-chat-completions-parity:b4-owner-authorization",
         "class": "approval-wait",
         "evidenceRef": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/execution.md"
-      },
-      {
-        "id": "p2a-monitoring-amendment",
-        "summary": "Travis approved the monitoring approach and 2100 cumulative calls. Await owner signature and KBD application of the proposed amendment. Until then binding 3 and 1500 calls apply. The one isolated feasibility exercise ended at revision 764. No further exercise, implementation or B4 authority.",
-        "resolved": false,
-        "resolution": null,
-        "fingerprint": "phase-2a-chat-completions-parity:monitoring-signature",
-        "class": "approval-wait",
-        "evidenceRef": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/amendments/phase-2a-monitoring-budget.json"
       }
     ],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."

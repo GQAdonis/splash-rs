@@ -79,3 +79,7 @@ The former 15-hour limit fell below the 18–40 hour estimate and bare gpt-6 was
 Travis approved the three [monitoring directions](monitoring-requirements.md), a cumulative ceiling of 2,100 calls and one disposable exercise. KBD-METHOD-phase-2a-monitoring-feasibility (763) bound the [protocol](monitoring-feasibility/protocol.md) to binding 3. KBD-SCOPE-phase-2a-monitoring-result (764) superseded the exception after one invocation. Disclose it at closure. The [report](monitoring-feasibility/report.md) distinguishes private child observations from absent independent denial evidence. No repeated exercise or acceptance authority.
 
 The [unsigned manifest](amendments/phase-2a-monitoring-budget.json) identifies the [candidate](contract-monitoring-candidate.json) by normalized digest and the monitoring requirements by file digest. Revision 765 records the pending signature. The 1,500-call limit remains in force until adoption. Preserve the separate host-observation and B4 holds.
+
+## 2026-12-22 · Monitoring authorized
+
+[Binding 4](contract-monitoring-candidate.json) follows the [owner signature](amendments/phase-2a-monitoring-budget.json.sig) and decision contract-adoption-phase-2a-chat-completions-parity-87ecfa1a. Travis separately authorized implementation through the pre-B4 stop. Use 2,100 cumulative calls without resetting consumption. The active handoff preserves the original 24 task records and adds monitoring tasks 2.1–2.3 under p2a-agent-acceptance. No privileged operation, acceptance, further feasibility exercise, repair or release authority.
