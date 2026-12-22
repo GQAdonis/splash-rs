@@ -2,16 +2,16 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 779,
-  "derivedRevision": 779,
+  "sourceRevision": 783,
+  "derivedRevision": 783,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 779
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 783
   },
   "conflictCount": 0,
   "phase": "phase-2a-chat-completions-parity",
   "phaseId": "phase-2a-chat-completions-parity",
   "parentPhase": null,
-  "last_updated": "2026-12-22T05:04:43.539821Z",
+  "last_updated": "2026-12-22T05:14:06.730606Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 6,
   "changes_completed": 5,
@@ -143,9 +143,9 @@
       "status": "IN_PROGRESS",
       "implementation_status": "IN_PROGRESS",
       "tasks_total": 12,
-      "tasks_done": 10,
-      "last_task_completed": "Isolate validation and expose bounded media and private error observations (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)",
-      "next_task_pending": "Connect independent observers, fault controls and request comparisons to the live journeys (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)",
+      "tasks_done": 11,
+      "last_task_completed": "Connect independent observers, fault controls and request comparisons to the live journeys (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)",
+      "next_task_pending": "Bind observation provenance, loss accounting and cleanup to the packet and operator guides (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)",
       "blockers": [],
       "depends_on": [
         "p2a-chat-gateway"

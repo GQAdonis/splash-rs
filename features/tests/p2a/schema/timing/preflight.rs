@@ -140,7 +140,8 @@ pub(super) fn compare(rows: &[Value], clients: &[Value], checks: &mut Checks) ->
     }
     checks.require(rows.iter().skip(8).all(|row| row.get("exit") == Some(&json!(2))
         && row.get("empty") == Some(&Value::Bool(true))), "invalid pattern setting accepted")?;
-    checks.require(clients.len() == 2 && clients.iter().all(|row| *row == json!({
+    checks.witness(clients.len() == 2, "missing client override observations")?;
+    checks.require(clients.iter().all(|row| *row == json!({
         "status":400, "unsupported":true, "dispatches":0, "validations":0, "submitted":false,
     })), "client pattern override")?;
     Ok(())

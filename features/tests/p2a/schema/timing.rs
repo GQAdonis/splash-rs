@@ -3,7 +3,6 @@
 mod grade;
 mod preflight;
 mod trace;
-mod watch;
 
 use std::time::{Duration, Instant};
 
@@ -11,14 +10,13 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use splash_api::AdmissionState;
 use splash_chat::{ChatMessage, ContentPart, Conversation, ModelFiles, PreparedPrompt, ResponseFormat};
-use splash_core::{GenerationEnd, Observation as Event, WorkerStage};
+use splash_core::{GenerationEnd, Observation as Event};
 use splash_features::fixtures::model_dir;
 use tokio::task::spawn_blocking;
 use tokio::time::sleep;
 
 use super::super::{live, observe};
-use super::{Checks, Context, Fault, Result, TokenTable};
-use watch::Watch;
+use super::{Checks, Context, Fault, Result, TokenTable, watch::Watch, workers};
 
 pub(super) use grade::{compare, mutate};
 
@@ -31,7 +29,6 @@ struct Timing {
     configuration: Vec<Value>,
     clients: Vec<Value>,
     rows: Vec<Row>,
-    floor: u64,
     failed: bool,
     blocked: bool,
 }
@@ -43,9 +40,7 @@ struct Row {
     gateway: [u64; 2],
     frame: u64,
     validation: usize,
-    worker_ns: u64,
-    release_ns: u64,
-    peak: u64,
+    worker: workers::Worker,
     status: u16,
     validation_error: bool,
     accepted: bool,
@@ -114,40 +109,19 @@ async fn prepare(
     }).await.map_err(|_| MISSING)?
 }
 
-fn nanos(duration: Duration) -> Result<u64> {
-    u64::try_from(duration.as_nanos()).map_err(|_| MISSING)
-}
-
 async fn released(
     service: &live::Live<'_>, id: &str,
-) -> Result<(observe::Request, u64, u64)> {
+) -> Result<observe::Request> {
     let start = Instant::now();
     loop {
         let snapshot = service.observer.snapshot()?;
         let request = snapshot.request(id)?;
-        let [trace] = request.validations.as_slice() else { return Err(MISSING) };
-        let closed = trace.closed_at();
-        let worker = request.core.iter().find_map(|(at, e)|
-            matches!(e, Event::WorkerReleased(WorkerStage::Finalize)).then_some(*at));
-        let capacity = request.core.iter().find_map(|(at, e)|
-            matches!(e, Event::CapacityReleased).then_some(*at));
-        let finished = request.admission.iter().find_map(|e|
-            matches!(e.state, AdmissionState::Finished { slots: 0 }).then_some(e.at));
-        let charge = request.admission.iter().find_map(|e|
-            matches!(e.state, AdmissionState::Released { total: 0, .. }).then_some(e.at));
-        if let (Some(closed), Some(worker), Some(capacity), Some(finished), Some(charge)) =
-            (closed, worker, capacity, finished, charge)
+        if request.core.iter().any(|(_, e)| matches!(e, Event::CapacityReleased))
+            && request.admission.iter().any(|e| matches!(e.state, AdmissionState::Finished { slots: 0 }))
+            && request.admission.iter().any(|e| matches!(e.state, AdmissionState::Released { total: 0, .. }))
         {
-            if !request.core.iter().any(|(at, e)|
-                matches!(e, Event::WorkerStarted(WorkerStage::Finalize)) && *at <= trace.opened_at)
-                || closed > worker || capacity < worker
-            {
-                return Err(RELEASE);
-            }
-            let last = capacity.max(finished).max(charge);
             service.observer.ensure_released()?;
-            return Ok((request.clone(), nanos(closed.duration_since(trace.opened_at))?,
-                nanos(last.duration_since(closed))?));
+            return Ok(request.clone());
         }
         if start.elapsed() >= Duration::from_secs(2) {
             return Err(RELEASE);
@@ -157,13 +131,16 @@ async fn released(
 }
 
 async fn record(
-    service: &live::Live<'_>, table: &TokenTable, guard: &Watch,
+    service: &live::Live<'_>, table: &TokenTable,
     index: usize, dispatch: Dispatch, wire: live::Wire,
 ) -> Result<Row> {
     let id = wire.request_id(&service.observer.snapshot()?)?;
     let gateway = u128::from_str_radix(&id, 16).map_err(|_| MISSING)?;
-    let (request, worker_ns, release_ns) = released(service, &id).await?;
-    let peak = guard.release(index, &id)?;
+    let request = released(service, &id).await?;
+    if workers::intervened(&request) && wire.status == 200 {
+        return Err(Fault::Fail("pattern accepted after worker interruption"));
+    }
+    let worker = workers::read(&id, &request)?;
     let [trace] = request.validations.as_slice() else { return Err(MISSING) };
     let [(_, input)] = request.validation_inputs.as_slice() else { return Err(MISSING) };
     let [render] = request.renders.as_slice() else { return Err(MISSING) };
@@ -186,14 +163,14 @@ async fn record(
     Ok(Row {
         engine: service.engine, effective: service.effective_sha256,
         gateway: [(gateway >> 64) as u64, gateway as u64],
-        frame: actual.request_id, validation: trace.validation_id, worker_ns, release_ns, peak,
+        frame: actual.request_id, validation: trace.validation_id, worker,
         status: wire.status,
         validation_error: reply.pointer("/error/code").and_then(Value::as_str)
             == Some("output_validation_failed"),
         accepted: wire.status == 200 || reply.get("choices").is_some(),
         exact: serde_json::from_str::<Value>(input).ok().as_ref() == Some(&dispatch.expected),
         delivered, context: dispatch.context, prompt: actual.prompt_tokens.len(),
-        allowance: actual.max_output_tokens, trace: trace::read(trace)?,
+        allowance: actual.max_output_tokens, trace: trace::read(&trace.receipt()?.report)?,
     })
 }
 
@@ -212,44 +189,20 @@ async fn profile(
         pattern_cpu_budget_us: setting("pattern_cpu_budget_us"),
         ..live::Profile::default()
     };
-    let inputs = names.iter().map(|id| target(id)).collect();
-    let (guard, mut child) = Watch::launch(ctx.pattern_base_rss_bytes, inputs).await?;
-    let observer = observe::Observer::configured(observe::Options {
-        patterns: Some(guard.clone()), ..observe::Options::default()
-    });
-    let result = live::with_profile(ctx, observer, profile, async |service| {
+    let (guard, observer, child) = Watch::launch(false).await?;
+    guard.run(ctx, &observer, profile, child, async |service| {
         if name == "A" {
             timing.clients = preflight::overrides(service, base).await?;
             preflight::compare(&timing.configuration, &timing.clients, &mut Checks::default())?;
         }
         for (index, fixture) in names.into_iter().enumerate() {
             let dispatch = prepare(service, base, profiles, fixture).await?;
-            let wire = match guard.chat(service, &dispatch.body, index, &mut child).await {
-                Ok(wire) => wire,
-                Err(fault) => {
-                    // A disconnect requests cancellation but does not prove release.
-                    // Keep the independent timer armed through shutdown if stuck.
-                    if let Some(id) = guard.started(index) {
-                        let id = format!("{id:032x}");
-                        let (_, _, release_ns) = released(service, &id).await?;
-                        if release_ns > 2_000_000_000 {
-                            return Err(RELEASE);
-                        }
-                        let _ = guard.release(index, &id);
-                    }
-                    return Err(fault);
-                }
-            };
-            let row = record(service, table, &guard, index, dispatch, wire).await?;
+            let wire = service.chat(&dispatch.body).await?;
+            let row = record(service, table, index, dispatch, wire).await?;
             timing.rows.push(row);
         }
         Ok(())
-    }).await;
-    let cleanup = guard.finish(child).await;
-    match cleanup {
-        Err(fault @ Fault::Fail(_)) => Err(fault),
-        _ => result.and(cleanup),
-    }
+    }).await
 }
 
 pub(super) async fn collect(ctx: &Context, table: &TokenTable) -> Result<Value> {
@@ -258,7 +211,6 @@ pub(super) async fn collect(ctx: &Context, table: &TokenTable) -> Result<Value> 
     let base = schema.get("request").ok_or(MISSING)?;
     let mut timing = Timing {
         configuration: preflight::collect(ctx, &profiles).await?,
-        floor: ctx.pattern_base_rss_bytes,
         ..Timing::default()
     };
     for name in ["A", "B", "C"] {

@@ -10,6 +10,7 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::process::Command;
 
 use super::super::fixtures::hex;
+use super::guards::{self, Guard};
 use super::{Context, Fault, INPUT, Result, number, text};
 
 const FILE_CAP: usize = 32 * 1024 * 1024;
@@ -18,17 +19,16 @@ const EXPANDED: usize = FILE_CAP + 1;
 pub(super) struct Input {
     pub body: Vec<u8>,
     pub reason: String,
-    pub actual: u64,
-    pub maximum: u64,
+    pub expected: Vec<Guard>,
 }
 
 impl Input {
-    fn encode(body: Value, reason: &str, actual: u64, maximum: u64) -> Result<Self> {
+    fn encode(body: Value, reason: &str, expected: Vec<Guard>) -> Result<Self> {
         let body = serde_json::to_vec(&body).map_err(|_| INPUT)?;
         if body.len() >= 128 << 20 {
             return Err(INPUT);
         }
-        Ok(Self { body, reason: reason.into(), actual, maximum })
+        Ok(Self { body, reason: reason.into(), expected })
     }
 }
 
@@ -39,10 +39,17 @@ pub(super) async fn prepare(ctx: &Context, index: usize) -> Result<Input> {
         let part = doc.pointer_mut("/messages/0/content/1").ok_or(INPUT)?;
         let (reason, actual, maximum) = match index {
             0 => {
-                let encoded = STANDARD.encode(ctx.fixtures.bytes("media/overflow.pdf")?);
+                let pdf = ctx.fixtures.bytes("media/overflow.pdf")?;
+                // The authenticated blank fixture has a single flat page tree.
+                let marker = b"/Type /Page /Parent 2 0 R";
+                let pages = pdf.windows(marker.len()).filter(|w| *w == marker).count();
+                if pages != 65 {
+                    return Err(INPUT);
+                }
+                let encoded = STANDARD.encode(pdf);
                 *part.pointer_mut("/file/file_data").ok_or(INPUT)? =
                     json!(format!("data:application/pdf;base64,{encoded}"));
-                ("PDF processing exceeded a resource limit", 65, 64)
+                ("PDF processing exceeded a resource limit", pages as u64, 64)
             }
             1 | 2 => {
                 let path = if index == 1 { "/rejections/malformed/file" } else { "/rejections/remote/file" };
@@ -61,7 +68,7 @@ pub(super) async fn prepare(ctx: &Context, index: usize) -> Result<Input> {
                 (text(&reference, "/preDecodeRejections/cases/0/reason")?, 1, 0)
             }
         };
-        return Input::encode(doc, reason, actual, maximum);
+        return Input::encode(doc, reason, vec![Guard(index as u8 + 1, actual, maximum)]);
     }
     let case = reference.pointer("/preDecodeRejections/cases")
         .and_then(|cases| cases.get(index - 3)).ok_or(INPUT)?.clone();
@@ -70,7 +77,8 @@ pub(super) async fn prepare(ctx: &Context, index: usize) -> Result<Input> {
     let bytes = if index == 5 { unpack(source).await? } else { source.to_vec() };
     let mut body = ctx.fixtures.json("media/images-request.json")?;
     tokio::task::spawn_blocking(move || {
-        let (actual, maximum) = measured(index, &bytes)?;
+        let expected = measured(index, &bytes)?;
+        let &Guard(_, actual, maximum) = expected.last().ok_or(INPUT)?;
         if maximum != number(&case, "maximum")? || actual <= maximum
             || (index == 5 && hex(&bytes) != text(&case, "/rawSha256")?)
         {
@@ -82,7 +90,7 @@ pub(super) async fn prepare(ctx: &Context, index: usize) -> Result<Input> {
         let parts = body.pointer_mut("/messages/0/content").and_then(Value::as_array_mut).ok_or(INPUT)?;
         parts.truncate(1);
         parts.push(json!({"type":"image_url", "image_url":{"url":url}}));
-        Input::encode(body, text(&case, "/reason")?, actual, maximum)
+        Input::encode(body, text(&case, "/reason")?, expected)
     }).await.map_err(|_| INPUT)?
 }
 
@@ -120,7 +128,7 @@ async fn unpack(source: &[u8]) -> Result<Vec<u8>> {
     }
 }
 
-fn measured(index: usize, bytes: &[u8]) -> Result<(u64, u64)> {
+fn measured(index: usize, bytes: &[u8]) -> Result<Vec<Guard>> {
     if index != 5 && bytes.len() > FILE_CAP {
         return Err(INPUT);
     }
@@ -132,48 +140,65 @@ fn measured(index: usize, bytes: &[u8]) -> Result<(u64, u64)> {
     } else {
         jpeg(bytes)?
     };
-    let pixels = width * height;
-    match (index, width, height, scans) {
-        (4, 201, 1, 0) => Ok((width, 200 * height)),
-        (5, 256, 256, 0) => Ok((bytes.len() as u64, FILE_CAP as u64)),
-        (6, 8192, 4097, 0) => Ok((pixels, 33_554_432)),
-        (7, 8192, 8193, 1) => Ok((pixels, 67_108_864)),
-        (8, 256, 256, 101) if bytes.len() <= 1 << 20 => Ok((scans, 100)),
-        (9, 8192, 8192, 51) => Ok((scans * pixels, 3_355_443_200)),
-        _ => Err(INPUT),
+    let safe = match (index, width, height, scans) {
+        (4, 201, 1, 0) | (6, 8192, 4097, 0) | (7, 8192, 8193, 1) | (9, 8192, 8192, 51) => true,
+        (5, 256, 256, 0) => bytes.len() == EXPANDED,
+        (8, 256, 256, 101) => bytes.len() <= 1 << 20,
+        _ => false,
+    };
+    if !safe {
+        return Err(INPUT);
     }
+    guards::expected(bytes.len() as u64, width, height, scans)
 }
 
-fn jpeg(bytes: &[u8]) -> Result<(u64, u64, u64)> {
+pub(super) fn jpeg(bytes: &[u8]) -> Result<(u64, u64, u64)> {
     let mut tail = bytes.strip_prefix(&[0xff, 0xd8]).ok_or(INPUT)?;
     let mut frame = None;
-    let mut scans = 0;
-    while let Some(marker) = tail.iter().position(|&byte| byte == 0xff) {
-        tail = tail.get(marker..).ok_or(INPUT)?;
-        while let Some(next) = tail.strip_prefix(&[0xff]) {
-            tail = next;
+    let mut scans = 0_u64;
+    let mut entropy = false;
+    while !tail.is_empty() {
+        if entropy {
+            let marker = tail.iter().position(|&b| b == 0xff).ok_or(INPUT)?;
+            tail = tail.get(marker..).ok_or(INPUT)?;
+        }
+        tail = tail.strip_prefix(&[0xff]).ok_or(INPUT)?;
+        while let Some(rest) = tail.strip_prefix(&[0xff]) {
+            tail = rest;
         }
         let (&code, rest) = tail.split_first().ok_or(INPUT)?;
-        tail = rest;
+        if entropy && matches!(code, 0x00 | 0xd0..=0xd7) {
+            tail = rest;
+            continue;
+        }
+        if code == 0xd9 && rest.is_empty() && scans > 0 {
+            let (width, height) = frame.ok_or(INPUT)?;
+            return Ok((width, height, scans));
+        }
+        let length = usize::from(u16::from_be_bytes(*rest.first_chunk::<2>().ok_or(INPUT)?));
+        let data = rest.get(2..length).ok_or(INPUT)?;
+        tail = rest.get(length..).ok_or(INPUT)?;
+        entropy = false;
         match code {
-            0x00 | 0xd0..=0xd7 => continue,
-            0xd9 if tail.is_empty() => {
-                let (width, height) = frame.ok_or(INPUT)?;
-                return Ok((width, height, scans));
+            0xc0..=0xc2 if frame.is_none() => {
+                let [8, a, b, c, d, components, table @ ..] = data else { return Err(INPUT) };
+                if *components == 0 || table.len() != usize::from(*components) * 3 {
+                    return Err(INPUT);
+                }
+                frame = Some((u64::from(u16::from_be_bytes([*c, *d])),
+                    u64::from(u16::from_be_bytes([*a, *b]))));
             }
-            0xc0 | 0xc2 if frame.is_none() => {
-                let [_, _, _, h, low_h, w, low_w] = *tail.first_chunk::<7>().ok_or(INPUT)?;
-                frame = Some((u64::from(u16::from_be_bytes([w, low_w])),
-                    u64::from(u16::from_be_bytes([h, low_h]))));
+            0xda if frame.is_some() => {
+                let (&components, rest) = data.split_first().ok_or(INPUT)?;
+                if components == 0 || rest.len() != usize::from(components) * 2 + 3 {
+                    return Err(INPUT);
+                }
+                scans += 1;
+                entropy = true;
             }
-            0xda => scans += 1,
-            _ => {}
+            0xc4 | 0xdb | 0xdd | 0xe0..=0xef | 0xfe => {}
+            _ => return Err(INPUT),
         }
-        let size = u16::from_be_bytes(*tail.first_chunk::<2>().ok_or(INPUT)?);
-        if size < 2 {
-            return Err(INPUT);
-        }
-        tail = tail.get(usize::from(size)..).ok_or(INPUT)?;
     }
     Err(INPUT)
 }

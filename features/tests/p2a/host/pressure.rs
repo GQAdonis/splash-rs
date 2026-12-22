@@ -1,6 +1,7 @@
 //! Occupy a real engine slot for saturation. For deadline attribution only
 //! constrain the caller runtime's blocking pool, leaving its timer, socket,
 //! consumer, daemon and native engine running throughout.
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use futures::StreamExt;
@@ -12,7 +13,7 @@ use tokio::sync::oneshot;
 use tokio::task::{JoinHandle, spawn_blocking};
 use tokio::time::{sleep, timeout};
 
-use super::{BUSY, Checks, Context, DEADLINE, Fault, Host, INPUT, RECORD, Result, flag, num};
+use super::{BUSY, Checks, Context, DEADLINE, Fault, Host, INPUT, RECORD, Result, flag, num, transport};
 
 const STALL: Fault = Fault::Blocked("missing controlled delivery or setup stall");
 const LEAK: Fault = Fault::Fail("host cancellation or release outside limit");
@@ -112,34 +113,32 @@ pub(super) async fn busy(ctx: &Context, host: &Host<'_>) -> Result<Value> {
         return Err(STALL);
     }
     let before = host.observer.snapshot()?.dispatches();
-    let probe = host.bind("busy", host.prompt(ctx, false)?);
+    let mut probe = host.bind("busy", host.prompt(ctx, false)?);
+    let witness = host.live.map(|_| Arc::new(transport::Witness::default()));
+    if let Some(capture) = &witness {
+        probe = probe.with_attach_witness(capture.clone());
+    }
     let sent = Instant::now();
     let result = timeout(Duration::from_secs(5), host.api.chat(probe)).await
         .map_err(|_| Fault::Fail(BUSY))?;
-    let rejected = host.request("busy", sent, Instant::now())?;
+    let ended = Instant::now();
+    let rejected = host.request("busy", sent, ended)?;
     let delay = match result {
-        Err(Error::EngineBusy { retry_after_seconds }) => Some(retry_after_seconds),
-        _ => None,
+        Err(Error::EngineBusy { retry_after_seconds }) if retry_after_seconds > 0 => retry_after_seconds,
+        _ => return Err(Fault::Fail(BUSY)),
     };
+    let attach_delay = witness.map(|capture| capture.busy(sent, ended, reference)).transpose()?;
+    if attach_delay.is_some_and(|seconds| seconds != delay) || !rejected.frames.is_empty() {
+        return Err(Fault::Fail(BUSY));
+    }
     let wire_delay = if let Some(service) = host.live {
         let reply = service.chat(&host.seed(ctx)?).await?;
         let snapshot = service.observer.snapshot()?;
         let raw = snapshot.request(&reply.request_id(&snapshot)?)?;
-        let value = reply.json()?;
-        let error = value.get("error").ok_or(Fault::Fail(BUSY))?;
-        let headers = reply.headers.get_all("retry-after");
-        let mut values = headers.iter();
-        let seconds = values.next().and_then(|v| v.to_str().ok()).and_then(|s| s.parse::<u32>().ok());
-        if values.next().is_some() || seconds.is_none_or(|n| n == 0)
-            || error.get("retry_after_seconds") != Some(&json!(seconds))
-            || error.get("message").and_then(Value::as_str) != Some("request queue is full")
-            || error.get("code") != reference.get("code") || error.get("type") != reference.get("type")
-            || u64::from(reply.status) != num(reference, "status")?
-            || !raw.frames.is_empty()
-        {
-            return Err(Fault::Fail("wrong overload envelope or Retry-After"));
+        if !raw.frames.is_empty() {
+            return Err(Fault::Fail(BUSY));
         }
-        seconds
+        Some(transport::http_busy(&reply, reference)?)
     } else {
         None
     };
@@ -150,7 +149,8 @@ pub(super) async fn busy(ctx: &Context, host: &Host<'_>) -> Result<Value> {
     drop(stream);
     let cleanup = release(host, "holder", started, ready, dropped, initial).await?;
     let observed = json!({
-        "active":still_active, "typed":delay.is_some(), "delay":delay, "wire_delay":wire_delay,
+        "active":still_active, "typed":true, "delay":delay, "wire_delay":wire_delay,
+        "attach_delay":attach_delay,
         "no_dispatch":rejected.frames.is_empty() && before == host.observer.snapshot()?.dispatches(),
         "cleanup":cleanup
     });
@@ -255,7 +255,8 @@ pub(super) async fn deadline(ctx: &Context, host: &Host<'_>) -> Result<Value> {
 fn compare_busy(row: &Value, attached: bool, checks: &mut Checks) -> Result<()> {
     checks.witness(flag(row, "active"), "missing real saturation")?;
     checks.require(flag(row, "typed") && num(row, "delay")? > 0, BUSY)?;
-    checks.require(flag(row, "no_dispatch") && (!attached || row.get("delay") == row.get("wire_delay")),
+    checks.require(flag(row, "no_dispatch") && (!attached
+        || (row.get("delay") == row.get("wire_delay") && row.get("delay") == row.get("attach_delay"))),
         "overload retry or extra dispatch")?;
     let cleanup = row.get("cleanup").ok_or(RECORD)?;
     checks.require(flag(cleanup, "cancelled") && num(cleanup, "release_us")? <= 2_000_000

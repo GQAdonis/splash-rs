@@ -8,9 +8,9 @@ use splash_core::{FrameType, GenerationEnd, Observation};
 use splash_protocol::ConstraintMode;
 
 use super::super::live::{self, Live};
-use super::super::observe::{Observer, Options, Request};
+use super::super::observe::Request;
 use super::super::{Checks, Context, Fault, Result};
-use super::TokenTable;
+use super::{TokenTable, watch::Watch, workers};
 
 const FIXTURE: Fault = Fault::Blocked("missing schema policy reference");
 const INVALID: Fault = Fault::Fail("invalid schema policy response");
@@ -59,9 +59,9 @@ pub(super) async fn collect(ctx: &Context, table: &TokenTable) -> Result<Value> 
     let cases = reference.pointer("/policyOutsideCohort/cases").and_then(Value::as_array)
         .filter(|rows| rows.len() == 8).ok_or(FIXTURE)?;
     let branch = reference.get("branch").ok_or(FIXTURE)?;
-    let observer = Observer::configured(Options { masks: true, ..Options::default() });
     let start = egress::now()?;
-    let outcome = live::with_daemon(ctx, observer, async |live| {
+    let (guard, observer, child) = Watch::launch(true).await?;
+    let outcome = guard.run(ctx, &observer, live::Profile::default(), child, async |live| {
         let mut rows = Vec::with_capacity(cases.len());
         for (index, case) in cases.iter().enumerate() {
             let body = body_for(base, case)?;
@@ -91,8 +91,11 @@ pub(super) async fn collect(ctx: &Context, table: &TokenTable) -> Result<Value> 
         }))
     }).await;
     let coverage = egress::monitor(ctx, start).await;
+    if let Err(fault @ Fault::Fail(_)) = &coverage {
+        return Err(*fault);
+    }
     let mut data = outcome?;
-    data.as_object_mut().ok_or(MISSING)?.insert("network".into(), coverage?);
+    data.as_object_mut().ok_or(MISSING)?.insert("network".into(), coverage.unwrap_or(Value::Null));
     Ok(data)
 }
 
@@ -101,6 +104,9 @@ async fn submit(live: &Live<'_>, body: &Value) -> Result<(u16, Value, Request)> 
     let snapshot = live.observer.snapshot()?;
     let id = wire.request_id(&snapshot)?;
     let request = snapshot.request(&id)?;
+    if workers::intervened(request) {
+        return Err(if wire.status == 500 { MISSING } else { INVALID });
+    }
     if wire.status == 200 && (request.sent()?.constraint != ConstraintMode::TokenMask
         || request.count(FrameType::MaskResponse) == 0)
     {
@@ -189,8 +195,6 @@ fn outcome_for(index: usize, response: &Value, request: &Request, table: &TokenT
 }
 
 pub(super) fn compare(data: &Value, checks: &mut Checks) -> Result<()> {
-    checks.require(number(data, "/network/attempts")? == 0, "external schema fetch attempted")?;
-    checks.witness(number(data, "/network/lost")? == 0, "incomplete schema network coverage")?;
     let rows = data.get("rows").and_then(Value::as_array).ok_or(MISSING)?;
     checks.require(rows.len() == 8 && number(data, "/dispatches")? == 6, "policy denominator")?;
     for (index, row) in rows.iter().enumerate() {
@@ -209,7 +213,9 @@ pub(super) fn compare(data: &Value, checks: &mut Checks) -> Result<()> {
         && number(data, "/rows/7/detail/range/0")?.checked_add(8)
             == Some(number(data, "/rows/7/detail/range/1")?),
         "interruption counted as a complete object")?;
-    masks::compare(data.get("masks").ok_or(MISSING)?, checks)
+    masks::compare(data.get("masks").ok_or(MISSING)?, checks)?;
+    checks.require(number(data, "/network/attempts")? == 0, "external schema fetch attempted")?;
+    checks.witness(number(data, "/network/lost")? == 0, "incomplete schema network coverage")
 }
 
 pub(super) fn mutate(data: &mut Value, reason: &str) -> Result<()> {

@@ -26,7 +26,8 @@ fn error(value: &Value) -> Value {
         && value.get("message").and_then(Value::as_str)
             == Some("engine is recovering; retry shortly")
         && retry.is_some_and(|n| (1..=59).contains(&n))
-        && value.get("engine_code").is_none() && value.get("retryable").is_none();
+        && value.get("engine_code").is_none() && value.get("retryable").is_none()
+        && value.as_object().is_some_and(|fields| fields.len() == 4);
     json!({"kind": ERROR, "classified": classified, "retry_seconds": retry})
 }
 

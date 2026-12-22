@@ -2,9 +2,11 @@
 //! an interruption by virtue of the Charged outcome or HTTP status.
 use nix::time::ClockId;
 use serde::{Deserialize, Serialize};
-use splash_core::{PatternBlock, PatternError, PatternEvent as E};
+use splash_core::{
+    PatternBlock, PatternError, PatternEvent as E, PatternPoint as Point, PatternReport,
+    PatternSample as Sample,
+};
 
-use super::observe::{PatternPoint as Point, PatternSample as Sample, PatternTrace};
 use super::{Fault, MISSING, Result};
 
 const WRONG: Fault = Fault::Fail("inconsistent matcher event sequence");
@@ -49,6 +51,7 @@ pub(super) struct Search {
     pub blocks: Vec<Pair>,
     pub request: Option<Bounds>,
     pub interruption: Option<Bounds>,
+    pub interrupt_gap: Option<Bounds>,
     pub active: Option<Vec<Progress>>,
     pub elapsed: Bounds,
     pub charge: u64,
@@ -137,20 +140,15 @@ fn pair(
     }, key(block)))
 }
 
-pub(super) fn read(trace: &PatternTrace) -> Result<Trace> {
-    let samples = trace.samples()?;
+pub(super) fn read(trace: &PatternReport) -> Result<Trace> {
+    let samples = trace.samples.as_slice();
     let mut index = 0;
-    let opened = next(&samples, &mut index)?;
+    let opened = next(samples, &mut index)?;
     let Point::Event(E::Open { limits, total_ns }) = opened.point else { return Err(MISSING) };
     if total_ns != 0 {
         return Err(Fault::Fail("stale matching CPU total"));
     }
-    if samples.iter().any(|s| s.thread != opened.thread || s.wall_in_ns > s.wall_out_ns)
-        || samples.windows(2).any(|w| matches!(w, [a, b] if a.wall_out_ns > b.wall_in_ns))
-    {
-        return Err(WRONG);
-    }
-    let Point::Event(E::Resolution { cpu_tick_ns, wall_tick_ns }) = next(&samples, &mut index)?.point
+    let Point::Event(E::Resolution { cpu_tick_ns, wall_tick_ns }) = next(samples, &mut index)?.point
         else { return Err(MISSING) };
     if trace.cpu_tick_ns != Some(cpu_tick_ns) || trace.wall_tick_ns != Some(wall_tick_ns) {
         return Err(MISSING);
@@ -165,7 +163,7 @@ pub(super) fn read(trace: &PatternTrace) -> Result<Trace> {
     for group in 0..5 {
         let mut sum = 0_u64;
         for n in 0..16 {
-            let (blank, id) = pair(&samples, &mut index, &mut result.clock)?;
+            let (blank, id) = pair(samples, &mut index, &mut result.clock)?;
             if id != (0, group * 16 + n, 0) {
                 return Err(WRONG);
             }
@@ -177,14 +175,17 @@ pub(super) fn read(trace: &PatternTrace) -> Result<Trace> {
     means.sort_unstable();
     let overhead = *means.get(2).ok_or(MISSING)?;
     loop {
-        let sample = next(&samples, &mut index)?;
+        let sample = next(samples, &mut index)?;
         match sample.point {
-            Point::Dispatch { ordinal, bytes, expected } => {
+            Point::Dispatch { ordinal, bytes, matches_answer } => {
                 if ordinal != result.searches.len() as u64 + 1 || result.end != 0 {
                     return Err(Fault::Fail("search after budget decision"));
                 }
-                let mut search = Search { bytes, expected, ..Search::default() };
-                read_search(&samples, &mut index, &mut result.clock, &mut search,
+                // The worker compares the borrowed dispatch to that exact
+                // ordinal in its input. The host separately checks the entire
+                // decoded input against both engine commits and the fixture.
+                let mut search = Search { bytes, expected: matches_answer, ..Search::default() };
+                read_search(samples, &mut index, &mut result.clock, &mut search,
                     ordinal, guard, overhead)?;
                 result.end = search.outcome;
                 result.total = result.total.checked_add(search.charge).ok_or(WRONG)?;
@@ -219,6 +220,7 @@ fn read_search(
     let mut offset = 0;
     let mut raw = 0_u64;
     let mut progress = Vec::new();
+    let mut interrupted_at = None;
     loop {
         let begin = samples.get(*index).ok_or(MISSING)?.wall_out_ns;
         let (block, (id, at, bytes)) = pair(samples, index, source)?;
@@ -247,14 +249,18 @@ fn read_search(
             if id != ordinal || consumed != offset {
                 return Err(WRONG);
             }
-            search.request = Some(elapsed(start, bracket(samples, *index, wall_ns)?, guard));
+            let requested = bracket(samples, *index, wall_ns)?;
+            search.request = Some(elapsed(start, requested, guard));
             *index += 1;
             let Point::Event(E::Interrupted { ordinal: id, consumed, wall_ns: stopped }) =
                 next(samples, index)?.point else { return Err(WRONG) };
             if id != ordinal || consumed != offset || stopped < wall_ns {
                 return Err(WRONG);
             }
-            search.interruption = Some(elapsed(start, bracket(samples, *index - 1, stopped)?, guard));
+            let interrupted = bracket(samples, *index - 1, stopped)?;
+            search.interruption = Some(elapsed(start, interrupted, guard));
+            search.interrupt_gap = Some(elapsed(requested, interrupted, guard));
+            interrupted_at = Some(stopped);
             break;
         }
     }
@@ -262,6 +268,9 @@ fn read_search(
     let Point::Event(E::Charged {
         ordinal: id, raw_ns, overhead_ns, wall_ns, charge_ns, total_ns, outcome: decision,
     }) = next(samples, index)?.point else { return Err(MISSING) };
+    if interrupted_at.is_some_and(|stopped| stopped != wall_ns) {
+        return Err(WRONG);
+    }
     if id != ordinal || raw != raw_ns || overhead.checked_mul(search.blocks.len() as u64) != Some(overhead_ns)
         || charge_ns != raw.saturating_sub(overhead_ns)
     {

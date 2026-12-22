@@ -1,7 +1,8 @@
-//! HOST-1, host-chat, binding 2 (474b8271). Compare each host to its own
+//! HOST-1, host-chat, binding 4 (87ecfa1a). Compare each host to its own
 //! native request, never to another run's generated IDs, prose or durations.
 mod failures;
 mod pressure;
+mod transport;
 mod turns;
 
 use std::num::{NonZeroU32, NonZeroUsize};

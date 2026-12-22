@@ -1,10 +1,12 @@
-//! SCHEMA-1, structured-generation, binding 2 (474b8271). Only the fifty
+//! SCHEMA-1, structured-generation, binding 4 (87ecfa1a). Only the fifty
 //! strict requests belong in the denominator. Neither a policy exercise nor
 //! a timing sample can replace an interrupted or missing answer.
 mod cohort;
 pub(super) mod cohort_tokens;
 mod policy;
 mod timing;
+mod watch;
+mod workers;
 
 use serde_json::{Value, json};
 
@@ -28,6 +30,11 @@ pub(super) async fn collect(ctx: &Context) -> Result<Observation> {
             return Err(MISSING);
         }
         policy = policy::collect(ctx, &table).await?;
+        // Preserve the actual rows on incomplete egress coverage and stop
+        // before another live scope. The full comparator runs on the receipt.
+        if policy.get("network").is_none_or(Value::is_null) {
+            return Err(MISSING);
+        }
         timing = timing::collect(ctx, &table).await?;
         Ok(())
     }.await;

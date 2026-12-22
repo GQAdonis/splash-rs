@@ -2,7 +2,7 @@
 use serde_json::Value;
 
 use super::trace::{Bounds, MONOTONIC, Pair, Search, THREAD_CPU, Trace};
-use super::{Checks, Fault, MISSING, Result, Row, Timing, preflight, watch};
+use super::{Checks, Fault, MISSING, Result, Row, Timing, preflight, workers};
 
 const SINGLE: &str = "single match overrun";
 const SUM: &str = "cumulative matching overrun";
@@ -104,6 +104,8 @@ fn interrupted(row: &Row, checks: &mut Checks) -> Result<()> {
     // The trace parser also requires strictly ordered same-thread callbacks
     // on the same live cursor with no normal return or subsequent progress.
     checks.require(stop.hi >= request.lo, "interruption before request")?;
+    checks.witness(search.interrupt_gap.is_some_and(|gap| gap.lo > 0),
+        "uncertain interruption order")?;
     checks.witness(cpu(&row.trace, search)?.hi < 25_000_000, "no spare cumulative CPU")?;
     Ok(())
 }
@@ -202,26 +204,36 @@ pub(in crate::p2a::schema) fn compare(data: &Value, checks: &mut Checks) -> Resu
     for (index, (row, limits)) in timing.rows.iter().zip(expected).enumerate() {
         checks.require(row.trace.limits == limits, "pattern profile mismatch")?;
         checks.require(row.trace.clock == THREAD_CPU, if index == 3 { CLOCK } else { "wrong pattern clock" })?;
-        checks.require(row.release_ns <= 2_000_000_000, "slow validation release")?;
+        checks.require(row.worker.release_lower_ns <= 2_000_000_000, "slow validation release")?;
+        checks.require(row.worker.peak <= workers::MEMORY, "validation process exceeded 512 MiB")?;
         checks.require(row.prompt as u64 + u64::from(row.allowance) <= u64::from(row.context),
             "pattern context exceeded")?;
         if matches!(index, 2 | 4) {
             let previous = timing.rows.get(index - 1).ok_or(MISSING)?;
             checks.require(row.engine == previous.engine && row.effective == previous.effective
                 && row.gateway != previous.gateway && row.frame != previous.frame
-                && row.validation != previous.validation, "pattern recovery identity")?;
+                && row.validation != previous.validation
+                && (row.worker.pid, row.worker.launch) != (previous.worker.pid, previous.worker.launch),
+                "pattern recovery identity")?;
         }
     }
     for (index, row) in timing.rows.iter().enumerate() {
         if let Err(Fault::Fail(_)) = judge(index, row, &mut Checks::default()) {
             return judge(index, row, checks);
         }
+        // An uncertain activation cannot suppress independently observed
+        // accounting failures. The named controls above retain precedence.
+        if let Err(Fault::Fail(_)) = accounting(row, &mut Checks::default()) {
+            return accounting(row, checks);
+        }
+        checks.require(!row.exact || row.trace.searches.iter().all(|s| s.expected),
+            "search input differs from completed answer")?;
     }
     for (index, row) in timing.rows.iter().enumerate() {
-        checks.witness(row.worker_ns <= 15_000_000_000
-            && row.peak.checked_sub(timing.floor).is_some_and(|upper| upper < watch::MEMORY),
+        checks.witness(row.worker.worker_ns <= 15_000_000_000
+            && (1..workers::MEMORY).contains(&row.worker.peak),
             "unbounded validation worker")?;
-        checks.witness(row.worker_ns.saturating_add(row.release_ns) <= 2_000_000_000,
+        checks.witness(row.worker.release_ns <= 2_000_000_000,
             "uncertain validation release")?;
         judge(index, row, checks)?;
         checks.witness(row.exact && row.trace.searches.iter().all(|s| s.expected),

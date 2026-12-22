@@ -1,19 +1,25 @@
 //! Interrupt a live, identified stream. Never signal a process discovered
 //! solely by executable name or by following an untrusted HTTP PID.
 use std::path::Path;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{Value, json};
 use splash_core::FrameType;
 use splash_features::{fixtures, procs};
 use tokio::task::spawn_blocking;
 
+use crate::p2a::coverage;
 use super::super::live::{self, Live, Wire};
 use super::{Checks, FAILURE, Fault, RECORD, Result, client, flag, number};
 
 const OWNERSHIP: Fault = Fault::Blocked("cannot establish interrupted engine ownership");
 const INACTIVE: Fault = Fault::Blocked("missing in-flight engine loss");
 const RECOVERY: Fault = Fault::Fail("engine did not recover");
+
+fn now() -> Result<u64> {
+    SystemTime::now().duration_since(UNIX_EPOCH).map_err(|_| RECORD)?
+        .as_nanos().try_into().map_err(|_| RECORD)
+}
 
 fn owned(pid: u32) -> Result<()> {
     let table = procs::process_table().map_err(|_| OWNERSHIP)?;
@@ -59,6 +65,10 @@ async fn replacement(live: &Live<'_>) -> Result<u32> {
 }
 
 pub(super) async fn interrupt(live: &Live<'_>, body: &Value) -> Result<(Wire, Value)> {
+    // This turn must fail because its owner died. A request-level native
+    // rejection is a competing cause, never proof of an interrupted stream.
+    let route = live.observer.arm_rejection()?;
+    let begin_ns = now()?;
     let mut stream = live.open(body).await?;
     let first = stream.next_event().await?.ok_or(Fault::Fail(FAILURE))?;
     let initial = first.data.as_ref().filter(|v| client::start(v)).ok_or(Fault::Fail(FAILURE))?;
@@ -103,24 +113,38 @@ pub(super) async fn interrupt(live: &Live<'_>, body: &Value) -> Result<(Wire, Va
         Ok(at)
     }).await.map_err(|_| OWNERSHIP)??;
     let wire = stream.finish().await?;
+    let end_ns = now();
     let snapshot = live.observer.snapshot()?;
     let id = wire.request_id(&snapshot)?;
     let request = snapshot.request(&id)?;
-    if request.count(FrameType::Done) != 0 {
-        return Err(INACTIVE);
-    }
+    let request_id = request.engine_id()?;
+    let coverage = end_ns.and_then(|end| coverage::delivery(pid, request_id, begin_ns, end));
+    let private = route.finish(&id);
     let error_after = wire.events()?.iter().any(|event| {
         event.at >= sent_at && event.data.as_ref().is_some_and(|v| v.get("error").is_some())
     });
     // Stop before issuing any further chat on the first unexpected result.
     let response = client::read(&wire, true, &live.model)?;
     classified(&response, &mut Checks::default())?;
-    if !error_after || active_at > sent_at {
+    if !error_after || active_at > sent_at || wire.headers.get_all("retry-after").iter().next().is_some()
+        || snapshot.request_id_between(started, wire.finished.ok_or(RECORD)?)? != id
+    {
         return Err(Fault::Fail(FAILURE));
     }
+    if let Some(native) = private? {
+        if native.engine_pid() != pid || native.request_id() != request_id {
+            return Err(Fault::Fail("worker interruption crossed requests"));
+        }
+        return Err(INACTIVE);
+    }
+    if request.count(FrameType::Done) != 0 {
+        return Err(INACTIVE);
+    }
+    coverage?;
     let next = replacement(live).await?;
     let proof = json!({
         "original": pid, "replacement": next, "owned": true, "gone": true,
+        "request_id": request_id, "isolated_loss": true,
         "after_start": first.at <= active_at && active_at <= sent_at,
         "error_after_signal": error_after, "tokens": request.count(FrameType::Tokens),
         "signal_us": sent_at.duration_since(started).as_micros() as u64,
@@ -146,6 +170,9 @@ pub(super) fn compare(row: &Value, response: &Value, checks: &mut Checks) -> Res
     classified(response, checks)?;
     let proof = row.get("loss").ok_or(RECORD)?;
     checks.witness(flag(proof, "owned") && flag(proof, "after_start")
+        && flag(proof, "isolated_loss") && number(proof, "original").is_some_and(|pid| pid > 1)
+        && number(proof, "request_id").is_some_and(|id| id != 0)
+        && number(proof, "request_id") == number(row, "engine_id")
         && flag(proof, "error_after_signal") && number(proof, "tokens").is_some_and(|n| n > 0),
         "missing live loss proof")?;
     checks.require(flag(proof, "gone") && number(proof, "original") != number(proof, "replacement")

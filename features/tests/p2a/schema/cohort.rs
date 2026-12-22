@@ -1,6 +1,7 @@
 //! Bind a fixture ordinal to an upload independently of the response ID.
 //! A swapped response must fail even if both generated objects happen to agree.
 use std::collections::HashSet;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use futures::{StreamExt, stream::FuturesUnordered};
 use serde::Deserialize;
@@ -10,8 +11,8 @@ use splash_core::{FrameType, GenerationEnd, Observation as Event};
 use splash_protocol::ConstraintMode;
 
 use super::super::live::{self, Live, Wire};
-use super::super::observe::{Observer, Request, Snapshot};
-use super::{Checks, Context, Fault, MISSING, Observation, Result, TokenTable};
+use super::super::observe::{Request, Snapshot};
+use super::{Checks, Context, Fault, MISSING, Observation, Result, TokenTable, watch::Watch, workers};
 
 pub(super) const NATURAL: &str = "non-natural completion in denominator";
 pub(super) const ASSOCIATION: &str = "crossed engine association";
@@ -31,13 +32,14 @@ struct Attempt {
     response: Result<Wire>,
 }
 
-async fn submit(service: &Live<'_>, body: &[u8], ordinal: usize) -> Attempt {
+async fn submit(service: &Live<'_>, body: &[u8], ordinal: usize, started: &AtomicUsize) -> Attempt {
     // natural-01 through natural-50 have identical reviewed JSON values.
     // Distinct legal trailing whitespace makes the submission observable
     // in both Reserved and Uploaded without modifying any model input.
     let mut bytes = body.to_vec();
     let length = body.len() + ordinal;
     bytes.resize(length, b' ');
+    started.fetch_add(1, Ordering::Relaxed);
     let response = match service.open_bytes(bytes).await {
         Ok(stream) => stream.finish().await,
         Err(fault) => Err(fault),
@@ -57,12 +59,13 @@ pub(super) async fn collect(ctx: &Context, table: &TokenTable) -> Result<Observa
         .ok_or(REFERENCE)?;
     let body = serde_json::to_vec(fixture.get("request").ok_or(REFERENCE)?)
         .map_err(|_| REFERENCE)?;
-    let observer = Observer::new();
+    let (guard, observer, child) = Watch::launch(false).await?;
     let mut attempts = Vec::with_capacity(SIZE);
-    let service = live::with_daemon(ctx, observer.clone(), async |service| {
+    let started = AtomicUsize::new(0);
+    let service = guard.run(ctx, &observer, live::Profile::default(), child, async |service| {
         let mut pending = FuturesUnordered::new();
         for ordinal in 1..=WIDTH {
-            pending.push(submit(service, &body, ordinal));
+            pending.push(submit(service, &body, ordinal, &started));
         }
         let mut remaining = WIDTH + 1..=SIZE;
         let mut interrupted = false;
@@ -72,12 +75,13 @@ pub(super) async fn collect(ctx: &Context, table: &TokenTable) -> Result<Observa
             interrupted |= !matches!(&attempt.response, Ok(wire) if wire.status == 200);
             attempts.push(attempt);
             if !interrupted && let Some(ordinal) = remaining.next() {
-                pending.push(submit(service, &body, ordinal));
+                pending.push(submit(service, &body, ordinal, &started));
             }
         }
         Ok(service.effective_sha256)
     }).await;
-    if attempts.is_empty() {
+    let submitted = started.into_inner();
+    if submitted == 0 {
         return Err(service.err().unwrap_or(MISSING));
     }
     // Include late Stop/Cancel frames and all accounting releases.
@@ -107,23 +111,30 @@ pub(super) async fn collect(ctx: &Context, table: &TokenTable) -> Result<Observa
         if status.is_some() {
             observed += 1;
         }
-        let sample = snapshot.as_ref().map_err(|fault| *fault)
-            .and_then(|snapshot| observe(attempt, snapshot, table, allowed));
-        failed |= matches!(sample, Err(Fault::Fail(_))) || status.is_some_and(|code| code != 200)
+        let interrupted = status == Some(500) && snapshot.as_ref().is_ok_and(|snapshot|
+            ingress(snapshot, attempt.length).is_ok_and(|(_, request)| workers::intervened(request)));
+        let sample = if interrupted {
+            Err(MISSING)
+        } else {
+            snapshot.as_ref().map_err(|fault| *fault)
+                .and_then(|snapshot| observe(attempt, snapshot, table, allowed))
+        };
+        failed |= matches!(sample, Err(Fault::Fail(_))) || (!interrupted && status.is_some_and(|code| code != 200))
             || matches!(attempt.response, Err(Fault::Fail(_)));
         blocked |= matches!(sample, Err(Fault::Blocked(_)));
         rows.push(json!({
             "ordinal": attempt.ordinal, "length": attempt.length, "status": status,
             "failed": matches!(sample, Err(Fault::Fail(_))),
-            "blocked": matches!(sample, Err(Fault::Blocked(_))),
+            "blocked": matches!(sample, Err(Fault::Blocked(_))), "intervened": interrupted,
             "sample": sample.ok(),
         }));
     }
     Ok(Observation {
-        attempted: attempts.len() as u64,
+        attempted: submitted as u64,
         observed,
         data: json!({
-            "denominator": SIZE, "unscheduled": SIZE - attempts.len(), "rows": rows,
+            "denominator": SIZE, "unscheduled": SIZE - submitted, "rows": rows,
+            "interrupted_in_flight": submitted - attempts.len(),
             "peak_slots": peak_slots, "peak_input_bytes": peak_input, "dispatches": dispatches,
             "failed": failed, "blocked": blocked,
             "shutdown_failed": matches!(service, Err(Fault::Fail(_))),
@@ -164,6 +175,9 @@ fn observe(
     let response = wire.success_json()?;
     let wire_id = wire.request_id(snapshot)?;
     let (id, request) = ingress(snapshot, attempt.length)?;
+    if workers::intervened(request) {
+        return Err(Fault::Fail("structured response accepted after validation interruption"));
+    }
     let association = snapshot.request(&wire_id)?.engine_id()?;
     let done = request.done()?;
     let committed = request.committed()?;
@@ -193,6 +207,7 @@ fn observe(
     let district = allowed.iter().any(|entry| entry.get("district") == Some(&answer.district));
     let validated = matches!(request.validation_inputs.as_slice(),
         [(_, value)] if value.as_bytes() == visible);
+    let worker = workers::read(id, request)?;
     let no_calls = message.get("tool_calls").is_none_or(|calls| {
         calls.is_null() || calls.as_array().is_some_and(Vec::is_empty)
     }) && message.get("function_call").is_none_or(Value::is_null);
@@ -207,7 +222,7 @@ fn observe(
         "natural": end == GenerationEnd::Natural, "matched": matched, "cut": cut,
         "reasoning": reasoning, "no_calls": no_calls,
         "wire_stop": choice.get("finish_reason").and_then(Value::as_str) == Some("stop"),
-        "bytes_equal": visible == content.as_bytes(), "validated": validated,
+        "bytes_equal": visible == content.as_bytes(), "validated": validated, "worker": worker,
         "fields": fields.len(), "district_allowed": district, "active_kind": active_kind,
     }))
 }
@@ -228,7 +243,8 @@ pub(super) fn compare(data: &Value, checks: &mut Checks) -> Result<()> {
         .and_then(Value::as_array).is_some_and(|hash| hash.len() == 32),
         "missing cohort snapshot or settings")?;
     checks.witness(rows.len() == SIZE && number(data, "denominator")? == SIZE as u64
-        && number(data, "unscheduled")? == 0, "incomplete schema schedule")?;
+        && number(data, "unscheduled")? == 0 && number(data, "interrupted_in_flight")? == 0,
+        "incomplete schema schedule")?;
     checks.witness(!flag(data, "blocked")?, "incomplete schema exchange evidence")?;
     checks.require(number(data, "dispatches")? == SIZE as u64, "wrong schema dispatch count")?;
     checks.require(number(data, "peak_slots")? == WIDTH as u64, "wrong observed schema width")?;
@@ -238,6 +254,11 @@ pub(super) fn compare(data: &Value, checks: &mut Checks) -> Result<()> {
     for row in rows {
         let ordinal = number(row, "ordinal")?;
         let sample = row.get("sample").ok_or(MISSING)?;
+        let worker = sample.get("worker").ok_or(MISSING)?;
+        checks.witness((1..workers::MEMORY).contains(&number(worker, "peak")?)
+            && number(worker, "worker_ns")? <= 15_000_000_000
+            && number(worker, "release_ns")? <= 2_000_000_000,
+            "incomplete cohort validation process coverage")?;
         let gateway = (number(sample, "gateway_high")?, number(sample, "gateway_low")?);
         let frame = number(sample, "frame")?;
         checks.require((1..=SIZE as u64).contains(&ordinal) && ordinals.insert(ordinal)

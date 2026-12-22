@@ -2,7 +2,9 @@
 //! All byte comparisons happen before the receipt is constructed.
 use image::ImageFormat;
 use serde_json::{Value, json};
-use splash_core::{FrameType, MediaEvent, Observation as Event};
+use splash_core::FrameType;
+
+use super::guards::{self, Source};
 
 use super::super::fixtures::hex;
 use super::super::observe::Image;
@@ -17,6 +19,7 @@ pub(in crate::p2a) struct Reference {
     question: String,
     expected: Vec<Value>,
     pages: Vec<Vec<u8>>,
+    sources: Vec<Source>,
 }
 
 impl Reference {
@@ -33,7 +36,9 @@ impl Reference {
                 pages.push(ctx.fixtures.bytes(&format!("media/{file}"))?.to_vec());
             }
         }
-        Ok(Self { document, question, expected, pages })
+        let sources = expected.iter().map(|page| Source::load(ctx, page, document))
+            .collect::<Result<_>>()?;
+        Ok(Self { document, question, expected, pages, sources })
     }
 
     // The pinned Qwen4 template concatenates parts with no separator.
@@ -66,15 +71,8 @@ impl Reference {
         let sent = request.sent()?;
         let start = request.start()?;
         let done = request.done()?;
-        let mut rasters = Vec::new();
-        for (_, event) in &request.core {
-            if let Event::Media(media) = event {
-                let MediaEvent::Raster { index, width, height, .. } = media else {
-                    return Err(BAD);
-                };
-                rasters.push((*index, json!([width, height])));
-            }
-        }
+        let cold = guards::cold(request, self.document, &self.sources)?;
+        let rasters = &cold.rasters;
         let mut spans = Vec::new();
         for (index, expected) in self.expected.iter().enumerate() {
             let image = render.images.get(index).ok_or(BAD)?;
@@ -137,6 +135,8 @@ impl Reference {
             "effective_sha256":effective, "dispatches":dispatches,
             "matched":start.matched_prompt_tokens, "finished":finished, "prompt":prompt,
             "facts":facts(content,self.document),
+            "worker_pid":cold.worker, "pages":if self.document { 2 } else { 0 },
+            "raster_entries":rasters.len(), "resize_entries":cold.resized, "guards":cold.guards,
             "count":rasters.len() == count && render.images.len() == count && sent.image_spans.len() == count,
             "spans":spans, "pulls":pulls, "replies":replies,
         }))
@@ -199,6 +199,13 @@ fn delivery(request: &Request, images: &[Image]) -> Result<(Vec<u32>, Vec<Value>
 pub(in crate::p2a) fn compare(row: &Value, count: usize, checks: &mut Checks) -> Result<()> {
     checks.require(number(row, "dispatches")? == 1 && number(row, "matched")? == 0,
         "media request was not cold")?;
+    let stages = row.get("guards").and_then(Value::as_array).ok_or(RECORD)?;
+    checks.require(stages.len() == count && stages.iter().all(|group| {
+        group.as_array().is_some_and(|entries| entries.len() == 6)
+    }) && number(row, "raster_entries")? == count as u64
+        && number(row, "resize_entries")? == u64::from(count == 4)
+        && number(row, "pages")? == if count == 2 { 2 } else { 0 },
+        "cold media guard and raster sequence")?;
     checks.require(flag(row, "count") && flag(row, "prompt"), "page text or placeholders changed")?;
     checks.require(flag(row, "finished") && flag(row, "facts"), "missing ordered visual facts")?;
     let spans = row.get("spans").and_then(Value::as_array).ok_or(RECORD)?;

@@ -10,7 +10,7 @@ use std::io::Read;
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{self, Receiver, Sender};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, RwLock, Weak};
 use std::time::Instant;
 
 use splash_api::{AdmissionEvent, AdmissionState, ConnectionEvent, GatewayObserver};
@@ -22,7 +22,7 @@ use splash_core::{
 
 use super::{Fault, Result};
 pub use frames::{Done, Frame, Start};
-pub use pattern::{PatternPoint, PatternSample, PatternTrace, PatternWitness};
+pub use pattern::{PatternTrace, PatternWitness};
 
 /// Host choices only. Enable masks for the short branch comparisons, since
 /// retaining a mask per token across long generations can dwarf the answers.
@@ -30,9 +30,6 @@ pub use pattern::{PatternPoint, PatternSample, PatternTrace, PatternWitness};
 pub struct Options {
     pub masks: bool,
     pub counts_only: bool,
-    /// One private fixture per serialized PDF exercise. Retain its receiver
-    /// and pair WorkerEvent PID and order with independent OS evidence.
-    pub documents: Option<DocumentWitness>,
     pub patterns: Option<Arc<dyn PatternWitness>>,
 }
 
@@ -176,6 +173,9 @@ const RECORD_LIMIT: usize = 524_288;
 const PAYLOAD_LIMIT: usize = 256 * 1024 * 1024;
 
 struct Feed {
+    rejection: RwLock<Weak<PrivateRoute>>,
+    disclosed: AtomicBool,
+    document: OnceLock<(Arc<str>, Mutex<Option<DocumentWitness>>)>,
     settings: Options,
     tx: Sender<Record>,
     records: AtomicUsize,
@@ -213,6 +213,29 @@ pub struct Observer {
     reader: Mutex<(Receiver<Record>, Snapshot)>,
 }
 
+// Only the coordinator owns a strong reference across an invocation.
+// Drop private comparison data on cancellation. Never send it to a Snapshot.
+#[derive(Default)]
+pub(super) struct PrivateRoute {
+    owner: OnceLock<Arc<str>>,
+    native: OnceLock<splash_core::NativeRejection>,
+    duplicate: AtomicBool,
+}
+
+impl PrivateRoute {
+    pub(super) fn finish(self: Arc<Self>, id: &str) -> Result<Option<splash_core::NativeRejection>> {
+        let route = Arc::try_unwrap(self).map_err(|_| Fault::Blocked("private callback pending"))?;
+        if route.duplicate.load(Ordering::Acquire) {
+            return Err(Fault::Fail("multiple private submissions"));
+        }
+        let owner = route.owner.into_inner().ok_or(Fault::Blocked("missing private route"))?;
+        if owner.as_ref() != id {
+            return Err(Fault::Fail("private route crossed requests"));
+        }
+        Ok(route.native.into_inner())
+    }
+}
+
 impl Observer {
     pub fn new() -> Arc<Self> {
         Self::configured(Options::default())
@@ -223,6 +246,9 @@ impl Observer {
         Arc::new(Self {
             address: OnceLock::new(),
             feed: Arc::new(Feed {
+                rejection: RwLock::default(),
+                disclosed: AtomicBool::new(false),
+                document: OnceLock::new(),
                 settings,
                 tx,
                 records: AtomicUsize::new(0),
@@ -238,6 +264,27 @@ impl Observer {
         self.address.get().copied()
     }
 
+    pub(super) fn arm_rejection(&self) -> Result<Arc<PrivateRoute>> {
+        let busy = Fault::Blocked("private observation already active");
+        let mut slot = self.feed.rejection.try_write().map_err(|_| busy)?;
+        if slot.upgrade().is_some() {
+            return Err(busy);
+        }
+        let route = Arc::new(PrivateRoute::default());
+        *slot = Arc::downgrade(&route);
+        Ok(route)
+    }
+
+    /// Only after the selected client's headers have been received. The
+    /// client still owns the connection and has not written any body bytes.
+    pub fn bind_document(&self, port: u16, id: &str, witness: DocumentWitness) -> Result<()> {
+        if self.snapshot()?.for_port(port)? != id {
+            return Err(Fault::Blocked("document request correlation lost"));
+        }
+        self.feed.document.set((Arc::from(id), Mutex::new(Some(witness))))
+            .map_err(|_| Fault::Blocked("document witness already assigned"))
+    }
+
     /// Use a fresh synthetic ID for each public library invocation. HTTP
     /// invocations are automatically bound to the gateway's own ID.
     pub fn host(&self, id: &str) -> Arc<dyn RequestObserver> {
@@ -247,6 +294,9 @@ impl Observer {
     /// The scenario coordinator is the sole reader. Poll after synchronizing
     /// with the relevant operation. In-flight snapshots can be incomplete.
     pub fn snapshot(&self) -> Result<Snapshot> {
+        if self.feed.disclosed.load(Ordering::Acquire) {
+            return Err(Fault::Fail("private error reached general observer"));
+        }
         let mut reader = self.reader.try_lock().map_err(|_| Fault::Blocked("observer reader busy"))?;
         let (rx, snapshot) = &mut *reader;
         for record in rx.try_iter() {
@@ -301,6 +351,9 @@ impl GatewayObserver for Observer {
     }
 
     fn observe(&self, event: AdmissionEvent<'_>) {
+        if let Some(witness) = &self.feed.settings.patterns {
+            witness.admission(event.id, event.state);
+        }
         let entry = Admission { at: event.at, connection: event.connection, state: event.state };
         self.feed.send(Record::For(Arc::from(event.id), Event::Admission(entry)));
     }
@@ -324,6 +377,12 @@ impl Invocation {
 
 impl RequestObserver for Invocation {
     fn observe(&self, event: Observation) {
+        if let Observation::Validation(validation) = event {
+            super::coverage::validation(&self.id, validation);
+        }
+        if let Some(witness) = &self.feed.settings.patterns {
+            witness.core(&self.id, event);
+        }
         self.send(Event::Core(Instant::now(), event));
     }
 
@@ -331,8 +390,28 @@ impl RequestObserver for Invocation {
         Some(Arc::new(self.clone()))
     }
 
+    fn rejections(&self) -> Option<splash_core::RejectionSink> {
+        let Ok(slot) = self.feed.rejection.try_read() else {
+            self.feed.lost.store(true, Ordering::Release);
+            return None;
+        };
+        let route = slot.upgrade()?;
+        if route.owner.set(self.id.clone()).is_err() {
+            route.duplicate.store(true, Ordering::Release);
+            return None;
+        }
+        let weak = Arc::downgrade(&route);
+        Some(Box::new(move |native| {
+            if let Some(route) = weak.upgrade()
+                && route.native.set(native).is_err()
+            {
+                route.duplicate.store(true, Ordering::Release);
+            }
+        }))
+    }
+
     fn patterns(&self) -> Option<Arc<dyn PatternObserver>> {
-        let witness = self.feed.settings.patterns.clone()?;
+        let witness = self.feed.settings.patterns.as_deref()?;
         let validation = self.feed.validation_id.fetch_add(1, Ordering::Relaxed);
         let trace = PatternTrace::new(self.id.clone(), validation, witness);
         self.send(Event::Validation(trace.clone()));
@@ -340,7 +419,17 @@ impl RequestObserver for Invocation {
     }
 
     fn documents(&self) -> Option<DocumentWitness> {
-        self.feed.settings.documents.clone()
+        let (id, slot) = self.feed.document.get()?;
+        if id != &self.id {
+            return None;
+        }
+        match slot.try_lock() {
+            Ok(mut witness) => witness.take(),
+            Err(_) => {
+                self.feed.lost.store(true, Ordering::Release);
+                None
+            }
+        }
     }
 
     fn rendered(&self, text: &str, prepared: &PreparedConversation) {
@@ -399,6 +488,10 @@ impl RequestObserver for Invocation {
 
 impl FrameObserver for Invocation {
     fn observe(&self, kind: FrameType, payload: &[u8], at: Instant) {
+        if kind == FrameType::Error {
+            self.feed.disclosed.store(true, Ordering::Release);
+            return;
+        }
         let options = &self.feed.settings;
         let mask = matches!(kind, FrameType::MaskResponse | FrameType::MaskRequest);
         let capture = !options.counts_only && (!mask || options.masks);

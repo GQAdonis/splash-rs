@@ -1,7 +1,10 @@
-//! MEDIA-1, inline-vision, binding 2 (474b8271). A correct description
+//! MEDIA-1, inline-vision, binding 4 (87ecfa1a). A correct description
 //! cannot stand in for a cold pull, a real pixel write or a confined worker.
 mod confinement;
+mod exchange;
+mod guards;
 mod inputs;
+mod monitor;
 pub(super) mod pixels;
 mod rejection;
 
@@ -36,11 +39,15 @@ fn text<'a>(row: &'a Value, path: &str) -> Result<&'a str> {
 // Wait for the final consumer, not just HTTP headers. All dispatches in
 // this journey are serial, so both aggregate totals must return to zero.
 async fn released(live: &Live<'_>, wire: &Wire) -> Result<Request> {
+    let id = wire.request_id(&live.observer.snapshot()?)?;
+    released_id(live, &id).await
+}
+
+async fn released_id(live: &Live<'_>, id: &str) -> Result<Request> {
     timeout(Duration::from_secs(5), async {
         loop {
             let snapshot = live.observer.snapshot()?;
-            let id = wire.request_id(&snapshot)?;
-            let request = snapshot.request(&id)?;
+            let request = snapshot.request(id)?;
             let finished = request.admission.iter().any(|event| {
                 matches!(event.state, AdmissionState::Finished { slots: 0 })
             });
@@ -78,16 +85,21 @@ async fn recovery(live: &Live<'_>) -> Result<()> {
     Ok(())
 }
 
-async fn positive(ctx: &Context, live: &Live<'_>, document: bool) -> Result<Value> {
+async fn positive(
+    ctx: &Context, live: &Live<'_>, witness: Option<splash_core::DocumentWitness>, target: &mut Value,
+) -> Result<Value> {
+    let document = witness.is_some();
     let name = if document { "media/document-request.json" } else { "media/images-request.json" };
     let body = ctx.fixtures.bytes(name)?;
     let reference = pixels::Reference::load(ctx, name, document)?;
     if live.observer.snapshot()?.dispatches() != 0 {
         return Err(Fault::Blocked("media cache already in use"));
     }
-    let wire = live.open_bytes(body.to_vec()).await?.finish().await?;
-    let answer = wire.success_json()?;
-    let request = released(live, &wire).await?;
+    let reply = exchange::post(live, body, witness, target).await?;
+    if reply.status != 200 {
+        return Err(Fault::Fail("cold media request refused"));
+    }
+    let exchange::Reply { request, body: answer, .. } = reply;
     let dispatches = live.observer.snapshot()?.dispatches();
     let table = super::schema::cohort_tokens::TokenTable::load().await?;
     let effective = live.effective_sha256;
@@ -106,7 +118,7 @@ pub(super) async fn collect(ctx: &Context) -> Result<Observation> {
     // fixed denominator even when a later prerequisite or shutdown fails.
     let result: Result<()> = async {
         live::with_daemon(ctx, Observer::new(), async |live| {
-            images = positive(ctx, live, false).await?;
+            images = positive(ctx, live, None, &mut Value::Null).await?;
             pixels::compare(&images, 4, &mut Checks::default())
         }).await?;
         attempted += 1;
