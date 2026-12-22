@@ -1,5 +1,12 @@
-//! Offline final-answer validation on a blocking worker. One mutable budget
+//! Offline final-answer validation in a one-use process. One mutable budget
 //! is shared by all pattern keywords, including those inside local references.
+
+mod process;
+mod trace;
+
+pub use process::{ValidationEvent, run};
+pub use trace::{PatternPoint, PatternReport, PatternSample};
+pub(crate) use process::check;
 
 use std::sync::{Arc, Mutex};
 

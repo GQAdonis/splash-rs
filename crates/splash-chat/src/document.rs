@@ -3,16 +3,18 @@
 
 use std::io;
 use std::net::{Ipv4Addr, TcpListener};
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::SyncSender;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 
-use crate::DocumentPage;
+use crate::{DocumentPage, MediaEvent};
 
-mod supervisor;
+pub(crate) mod supervisor;
 pub mod wire;
 
 /// Content-free categories for the host's error mapping.
@@ -45,6 +47,8 @@ impl From<io::Error> for DocumentError {
 /// still required to establish confinement.
 #[derive(Debug, Clone, Copy)]
 pub enum WorkerEvent {
+    /// The kernel refused the sandbox spawn with this error number.
+    LaunchError { errno: i32 },
     /// The kernel assigned a PID to the sandbox launcher.
     Launched { pid: u32 },
     /// Results of the ordered read and connect. Zero indicates access,
@@ -52,10 +56,21 @@ pub enum WorkerEvent {
     Attempts { pid: u32, file: i32, network: i32 },
     /// Both explicit denials were checked before releasing the first byte.
     Released { pid: u32 },
+    /// Wait confirmed SIGSTOP after the handshake and before input release.
+    Held { pid: u32 },
+    /// The supervisor took its wall-limit branch at this elapsed time.
+    Expired { pid: u32, elapsed: Duration, limit: Duration },
     /// The supervisor is terminating the worker.
     Terminating { pid: u32 },
     /// Wait observed exit. The peak is the largest sampled byte count.
     Reaped { pid: u32, peak: u64 },
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Intervention {
+    Observe,
+    Hold,
+    Deny,
 }
 
 struct Fixture {
@@ -63,10 +78,16 @@ struct Fixture {
     sentinel: PathBuf,
     listener: TcpListener,
     events: SyncSender<WorkerEvent>,
+    intervention: Intervention,
+    claimed: AtomicBool,
+    launch_guard: Option<PathBuf>,
 }
 
 impl Drop for Fixture {
     fn drop(&mut self) {
+        if let Some(path) = &self.launch_guard {
+            let _ = std::fs::remove_file(path);
+        }
         let _ = std::fs::remove_file(&self.sentinel);
         let _ = std::fs::remove_dir(&self.root);
     }
@@ -82,16 +103,47 @@ impl Witness {
     /// Provision a baseline target pair. Reserve room for the full lifecycle
     /// in the observation channel. Missing observations fail closed.
     pub fn new(events: SyncSender<WorkerEvent>) -> io::Result<Self> {
+        Self::provision(events, Intervention::Observe)
+    }
+
+    /// Bind only to one disposable invocation through its trusted observer.
+    /// Stop its first worker after the handshake until normal supervision
+    /// terminates it. Cloning the fixture cannot rearm the intervention.
+    pub fn new_held(events: SyncSender<WorkerEvent>) -> io::Result<Self> {
+        Self::provision(events, Intervention::Hold)
+    }
+
+    /// Require a real permission check during one sandbox spawn. Use only
+    /// from an unprivileged host bound to the chosen disposable invocation.
+    pub fn new_denied(events: SyncSender<WorkerEvent>) -> io::Result<Self> {
+        Self::provision(events, Intervention::Deny)
+    }
+
+    fn provision(events: SyncSender<WorkerEvent>, intervention: Intervention) -> io::Result<Self> {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
         let root = nix::unistd::mkdtemp(format!("{}XXXXXX", wire::SCRATCH).as_str())?;
-        let fixture = Fixture {
+        let mut fixture = Fixture {
             sentinel: root.join("denied-sentinel.txt"),
             root,
             listener,
             events,
+            intervention,
+            claimed: AtomicBool::new(false),
+            launch_guard: None,
         };
         std::fs::write(&fixture.sentinel, b"MEDIA-1")?;
+        if intervention == Intervention::Deny {
+            let guard = fixture.root.join("launch-guard");
+            let denied = std::fs::File::options().create_new(true).write(true).mode(0).open(&guard)?;
+            drop(denied);
+            fixture.launch_guard = Some(guard);
+        }
         Ok(Self(Arc::new(fixture)))
+    }
+
+    fn claim(&self) -> bool {
+        self.0.intervention == Intervention::Observe
+            || !self.0.claimed.swap(true, Ordering::AcqRel)
     }
 
     /// Read from an independent baseline process before enabling observation.
@@ -143,12 +195,28 @@ impl Documents {
         deadline: Option<Instant>,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Vec<DocumentPage>, DocumentError> {
+        self.extract_observed(encoded, deadline, cancelled, &|_| {})
+    }
+
+    /// Report only numeric stage evidence to the calling preparation job.
+    /// Document observation does not require enabling a confinement fixture.
+    pub fn extract_observed(
+        &mut self,
+        encoded: &str,
+        deadline: Option<Instant>,
+        cancelled: &dyn Fn() -> bool,
+        observe: &dyn Fn(MediaEvent),
+    ) -> Result<Vec<DocumentPage>, DocumentError> {
         let request = Request { deadline, cancelled };
         request.check()?;
         if self.pages == 0 || self.bytes == 0 {
             return Err(DocumentError::Limit);
         }
-        let pdf = decode(encoded, self.bytes, &request)?;
+        let pdf = decode(encoded, self.bytes, &request).inspect_err(|error| {
+            if *error == DocumentError::Invalid {
+                observe(MediaEvent::InvalidPdfEncoding);
+            }
+        })?;
         self.bytes = self.bytes.checked_sub(pdf.len()).ok_or(DocumentError::Limit)?;
         if self.bytes == 0 {
             return Err(DocumentError::Limit);
@@ -158,9 +226,10 @@ impl Documents {
             characters: wire::MAX_CHARACTERS,
             rendered: self.bytes.min(wire::MAX_RENDERED_BYTES),
         };
-        let raw = supervisor::run(&request, &pdf, &limits, self.witness.as_ref())?;
+        let witness = self.witness.as_ref().filter(|target| target.claim());
+        let (pid, raw) = supervisor::run(&request, &pdf, &limits, witness)?;
         drop(pdf);
-        let pages = wire::pages(&raw, &limits)?;
+        let pages = wire::pages(&raw, &limits, pid, observe)?;
         drop(raw);
         self.pages = self.pages.checked_sub(pages.len()).ok_or(DocumentError::Limit)?;
         let mut output = Vec::with_capacity(pages.len());

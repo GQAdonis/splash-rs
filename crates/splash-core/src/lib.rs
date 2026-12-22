@@ -65,6 +65,8 @@ mod types;
 pub use builder::{DEFAULT_PENDING_LIMIT, EngineReservation, ShutdownHandle};
 pub use builder::SplashBuilder;
 pub use error::Error;
+#[cfg(feature = "attach")]
+pub use observation::AttachWitness;
 pub use observation::{InputReservation, Observation, RequestObserver};
 #[cfg(feature = "managed")]
 pub use observation::WorkerStage;
@@ -82,7 +84,9 @@ pub use splash_chat::{
     },
 };
 #[cfg(feature = "managed")]
-pub use splash_engine::{FrameObserver, FrameType};
+pub use splash_engine::{FrameObserver, FrameType, NativeRejection, RejectionSink};
+#[cfg(feature = "managed")]
+pub use splash_chat::validation::{PatternPoint, PatternReport, PatternSample, ValidationEvent};
 #[cfg(any(feature = "managed", feature = "attach"))]
 pub use home::resolve as resolve_home;
 pub use splash::Splash;

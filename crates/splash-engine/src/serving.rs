@@ -20,6 +20,7 @@ use crate::error::EngineError;
 use crate::masks::{self, Answer, Geometry, Masks};
 use crate::observation::Outbound;
 use crate::pixels::Pixels;
+use crate::rejection::NativeRejection;
 use crate::request::{Completion, GenerationOptions, GenerationRequest, RequestEvent};
 use crate::routes::Route;
 use crate::state::EngineStatus;
@@ -113,6 +114,7 @@ struct StatusWaiter {
 
 /// The state of one serving engine.
 pub(crate) struct Serving {
+    engine_pid: u32,
     pending_limit: NonZeroUsize,
     routes: HashMap<u64, Route>,
     waiters: HashMap<u64, StatusWaiter>,
@@ -126,8 +128,14 @@ pub(crate) struct Serving {
 }
 
 impl Serving {
-    pub(crate) fn new(pending_limit: NonZeroUsize, geometry: Geometry, vision: bool) -> Self {
+    pub(crate) fn new(
+        engine_pid: u32,
+        pending_limit: NonZeroUsize,
+        geometry: Geometry,
+        vision: bool,
+    ) -> Self {
         Self {
+            engine_pid,
             pending_limit,
             geometry,
             vision,
@@ -219,7 +227,7 @@ impl Serving {
                 max_output_tokens,
                 masks,
                 pixels,
-                options.observer,
+                (options.observer, options.rejection),
                 options.retention,
             ),
         );
@@ -306,7 +314,7 @@ impl Serving {
                 .on_tokens(tokens)
                 .map_err(str::to_owned),
             Event::Done(done) => self.on_done(&done),
-            Event::Error(error) => self.on_error(error),
+            Event::Error(error) => self.on_error(error, frame, at),
             Event::StatusJson(status) => self.on_status(&status, ids),
             Event::Warming(_) => Err("a Warming frame arrived after Ready".to_owned()),
             Event::Ready(_) => Err("a second Ready frame arrived".to_owned()),
@@ -439,14 +447,17 @@ impl Serving {
         Ok(())
     }
 
-    fn on_error(&mut self, error: ErrorEvent) -> Result<(), Fatal> {
+    fn on_error(&mut self, error: ErrorEvent, frame: Frame, at: Instant) -> Result<(), Fatal> {
         if error.failure_class != FailureClass::RequestError {
             return Err(format!("the engine reported {}", error.code));
         }
-        let route = self
+        let mut route = self
             .routes
             .remove(&error.request_id)
             .ok_or_else(|| unknown_request(error.request_id))?;
+        if let Some(compare) = route.rejection.take() {
+            compare(NativeRejection::new(self.engine_pid, error.request_id, at.into_std(), frame));
+        }
         tracing::info!(
             request_id = error.request_id,
             code = %error.code,

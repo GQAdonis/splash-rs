@@ -37,7 +37,7 @@ mod template;
 mod template_json;
 mod thinking;
 mod tools;
-mod validation;
+pub mod validation;
 
 pub use conversation::{ChatMessage, ContentPart, Conversation, ValidatedConversation};
 pub use decode::StreamDecoder;

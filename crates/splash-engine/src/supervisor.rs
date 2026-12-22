@@ -105,7 +105,12 @@ impl Supervisor {
                 vocabulary: capabilities.vocabulary_size,
                 rows: capabilities.mask_rows,
             };
-            let mut serving = Serving::new(self.config.pending_limit, geometry, capabilities.vision);
+            let mut serving = Serving::new(
+                process.pid(),
+                self.config.pending_limit,
+                geometry,
+                capabilities.vision,
+            );
             let reason = match self.serve(&mut process, &mut serving).await {
                 ServeEnd::Failed(reason) => reason,
                 ServeEnd::Shutdown => {

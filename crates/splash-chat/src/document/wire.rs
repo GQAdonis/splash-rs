@@ -9,6 +9,7 @@ use std::time::Duration;
 use nix::sys::resource::{Resource, setrlimit};
 
 use super::{DocumentError, Witness};
+use crate::MediaEvent;
 
 /// Combined decoded sources and prepared page representations per request.
 pub const MAX_PDF_BYTES: usize = 64 * 1024 * 1024;
@@ -25,7 +26,13 @@ pub const MAX_PAGE_PIXELS: usize = 1024 * 1024;
 pub(super) const MAX_OUTPUT: usize = 64 * 1024 * 1024;
 pub(super) const PNG_PREFIX: &str = "data:image/png;base64,";
 pub(super) const SCRATCH: &str = "/private/tmp/rustysplash-";
-const MAGIC: &[u8; 4] = b"RSP1";
+const MAGIC: &[u8; 4] = b"RSP2";
+// Prefix records on the private stdout pipe. Values 0..=3 terminate
+// observations and start the existing single result frame.
+const PAGE_COUNT: u8 = 4;
+const PAGE_LIMIT: u8 = 5;
+const TEXT: u8 = 6;
+const RASTER: u8 = 7;
 
 /// Parent-supplied ceilings, tightened by earlier documents.
 pub struct Limits {
@@ -208,6 +215,42 @@ pub(super) fn header(limits: &Limits, len: usize) -> io::Result<[u8; 12]> {
     Ok(bytes)
 }
 
+/// Enforce the page budget at the Xberg count boundary and send both
+/// operands. The parent includes every observation byte in the output cap.
+pub fn guard_pages(count: usize, maximum: usize) -> Result<(), Failure> {
+    let rejected = !(1..=maximum).contains(&count);
+    let tag = if rejected { PAGE_LIMIT } else { PAGE_COUNT };
+    let mut output = io::stdout().lock();
+    output.write_all(&[tag]).map_err(|_| Failure::Unavailable)?;
+    for value in [count, maximum] {
+        output.write_all(&(value as u64).to_le_bytes()).map_err(|_| Failure::Unavailable)?;
+    }
+    output.flush().map_err(|_| Failure::Unavailable)?;
+    if rejected {
+        return Err(Failure::Limit);
+    }
+    Ok(())
+}
+
+/// Mark the entry to an Xberg text call at the zero-based source index.
+pub fn enter_text(index: usize) -> Result<(), Failure> {
+    enter(TEXT, index)
+}
+
+/// Mark the entry to full-page rendering at the zero-based source index.
+pub fn enter_raster(index: usize) -> Result<(), Failure> {
+    enter(RASTER, index)
+}
+
+fn enter(tag: u8, index: usize) -> Result<(), Failure> {
+    if index >= MAX_PAGES {
+        return Err(Failure::Limit);
+    }
+    let mut output = io::stdout().lock();
+    output.write_all(&[tag, (index + 1) as u8]).map_err(|_| Failure::Unavailable)?;
+    output.flush().map_err(|_| Failure::Unavailable)
+}
+
 /// Write one bounded result. Protocol or pipe errors must terminate the
 /// worker without a second response.
 pub fn respond(result: Result<Vec<Page>, Failure>) -> io::Result<()> {
@@ -242,7 +285,53 @@ fn take<'a>(input: &mut &'a [u8]) -> io::Result<&'a [u8]> {
     input.split_off(..len).ok_or_else(invalid)
 }
 
-pub(super) fn pages(mut bytes: &[u8], limits: &Limits) -> Result<Vec<Page>, DocumentError> {
+pub(super) fn pages(
+    mut bytes: &[u8],
+    limits: &Limits,
+    pid: u32,
+    observe: &dyn Fn(MediaEvent),
+) -> Result<Vec<Page>, DocumentError> {
+    // A failure before Xberg supplied a page count has no stage records.
+    let [tag] = read_array::<1>(&mut bytes)?;
+    match tag {
+        1 if bytes.is_empty() => return Err(DocumentError::Invalid),
+        2 if bytes.is_empty() => return Err(DocumentError::Limit),
+        PAGE_COUNT | PAGE_LIMIT => {}
+        _ => return Err(DocumentError::Unavailable),
+    }
+    let operand = |input: &mut &[u8]| {
+        usize::try_from(u64::from_le_bytes(read_array(input)?)).map_err(|_| invalid())
+    };
+    let actual = operand(&mut bytes)?;
+    let maximum = operand(&mut bytes)?;
+    let rejected = tag == PAGE_LIMIT;
+    observe(MediaEvent::PageCount { pid, actual, maximum, rejected });
+    if maximum != limits.pages || rejected == (1..=maximum).contains(&actual) {
+        return Err(DocumentError::Unavailable);
+    }
+    if rejected {
+        return Err(if bytes == [2] { DocumentError::Limit } else { DocumentError::Unavailable });
+    }
+    // Only accept a successful result after exactly one ordered pair of
+    // entries per page. Permit an earlier error at any stage.
+    for page in 1..=actual {
+        for expected in [TEXT, RASTER] {
+            match bytes {
+                [1] => return Err(DocumentError::Invalid),
+                [2] => return Err(DocumentError::Limit),
+                _ => {}
+            }
+            let [entry, number] = read_array::<2>(&mut bytes)?;
+            if entry != expected || usize::from(number) != page {
+                return Err(DocumentError::Unavailable);
+            }
+            observe(if entry == TEXT {
+                MediaEvent::PageText { pid, page }
+            } else {
+                MediaEvent::PageRaster { pid, page }
+            });
+        }
+    }
     match read_array::<1>(&mut bytes)? {
         [0] => {}
         [1] if bytes.is_empty() => return Err(DocumentError::Invalid),
@@ -250,7 +339,7 @@ pub(super) fn pages(mut bytes: &[u8], limits: &Limits) -> Result<Vec<Page>, Docu
         _ => return Err(DocumentError::Unavailable),
     }
     let count = number(&mut bytes)?;
-    if !(1..=limits.pages).contains(&count) {
+    if count != actual {
         return Err(DocumentError::Unavailable);
     }
     let mut pages = Vec::with_capacity(count);

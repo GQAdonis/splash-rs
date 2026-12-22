@@ -12,6 +12,7 @@ use crate::error::EngineError;
 use crate::masks::Masks;
 use crate::observation::Observer;
 use crate::pixels::Pixels;
+use crate::rejection::RejectionSink;
 use crate::request::{RequestEvent, Retention};
 use crate::stream::Producer;
 
@@ -23,6 +24,7 @@ pub(crate) struct Route {
     pub(crate) masks: Option<Masks>,
     pub(crate) pixels: Option<Pixels>,
     pub(crate) observer: Observer,
+    pub(crate) rejection: Option<RejectionSink>,
     /// A local provider failure takes precedence over its native Cancel ack.
     pub(crate) provider_error: Option<EngineError>,
     producer: Producer,
@@ -44,13 +46,14 @@ impl Route {
         max_output_tokens: u32,
         masks: Option<Masks>,
         pixels: Option<Pixels>,
-        observer: Observer,
+        (observer, rejection): (Observer, Option<RejectionSink>),
         retention: Retention,
     ) -> Self {
         Self {
             masks,
             pixels,
             observer,
+            rejection,
             provider_error: None,
             producer,
             prompt_tokens,

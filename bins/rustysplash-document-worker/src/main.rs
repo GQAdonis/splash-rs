@@ -5,7 +5,7 @@ use std::process::ExitCode;
 
 use splash_chat::document::wire::{
     Failure, Limits, MAX_CHARACTERS, MAX_MEMORY_BYTES, MAX_PAGE_PIXELS, MAX_PAGES, MAX_PDF_BYTES,
-    MAX_RENDERED_BYTES, Page, receive, respond,
+    MAX_RENDERED_BYTES, Page, enter_raster, enter_text, guard_pages, receive, respond,
 };
 use xberg_native_pdf::PdfDocument;
 use xberg_native_pdf::rendering::render_png_page_with_budget;
@@ -31,9 +31,7 @@ fn render(pdf: Vec<u8>, limits: Limits) -> Result<Vec<Page>, Failure> {
         return Err(Failure::Invalid);
     }
     let count = document.page_count().map_err(|_| Failure::Invalid)?;
-    if !(1..=limits.pages.min(MAX_PAGES)).contains(&count) {
-        return Err(Failure::Limit);
-    }
+    guard_pages(count, limits.pages.min(MAX_PAGES))?;
     // Selectable text can be independent of visible ink. Retain that layer
     // for extraction and let the renderer honor the actual paint operators.
     document.set_keep_white_text(true);
@@ -42,6 +40,7 @@ fn render(pdf: Vec<u8>, limits: Limits) -> Result<Vec<Page>, Failure> {
     let mut pages = Vec::with_capacity(count);
     for index in 0..count {
         let raster = Raster::plan(&document, index)?;
+        enter_text(index)?;
         let extracted = document.extract_text(index).map_err(|_| Failure::Invalid)?;
         characters = characters
             .checked_sub(extracted.chars().count())
@@ -108,6 +107,7 @@ impl Raster {
         // Source bytes and earlier page results remain resident. The parent
         // independently enforces the total process budget and wall deadline.
         const WORKSPACE: usize = MAX_MEMORY_BYTES - MAX_PDF_BYTES - MAX_RENDERED_BYTES;
+        enter_raster(index)?;
         let image = render_png_page_with_budget(document, index, self.dpi, WORKSPACE)
             .map_err(|_| Failure::Invalid)?;
         if image.width != self.width || image.height != self.height || image.data.is_empty() {

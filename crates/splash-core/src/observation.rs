@@ -56,6 +56,9 @@ pub enum Observation {
     /// A media guard or decoder boundary on the preparation worker.
     #[cfg(feature = "managed")]
     Media(crate::MediaEvent),
+    /// One disposable validation worker, including independent supervisor accounting.
+    #[cfg(feature = "managed")]
+    Validation(crate::ValidationEvent),
     /// The engine allocated an ID to this invocation.
     #[cfg(feature = "managed")]
     Submitted { request_id: u64 },
@@ -111,7 +114,15 @@ pub trait RequestObserver: Send + Sync + 'static {
         None
     }
 
-    /// Observe dispatch and live clock brackets on the validation thread.
+    /// Provide a one-use, bounded, nonblocking private comparison for this
+    /// invocation. Never store the comparison in logs or evidence.
+    #[cfg(feature = "managed")]
+    fn rejections(&self) -> Option<crate::RejectionSink> {
+        None
+    }
+
+    /// Arm supervision before launch. The measured callback receives the
+    /// isolated matching thread's records after the worker has exited.
     #[cfg(feature = "managed")]
     fn patterns(&self) -> Option<Arc<dyn crate::PatternObserver>> {
         None
@@ -124,10 +135,28 @@ pub trait RequestObserver: Send + Sync + 'static {
     }
 }
 
+/// Private transport comparison for the requester of one live Attach chat.
+/// Use a fresh witness for each invocation, including retries and cloned
+/// requests. Callbacks must be bounded, nonblocking and panic-free. Compare
+/// borrowed data in memory only. Never log, persist or forward it.
+#[cfg(feature = "attach")]
+pub trait AttachWitness: Send + Sync + 'static {
+    /// Inspect the actual response status and every Retry-After header value
+    /// before Attach interprets them. An empty slice means no such header.
+    fn response(&self, status: u16, retry_after: &[&[u8]]);
+
+    /// Inspect the complete non-success body or, when `streamed` is true,
+    /// the data payload of an SSE error before conversion to a typed error.
+    /// Transport observation alone cannot establish delivery to the caller.
+    fn error_body(&self, streamed: bool, json: &[u8]);
+}
+
 #[derive(Clone, Default)]
 pub(crate) struct Hooks {
     pub(crate) observer: Option<Arc<dyn RequestObserver>>,
     pub(crate) reservation: Option<Arc<dyn InputReservation>>,
+    #[cfg(feature = "attach")]
+    pub(crate) attach_witness: Option<Arc<dyn AttachWitness>>,
 }
 
 impl Hooks {
@@ -153,11 +182,24 @@ impl PartialEq for Hooks {
                 _ => false,
             }
         }
+        #[cfg(feature = "attach")]
+        if !same(&self.attach_witness, &other.attach_witness) {
+            return false;
+        }
         same(&self.observer, &other.observer) && same(&self.reservation, &other.reservation)
     }
 }
 
 impl ChatRequest {
+    /// Bind a local witness to this requester's Attach response. Managed
+    /// ignores it. No witness data is sent to the server or request observer.
+    #[cfg(feature = "attach")]
+    #[must_use]
+    pub fn with_attach_witness(mut self, witness: Arc<dyn AttachWitness>) -> Self {
+        self.hooks.attach_witness = Some(witness);
+        self
+    }
+
     /// Bind one trusted local observer. Attach never transmits this capability.
     #[must_use]
     pub fn with_observer(mut self, observer: Arc<dyn RequestObserver>) -> Self {

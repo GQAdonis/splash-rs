@@ -14,6 +14,7 @@ use crate::error::EngineError;
 use crate::masks::MaskProvider;
 use crate::observation::FrameObserver;
 use crate::pixels::GenerationImage;
+use crate::rejection::RejectionSink;
 
 pub(crate) type Retention = Option<Arc<dyn Send + Sync>>;
 
@@ -35,6 +36,8 @@ pub struct GenerationOptions {
     pub ignore_end_of_sequence: bool,
     /// Trusted in-process observation of this request only.
     pub observer: Option<Arc<dyn FrameObserver>>,
+    /// Private one-use comparison for a native rejection of this submission.
+    pub rejection: Option<RejectionSink>,
     /// Optional host reservation. The last owner releases it after the route,
     /// workers and input-bearing writes have dropped their buffers. Its
     /// destructor must be nonblocking. Nothing is sent over the pipe.

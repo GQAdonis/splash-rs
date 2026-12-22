@@ -13,7 +13,7 @@ image.workspace = true
 jsonschema.workspace = true
 llguidance.workspace = true
 minijinja = { workspace = true, features = ["preserve_order", "serde"] }
-nix = { workspace = true, features = ["feature", "fs", "resource", "signal", "time"] }
+nix = { workspace = true, features = ["feature", "fs", "poll", "resource", "signal", "term", "time"] }
 serde.workspace = true
 serde_json = { workspace = true, features = ["preserve_order"] }
 sha2.workspace = true

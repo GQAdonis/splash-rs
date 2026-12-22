@@ -6,7 +6,6 @@ use std::sync::Arc;
 use futures::StreamExt;
 use splash_chat::{
     ConstraintPlan, ConstraintTail, GenerationEnd, OutputDelta, OutputFinish, OutputProjector,
-    pattern::Budget,
 };
 use splash_engine::{Finish, RequestEvent, RequestStream};
 
@@ -156,11 +155,14 @@ impl Output {
             if let Some(observer) = observer {
                 observer.validation_input(&result.output.content);
             }
-            let budget = match observer.and_then(RequestObserver::patterns) {
-                Some(patterns) => Budget::observed(job.limits, patterns),
-                None => Budget::new(job.limits),
-            }.with_cancellation(Arc::clone(&job.cancelled));
-            self.constraints.validate_output(&result, budget).map_err(chat_request_error)?;
+            let patterns = observer.and_then(RequestObserver::patterns);
+            self.constraints.validate_output(
+                &result,
+                job.limits,
+                || job.check().is_err(),
+                patterns.as_deref(),
+                |event| job.hooks.emit(Observation::Validation(event)),
+            ).map_err(chat_request_error)?;
         }
         let reason = match result.output.finish {
             OutputFinish::Stop => FinishReason::Stop,

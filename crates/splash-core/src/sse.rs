@@ -4,11 +4,14 @@
 
 mod timing;
 
+use std::sync::Arc;
+
 use serde::Deserialize;
 use splash_chat::{Output, OutputCollector, OutputDelta, OutputFinish};
 
 use self::timing::{Counts, Metrics, WireTimings};
 use crate::error::{BUSY_RETRY_SECONDS, Error};
+use crate::observation::AttachWitness;
 use crate::types::{Completion, Event, FinishReason};
 
 const MAX_LINE_BYTES: usize = 1 << 20;
@@ -154,6 +157,7 @@ struct Identity {
 /// omit usage, so replay returns the decoded answer without synthesizing counts.
 #[derive(Default)]
 pub(crate) struct Parser {
+    witness: Option<Arc<dyn AttachWitness>>,
     buffer: Vec<u8>,
     identity: Option<Identity>,
     collector: OutputCollector,
@@ -167,8 +171,8 @@ pub(crate) struct Parser {
 }
 
 impl Parser {
-    pub(crate) fn live(explicit_stop: bool) -> Self {
-        Self { explicit_stop, ..Self::default() }
+    pub(crate) fn live(explicit_stop: bool, witness: Option<Arc<dyn AttachWitness>>) -> Self {
+        Self { explicit_stop, witness, ..Self::default() }
     }
 
     /// Buffer raw bytes until the line closes. Check even a complete
@@ -215,6 +219,9 @@ impl Parser {
         let chunk: Chunk = serde_json::from_slice(payload)
             .map_err(|_| malformed("invalid chat completion chunk"))?;
         if let Some(error) = chunk.error {
+            if let Some(witness) = &self.witness {
+                witness.error_body(true, payload);
+            }
             return Err(error.into_error(STREAM_STATUS, None));
         }
         let (Some(id), Some(model), Some(created), Some(choices)) =

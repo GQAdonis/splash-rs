@@ -1,6 +1,7 @@
 //! Parent-only supervision. Both directions stay nonblocking while the
 //! parser is alive, including the initial request and final EOF.
 
+use std::cell::Cell;
 use std::ffi::CString;
 use std::io::{self, PipeReader, PipeWriter, Read, Write};
 use std::os::fd::{AsFd, AsRawFd};
@@ -12,13 +13,14 @@ use nix::errno::Errno;
 use nix::fcntl::{FcntlArg, OFlag, fcntl};
 use nix::spawn::{PosixSpawnAttr, PosixSpawnFileActions, PosixSpawnFlags, posix_spawn};
 use nix::sys::signal::{Signal, kill};
+use nix::sys::stat::Mode;
 use nix::sys::wait::{WaitPidFlag, WaitStatus, waitpid};
 use nix::unistd::Pid;
 
-use super::{DocumentError, Request, Witness, WorkerEvent, wire};
+use super::{DocumentError, Intervention, Request, Witness, WorkerEvent, wire};
 use DocumentError::{Limit, Unavailable};
 
-const PROFILE: &str = r#"(version 1)
+pub(crate) const PROFILE: &str = r#"(version 1)
 (deny default)
 (deny process-info* file-map-executable)
 (allow process-info* (target self))
@@ -45,7 +47,7 @@ pub(super) fn run(
     pdf: &[u8],
     limits: &wire::Limits,
     witness: Option<&Witness>,
-) -> Result<Vec<u8>, DocumentError> {
+) -> Result<(u32, Vec<u8>), DocumentError> {
     // The upstream renderer serializes workers. Queue time counts against
     // the request deadline, not the disposable process's own wall budget.
     let _slot = loop {
@@ -56,7 +58,7 @@ pub(super) fn run(
             Err(TryLockError::Poisoned(_)) => return Err(Unavailable),
         }
     };
-    let clock = Clock { request, started: Instant::now() };
+    let clock = Clock { request, started: Instant::now(), expired: Cell::new(None) };
     let executable = std::env::current_exe()?.canonicalize()?;
     let directory = executable.parent().ok_or(Unavailable)?;
     // Cargo puts integration hosts under target/debug/deps and binary
@@ -79,7 +81,7 @@ pub(super) fn run(
         "--",
         path,
     ];
-    let mut process = Process::start(&command)?;
+    let mut process = Process::spawn(&command, witness)?;
     let pid = process.id();
     let mut supervisor = Supervisor {
         clock,
@@ -90,27 +92,40 @@ pub(super) fn run(
     };
     let result = supervisor.exchange(pdf, limits, witness);
     let peak = supervisor.peak;
-    if !process.reaped {
-        if let Some(observer) = witness {
-            let _ = observer.send(WorkerEvent::Terminating { pid });
+    let expired = supervisor.clock.expired.get();
+    // Delivery errors must not skip termination or wait.
+    let expiry = match (witness, expired) {
+        (Some(observer), Some(elapsed)) => {
+            observer.send(WorkerEvent::Expired { pid, elapsed, limit: WALL })
         }
+        _ => Ok(()),
+    };
+    if !process.reaped {
+        let notice = witness.map(|observer| observer.send(WorkerEvent::Terminating { pid }));
         process.stop()?;
+        if let Some(notice) = notice {
+            notice?;
+        }
     }
     if let Some(observer) = witness.filter(|_| process.observed_exit) {
         observer.send(WorkerEvent::Reaped { pid, peak })?;
     }
-    result
+    expiry?;
+    result.map(|raw| (pid, raw))
 }
 
 struct Clock<'a> {
     request: &'a Request<'a>,
     started: Instant,
+    expired: Cell<Option<Duration>>,
 }
 
 impl Clock<'_> {
     fn check(&self) -> Result<(), DocumentError> {
         self.request.check()?;
-        if self.started.elapsed() >= WALL {
+        let elapsed = self.started.elapsed();
+        if elapsed >= WALL {
+            self.expired.set(Some(elapsed));
             return Err(Limit);
         }
         Ok(())
@@ -135,6 +150,10 @@ impl Supervisor<'_> {
         let pid = self.process.id();
         if let Some(observer) = witness {
             observer.send(WorkerEvent::Launched { pid })?;
+            if observer.0.intervention == Intervention::Deny {
+                // Never release any input if the kernel failed to refuse spawn.
+                return Err(Unavailable);
+            }
         }
         self.send(&wire::hello(witness)?)?;
         let mut receipt = [0; 16];
@@ -156,6 +175,9 @@ impl Supervisor<'_> {
             return Err(Unavailable);
         }
         if let Some(observer) = witness {
+            if observer.0.intervention == Intervention::Hold {
+                return self.hold(observer);
+            }
             observer.send(WorkerEvent::Released { pid })?;
         }
         self.send(&wire::header(limits, pdf.len())?)?;
@@ -186,6 +208,29 @@ impl Supervisor<'_> {
             return Err(DocumentError::Invalid);
         }
         Ok(output)
+    }
+
+    // No PDF header or body has been written. Only the owned, unreaped PID
+    // whose private handshake just succeeded can be stopped. Continue the
+    // ordinary wall, cancellation, memory and exit checks during the hold.
+    fn hold(&mut self, observer: &Witness) -> Result<Vec<u8>, DocumentError> {
+        kill(self.process.pid, Signal::SIGSTOP).map_err(|_| Unavailable)?;
+        while !self.process.stopped {
+            self.tick()?;
+            self.process.wait(Some(WaitPidFlag::WNOHANG | WaitPidFlag::WUNTRACED))?;
+            if self.process.reaped {
+                return Err(Unavailable);
+            }
+            thread::sleep(PAUSE);
+        }
+        observer.send(WorkerEvent::Held { pid: self.process.id() })?;
+        loop {
+            self.tick()?;
+            if self.process.reaped || !self.process.stopped {
+                return Err(Unavailable);
+            }
+            thread::sleep(PAUSE);
+        }
     }
 
     fn send(&mut self, mut bytes: &[u8]) -> Result<(), DocumentError> {
@@ -325,21 +370,26 @@ fn sample(clock: &Clock<'_>, command: &[&str]) -> Result<String, DocumentError> 
 }
 
 /// Own each PID until wait confirms exit, including the measurement tools.
-struct Process {
+pub(crate) struct Process {
     pid: Pid,
-    input: Option<PipeWriter>,
-    output: PipeReader,
-    reaped: bool,
-    observed_exit: bool,
-    success: bool,
+    stopped: bool,
+    pub(crate) input: Option<PipeWriter>,
+    pub(crate) output: PipeReader,
+    pub(crate) reaped: bool,
+    pub(crate) observed_exit: bool,
+    pub(crate) success: bool,
 }
 
 impl Process {
-    fn id(&self) -> u32 {
+    pub(crate) fn id(&self) -> u32 {
         self.pid.as_raw() as u32
     }
 
-    fn start(command: &[&str]) -> Result<Self, DocumentError> {
+    pub(crate) fn start(command: &[&str]) -> Result<Self, DocumentError> {
+        Self::spawn(command, None)
+    }
+
+    fn spawn(command: &[&str], witness: Option<&Witness>) -> Result<Self, DocumentError> {
         let argv = command.iter()
             .map(|arg| CString::new(*arg).map_err(|_| Unavailable))
             .collect::<Result<Vec<_>, _>>()?;
@@ -354,6 +404,13 @@ impl Process {
         // Close arbitrary descriptors inherited from an embedding host,
         // even those that the host did not mark close-on-exec.
         attributes.set_flags(cloexec()?).map_err(|_| Unavailable)?;
+        if let Some(guard) = witness.and_then(|target| target.0.launch_guard.as_deref()) {
+            // Ask the kernel to open a private mode-000 file as part of this
+            // single spawn. Keep both the launcher and the profile fixed.
+            // Even an unexpected success is overwritten by the normal dup2.
+            let flags = OFlag::O_RDONLY | OFlag::O_NOFOLLOW | OFlag::O_NONBLOCK;
+            actions.add_open(0, guard, flags, Mode::empty()).map_err(|_| Unavailable)?;
+        }
         for (fd, to) in [
             (source.as_raw_fd(), 0),
             (destination.as_raw_fd(), 1),
@@ -365,10 +422,18 @@ impl Process {
             actions.add_dup2(fd, to).map_err(|_| Unavailable)?;
         }
         let env: [CString; 0] = [];
-        let pid = posix_spawn(program.as_c_str(), &actions, &attributes, &argv, &env)
-            .map_err(|_| Unavailable)?;
+        let pid = match posix_spawn(program.as_c_str(), &actions, &attributes, &argv, &env) {
+            Ok(pid) => pid,
+            Err(error) => {
+                if let Some(observer) = witness {
+                    observer.send(WorkerEvent::LaunchError { errno: error as i32 })?;
+                }
+                return Err(Unavailable);
+            }
+        };
         Ok(Self {
             pid,
+            stopped: false,
             input: Some(input),
             output,
             reaped: false,
@@ -377,14 +442,26 @@ impl Process {
         })
     }
 
-    fn poll(&mut self) -> Result<(), DocumentError> {
-        self.wait(Some(WaitPidFlag::WNOHANG))
+    pub(crate) fn poll(&mut self) -> Result<(), DocumentError> {
+        let mut flags = WaitPidFlag::WNOHANG;
+        if self.stopped {
+            flags |= WaitPidFlag::WCONTINUED;
+        }
+        self.wait(Some(flags))
     }
 
     fn wait(&mut self, flags: Option<WaitPidFlag>) -> Result<(), DocumentError> {
         while !self.reaped {
             match waitpid(self.pid, flags) {
                 Ok(WaitStatus::StillAlive) => break,
+                Ok(WaitStatus::Stopped(_, Signal::SIGSTOP)) => {
+                    self.stopped = true;
+                    break;
+                }
+                Ok(WaitStatus::Continued(_)) => {
+                    self.stopped = false;
+                    break;
+                }
                 Ok(WaitStatus::Exited(_, code)) => {
                     self.reaped = true;
                     self.observed_exit = true;
@@ -406,7 +483,7 @@ impl Process {
         Ok(())
     }
 
-    fn stop(&mut self) -> Result<(), DocumentError> {
+    pub(crate) fn stop(&mut self) -> Result<(), DocumentError> {
         drop(self.input.take());
         self.poll()?;
         if !self.reaped {

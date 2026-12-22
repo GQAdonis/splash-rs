@@ -97,6 +97,7 @@ pub(super) fn prepare(
     let prepared = if rgb.dimensions() == (w, h) {
         rgb
     } else {
+        options.emit(MediaEvent::Resize { index, width: w, height: h });
         imageops::resize(&rgb, w, h, imageops::FilterType::CatmullRom)
     };
     options.check_time()?;

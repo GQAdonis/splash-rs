@@ -6,8 +6,8 @@ use std::fmt;
 use llguidance::api::TopLevelGrammar;
 use serde_json::{Map, Value};
 
-use crate::pattern::{Budget, Pattern};
-use crate::validation::ResponseValidator;
+use crate::pattern::{Observer, Pattern, PatternLimits};
+use crate::validation::{self, ResponseValidator, ValidationEvent};
 use crate::{ChatError, ProjectionEnd, ToolPolicy, grammar};
 
 /// Format of the answer outside reasoning and function calls.
@@ -76,7 +76,7 @@ impl TryFrom<&Value> for ResponseFormat {
 /// Grammar and response validator scoped to a single generation.
 pub struct ConstraintPlan {
     pub(crate) grammar: Option<TopLevelGrammar>,
-    response: Option<ResponseValidator>,
+    response: Option<Vec<u8>>,
 }
 
 impl fmt::Debug for ConstraintPlan {
@@ -110,7 +110,12 @@ impl ConstraintPlan {
                 Some(normalize(schema, policy)?)
             }
         };
-        let response = schema.as_ref().map(ResponseValidator::compile).transpose()?;
+        // Refuse invalid schemas before dispatch. Keep only the exact normalized
+        // schema for the disposable validator, not a second live matcher.
+        let response = schema.as_ref().map(|schema| {
+            ResponseValidator::compile(schema)?;
+            serde_json::to_vec(schema).map_err(|_| invalid_response())
+        }).transpose()?;
         let grammar = if response.is_some() || tools.constrained() {
             Some(grammar::compile(tools, schema.as_ref(), thinking)?)
         } else {
@@ -131,16 +136,23 @@ impl ConstraintPlan {
         self.response.is_some()
     }
 
-    /// Check a completed answer on one blocking worker before reporting
+    /// Check a completed answer in an isolated process before reporting
     /// success. Calls, length limits and client stops bypass postvalidation.
     ///
     /// # Errors
     /// Returns OutputValidationFailed for invalid output or exhausted budgets.
-    pub fn validate_output(&mut self, end: &ProjectionEnd, budget: Budget) -> Result<(), ChatError> {
+    pub fn validate_output(
+        &self,
+        end: &ProjectionEnd,
+        limits: PatternLimits,
+        cancelled: impl Fn() -> bool,
+        patterns: Option<&dyn Observer>,
+        observe: impl Fn(ValidationEvent),
+    ) -> Result<(), ChatError> {
         if end.natural_answer()
-            && let Some(response) = &mut self.response
+            && let Some(schema) = &self.response
         {
-            response.validate(&end.output.content, budget)?;
+            validation::check(schema, &end.output.content, limits, cancelled, patterns, observe)?;
         }
         Ok(())
     }

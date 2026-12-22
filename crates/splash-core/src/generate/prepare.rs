@@ -122,6 +122,7 @@ impl Model {
             thinking_budget,
             ignore_end_of_sequence: prepared.ignore_eos,
             observer: observer.and_then(RequestObserver::frames),
+            rejection: observer.and_then(RequestObserver::rejections),
             ..GenerationOptions::default()
         };
         Ok(Prepared { request, options, output, image_source_bytes })
@@ -164,10 +165,11 @@ fn expand_documents(conversation: &mut Conversation, job: &Job) -> Result<(), Er
         for part in std::mem::take(parts) {
             if let ContentPart::Pdf(encoded) = part {
                 job.check()?;
-                let pages = documents.extract(
+                let pages = documents.extract_observed(
                     &encoded,
                     Some(job.deadline.into_std()),
                     &|| job.check().is_err(),
+                    &|event| job.hooks.emit(Observation::Media(event)),
                 ).map_err(|error| match error {
                     DocumentError::Unavailable => Error::DocumentUnavailable,
                     DocumentError::Timeout => deadline_error(),

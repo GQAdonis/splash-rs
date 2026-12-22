@@ -86,6 +86,17 @@ pub enum ImageLimit {
 /// Synchronous observations from the actual guard and decoder call sites.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MediaEvent {
+    /// Invalid PDF base64 rejected before starting a worker.
+    InvalidPdfEncoding,
+    /// Actual Xberg page count and remaining request budget in the worker.
+    PageCount { pid: u32, actual: usize, maximum: usize, rejected: bool },
+    /// One-based page entering Xberg extraction in the worker.
+    PageText { pid: u32, page: usize },
+    /// One-based page entering Xberg full-page rendering in the worker.
+    PageRaster { pid: u32, page: usize },
+    /// Compare these operands in order, including successful guards before
+    /// a rejection. For JPEG work the two prior quantities are scans and pixels.
+    Guard { index: usize, limit: ImageLimit, actual: u64, maximum: u64 },
     /// Rejection before starting any raster decode for this span.
     Rejected {
         /// Zero-based image index.
@@ -108,6 +119,8 @@ pub enum MediaEvent {
         /// Zero for formats other than JPEG.
         scans: u64,
     },
+    /// Entry to pixel resampling with the target width and height.
+    Resize { index: usize, width: u32, height: u32 },
 }
 
 /// Request-local limits and hooks used on the blocking preparation worker.
@@ -159,6 +172,7 @@ impl MediaOptions<'_> {
         maximum: u64,
         error: ChatError,
     ) -> Result<(), ChatError> {
+        self.emit(MediaEvent::Guard { index, limit, actual, maximum });
         if actual > maximum {
             self.emit(MediaEvent::Rejected { index, limit, actual, maximum });
             return Err(error);

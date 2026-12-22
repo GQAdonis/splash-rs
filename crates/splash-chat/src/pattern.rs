@@ -12,6 +12,7 @@ use std::thread::{self, ThreadId};
 use dfa::Dfa;
 use meter::{Calibration, emit, measure, wall};
 use nix::time::ClockId;
+use serde::{Deserialize, Serialize};
 
 const MAX_TIMEOUT_US: u64 = 50_000;
 const MAX_CPU_US: u64 = 10_000_000;
@@ -22,10 +23,25 @@ const NS_PER_US: u64 = 1_000;
 const BLOCK_BYTES: usize = 2_048;
 
 /// Operator-only ceilings. Both settings use integer microseconds.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(try_from = "WireLimits")]
 pub struct PatternLimits {
     match_timeout_us: u64,
     cpu_budget_us: u64,
+}
+
+#[derive(Deserialize)]
+struct WireLimits {
+    match_timeout_us: u64,
+    cpu_budget_us: u64,
+}
+
+impl TryFrom<WireLimits> for PatternLimits {
+    type Error = PatternError;
+
+    fn try_from(value: WireLimits) -> Result<Self, PatternError> {
+        Self::new(value.match_timeout_us, value.cpu_budget_us)
+    }
 }
 
 impl PatternLimits {
@@ -59,7 +75,7 @@ impl Default for PatternLimits {
 }
 
 /// Failures are content-free, including when a compiler error quotes its input.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error, Serialize, Deserialize)]
 #[non_exhaustive]
 pub enum PatternError {
     /// An operator value is outside the allowed range.
@@ -100,7 +116,7 @@ impl Pattern {
 }
 
 /// The unit bracketed by the production CPU reads.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 pub enum Block {
     /// A live, empty measurement outside the search, numbered from zero.
     Empty { sample: u8 },
@@ -110,7 +126,7 @@ pub enum Block {
 
 /// Synchronous, content-free observations. All timestamps and charges are in ns.
 /// The callback runs on the matching thread, outside the charged interval.
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[non_exhaustive]
 pub enum Event {
     /// A fresh validation starts with zero charged CPU.
@@ -120,9 +136,9 @@ pub enum Event {
     /// The monotonic timestamp immediately before the search.
     Started { ordinal: u64, wall_ns: u64 },
     /// Take an independent enclosing CPU sample here, immediately before return.
-    Enter { block: Block, clock: ClockId },
+    Enter { block: Block, #[serde(with = "clock")] clock: ClockId },
     /// Take the other enclosing sample here, before processing the event.
-    Leave { block: Block, clock: ClockId, before_ns: u64, after_ns: u64 },
+    Leave { block: Block, #[serde(with = "clock")] clock: ClockId, before_ns: u64, after_ns: u64 },
     /// Successful transitions left a live cursor with work still pending.
     /// Correlate with the enclosing block samples on both sides of the deadline.
     Advanced { ordinal: u64, consumed: usize, remaining: usize },
@@ -147,6 +163,21 @@ pub enum Event {
     Closed { searches: u64, total_ns: u64, failure: Option<PatternError> },
 }
 
+// Preserve the actual syscall argument across the private worker pipe.
+mod clock {
+    use nix::libc::clockid_t;
+    use nix::time::ClockId;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    pub fn serialize<S: Serializer>(id: &ClockId, serializer: S) -> Result<S::Ok, S::Error> {
+        id.as_raw().serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<ClockId, D::Error> {
+        clockid_t::deserialize(deserializer).map(ClockId::from_raw)
+    }
+}
+
 /// Bind one observer to the request and validation IDs. Callbacks must be
 /// nonblocking and must not reenter the validator. Independent timing needs
 /// the raw empty and work brackets, observer cost and clock uncertainty.
@@ -154,8 +185,12 @@ pub trait Observer: Send + Sync {
     /// Compare the borrowed input in memory before dispatch. Never record it.
     fn dispatch(&self, _ordinal: u64, _input: &str) {}
 
-    /// Observe the live search. Use separate clocks to bound the reported times.
-    fn observe(&self, event: Event);
+    /// Worker only. Observe live searches with separate clocks.
+    fn observe(&self, _event: Event) {}
+
+    /// Host only. Receive the bounded, content-free matching thread record.
+    /// No events are replayed on the host thread as live measurements.
+    fn measured(&self, _report: &crate::validation::PatternReport) {}
 }
 
 /// A terminal failure sticks, even when a schema combinator tries another branch.

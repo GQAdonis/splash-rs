@@ -9,6 +9,7 @@ members = [
     "bins/rustysplashd",
     "bins/rustysplash",
     "bins/rustysplash-document-worker",
+    "bins/rustysplash-validation-worker",
     "features",
 ]
 
@@ -59,3 +60,8 @@ unsafe_code = "forbid"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+
+# The packet builds debug binaries. Keep the matcher and its clock callbacks
+# optimized as in the microsecond calibration, retaining debug assertions.
+[profile.dev.package.splash-chat]
+opt-level = 3

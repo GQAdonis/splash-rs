@@ -13,6 +13,7 @@ use tokio::time::Instant;
 use crate::discovery::Record;
 use crate::error::Error;
 use crate::home::blocking;
+use crate::observation::AttachWitness;
 use crate::splash::Backend;
 use crate::sse::{ErrorEnvelope, Parser};
 use crate::status::{LifecycleState, Status};
@@ -63,7 +64,7 @@ impl AttachBackend {
         let ready = match response.status() {
             reqwest::StatusCode::OK => true,
             reqwest::StatusCode::SERVICE_UNAVAILABLE => false,
-            _ => return Err(remote_error(response).await),
+            _ => return Err(remote_error(response, None).await),
         };
         backend.ready.store(ready, Ordering::Relaxed);
         tracing::info!(
@@ -117,16 +118,22 @@ fn transport_error(action: &str, error: &reqwest::Error) -> Error {
 }
 
 /// The error a response that is not a success describes.
-async fn remote_error(response: reqwest::Response) -> Error {
+async fn remote_error(response: reqwest::Response, witness: Option<&dyn AttachWitness>) -> Error {
     let status = response.status().as_u16();
     let retry_after = response
         .headers()
         .get(reqwest::header::RETRY_AFTER)
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse::<u32>().ok());
-    match response.json::<ErrorEnvelope>().await {
-        Ok(envelope) => envelope.error.into_error(status, retry_after),
-        Err(_) => Error::Remote {
+    let envelope = response.bytes().await.ok().and_then(|body| {
+        if let Some(witness) = witness {
+            witness.error_body(false, &body);
+        }
+        serde_json::from_slice::<ErrorEnvelope>(&body).ok()
+    });
+    match envelope {
+        Some(envelope) => envelope.error.into_error(status, retry_after),
+        None => Error::Remote {
             status,
             kind: None,
             code: "http_error".to_owned(),
@@ -138,8 +145,7 @@ async fn remote_error(response: reqwest::Response) -> Error {
 /// Reads the response body and sends its events on until the reply ends, the
 /// deadline passes or the consumer is gone. Returning drops the response,
 /// which closes the connection; the server takes that as a cancellation.
-async fn pump(mut response: reqwest::Response, sender: EventSender, explicit_stop: bool) {
-    let mut parser = Parser::live(explicit_stop);
+async fn pump(mut response: reqwest::Response, sender: EventSender, mut parser: Parser) {
     loop {
         // `closed` holds no data. On cancellation any half-read chunk is
         // dropped with the response it belongs to.
@@ -200,11 +206,12 @@ impl Backend for AttachBackend {
 
     fn chat_stream(
         &self,
-        request: ChatRequest,
+        mut request: ChatRequest,
         deadline: Instant,
     ) -> BoxFuture<'_, Result<ChatStream, Error>> {
         Box::pin(async move {
             let explicit_stop = !request.stop.is_empty();
+            let witness = request.hooks.attach_witness.take();
             let model = self.model_id.clone();
             let body = blocking(move || request::encode(request, model)).await??;
             if Instant::now() >= deadline {
@@ -219,11 +226,20 @@ impl Backend for AttachBackend {
                 .send()
                 .await
                 .map_err(|error| transport_error("sending the chat request", &error))?;
+            if let Some(witness) = &witness {
+                let retry_after: Vec<_> = response
+                    .headers()
+                    .get_all(reqwest::header::RETRY_AFTER)
+                    .iter()
+                    .map(|value| value.as_bytes())
+                    .collect();
+                witness.response(response.status().as_u16(), &retry_after);
+            }
             if !response.status().is_success() {
-                return Err(remote_error(response).await);
+                return Err(remote_error(response, witness.as_deref()).await);
             }
             Ok(ChatStream::spawn(deadline, |sender| {
-                pump(response, sender, explicit_stop)
+                pump(response, sender, Parser::live(explicit_stop, witness))
             }))
         })
     }
@@ -238,7 +254,7 @@ impl Backend for AttachBackend {
                 .await
                 .map_err(|error| transport_error("asking the server for its status", &error))?;
             if !response.status().is_success() {
-                return Err(remote_error(response).await);
+                return Err(remote_error(response, None).await);
             }
             // The status is the server's own, its mode included: this handle's
             // mode is what `Splash::mode` reports.

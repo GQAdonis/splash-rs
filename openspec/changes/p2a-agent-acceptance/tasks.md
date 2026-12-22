@@ -16,7 +16,7 @@ Predecessor: p2a-chat-gateway. Executable behavior authoring begins only after c
 
 ## 2. Observe real effects under binding 4
 
-- [ ] 2.1 Isolate validation and expose bounded media and private error observations (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)
+- [x] 2.1 Isolate validation and expose bounded media and private error observations (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)
 - [ ] 2.2 Connect independent observers, fault controls and request comparisons to the live journeys (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)
 - [ ] 2.3 Bind observation provenance, loss accounting and cleanup to the packet and operator guides (SCHEMA-1, MEDIA-1, HOST-1, WIRE-1)
 
