@@ -10,6 +10,7 @@ use tokio::time::Instant;
 
 use crate::error::EngineError;
 use crate::observation::{Observer, Outbound};
+use crate::request::Retention;
 
 /// A full-grid image and its ordered run of merged placeholders. The caller
 /// supplies the digest of the prepared image, never a client-provided key.
@@ -54,17 +55,23 @@ impl GenerationImage {
     }
 }
 
+/// Upgrading the weak reference acquires both bytes and charge in one step.
+pub(crate) struct PixelSource {
+    pub(crate) bytes: Vec<u8>,
+    _retention: Retention,
+}
+
 /// The writer upgrades one image at a time. Queued responses cannot keep
 /// a cancelled request's large buffers alive.
 pub(crate) struct PixelBody {
-    source: Weak<Vec<u8>>,
+    source: Weak<PixelSource>,
     cancelled: Arc<AtomicBool>,
     outstanding: Arc<AtomicUsize>,
     deadline: Option<Instant>,
 }
 
 impl PixelBody {
-    pub(crate) fn acquire(&self) -> Option<Arc<Vec<u8>>> {
+    pub(crate) fn acquire(&self) -> Option<Arc<PixelSource>> {
         if self.cancelled.load(Ordering::Acquire)
             || self.deadline.is_some_and(|deadline| Instant::now() >= deadline)
         {
@@ -79,7 +86,7 @@ impl PixelBody {
 }
 
 pub(crate) struct Pixels {
-    sources: Vec<Arc<Vec<u8>>>,
+    sources: Vec<Arc<PixelSource>>,
     cancelled: Arc<AtomicBool>,
     outstanding: Arc<AtomicUsize>,
     deadline: Option<Instant>,
@@ -90,9 +97,15 @@ impl Pixels {
         images: Vec<GenerationImage>,
         cancelled: Arc<AtomicBool>,
         deadline: Option<Instant>,
+        retention: &Retention,
     ) -> Self {
         Self {
-            sources: images.into_iter().map(|image| Arc::new(image.pixels)).collect(),
+            sources: images.into_iter().map(|image| {
+                Arc::new(PixelSource {
+                    bytes: image.pixels,
+                    _retention: retention.clone(),
+                })
+            }).collect(),
             cancelled,
             outstanding: Arc::new(AtomicUsize::new(0)),
             deadline,
@@ -120,7 +133,7 @@ impl Pixels {
         let mut replies = Vec::with_capacity(request.spans.len());
         for span in request.spans {
             let source = self.sources.get(span as usize).ok_or_else(invalid_pixels)?;
-            let prefix = ImagePixels::prefix(request.request_id, span, source.len())
+            let prefix = ImagePixels::prefix(request.request_id, span, source.bytes.len())
                 .map_err(|_| invalid_pixels())?;
             let mut reply = Outbound::new(prefix, observer.clone());
             reply.pixels = Some(PixelBody {

@@ -8,6 +8,7 @@ use splash_protocol::{FrameHeader, FrameType};
 
 use crate::masks::Delivery;
 use crate::pixels::PixelBody;
+use crate::request::Retention;
 
 /// A trusted in-process observer attached to one generation. Receives the
 /// payload without the header at read or after successful write. Read and
@@ -31,11 +32,13 @@ pub(crate) struct Outbound {
     pub(crate) delivery: Option<Arc<Delivery>>,
     pub(crate) pixels: Option<PixelBody>,
     pub(crate) observer: Observer,
+    /// A queued or partially written request or mask may outlive its route.
+    pub(crate) _retention: Retention,
 }
 
 impl Outbound {
     pub(crate) fn new(bytes: Vec<u8>, observer: Observer) -> Self {
-        Self { bytes, delivery: None, pixels: None, observer }
+        Self { bytes, delivery: None, pixels: None, observer, _retention: None }
     }
 
     pub(crate) fn written(mut self, rgb: Option<&[u8]>) {

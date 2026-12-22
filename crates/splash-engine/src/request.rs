@@ -15,6 +15,8 @@ use crate::masks::MaskProvider;
 use crate::observation::FrameObserver;
 use crate::pixels::GenerationImage;
 
+pub(crate) type Retention = Option<Arc<dyn Send + Sync>>;
+
 /// Optional request-local generation controls for [`crate::ProcessEngine::submit_with`].
 /// The default submits plain text. Each request owns its own mutable matcher.
 #[derive(Default)]
@@ -33,6 +35,10 @@ pub struct GenerationOptions {
     pub ignore_end_of_sequence: bool,
     /// Trusted in-process observation of this request only.
     pub observer: Option<Arc<dyn FrameObserver>>,
+    /// Optional host reservation. The last owner releases it after the route,
+    /// workers and input-bearing writes have dropped their buffers. Its
+    /// destructor must be nonblocking. Nothing is sent over the pipe.
+    pub retention: Option<Arc<dyn Send + Sync>>,
 }
 
 /// One generation request. Image and constraint controls travel separately.

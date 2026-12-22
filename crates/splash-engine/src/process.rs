@@ -369,7 +369,7 @@ async fn write_frames(
         };
         // Once the header starts, the complete body is owed even if the
         // route is cancelled. No other frame can interleave with these writes.
-        let rgb = pixels.as_deref().map(Vec::as_slice);
+        let rgb = pixels.as_deref().map(|source| source.bytes.as_slice());
         let write = async {
             stdin.write_all(&frame.bytes).await?;
             if let Some(rgb) = rgb {

@@ -9,11 +9,11 @@ publish.workspace = true
 
 [features]
 default = ["managed", "attach"]
-managed = ["dep:splash-engine", "dep:splash-chat"]
+managed = ["dep:splash-engine"]
 attach = ["dep:reqwest"]
 
 [dependencies]
-splash-chat = { workspace = true, optional = true }
+splash-chat.workspace = true
 splash-engine = { workspace = true, optional = true }
 futures.workspace = true
 rand.workspace = true

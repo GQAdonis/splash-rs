@@ -1,50 +1,159 @@
-//! One managed request: the conversions into the chat layer and the engine,
-//! and the task that turns the engine's tokens into text events.
+//! A Managed invocation shares one capacity slot, absolute deadline and
+//! cancellation signal across preparation, native dispatch and validation.
 
-use futures::StreamExt;
-use splash_chat::{ChatError, ResolvedSampling, StreamDecoder};
-use splash_engine::{EngineError, Finish, RequestEvent, RequestStream, Sampling};
+mod prepare;
+mod project;
+
+use std::num::NonZeroUsize;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use splash_chat::{ChatError, ModelFiles, ResolvedSampling};
+use splash_engine::{Engine, EngineError, EngineState, ProcessEngine, ReadyInfo, Sampling};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
+use tokio::time::Instant;
 
 use crate::error::{BUSY_RETRY_SECONDS, Error};
-use crate::stream::EventSender;
-use crate::types::{
-    ChatRequest, Completion, Event, FinishReason, Message, Role, SamplingOptions, Timings, Usage,
-};
+use crate::home::blocking;
+use crate::observation::{Hooks, Observation, WorkerStage};
+use crate::stream::{ChatStream, deadline_error};
+use crate::{ChatRequest, Event, PatternLimits};
 
-/// The request as the chat layer reads it.
-pub(crate) fn to_chat_request(request: ChatRequest) -> splash_chat::ChatRequest {
-    splash_chat::ChatRequest {
-        model: request.model.unwrap_or_default(),
-        messages: request.messages.into_iter().map(to_chat_message).collect(),
-        max_tokens: request.max_tokens,
-        sampling: to_chat_sampling(request.sampling),
+pub(crate) struct Generation {
+    model: Arc<prepare::Model>,
+    capacity: Arc<Semaphore>,
+    limits: PatternLimits,
+}
+
+impl Generation {
+    pub(crate) fn new(
+        files: ModelFiles,
+        salt: u128,
+        pending: NonZeroUsize,
+        limits: PatternLimits,
+    ) -> Self {
+        Self {
+            model: Arc::new(prepare::Model::new(files, salt)),
+            capacity: Arc::new(Semaphore::new(pending.get().min(Semaphore::MAX_PERMITS))),
+            limits,
+        }
+    }
+
+    pub(crate) async fn start(
+        &self,
+        engine: &ProcessEngine,
+        ready: ReadyInfo,
+        mut request: ChatRequest,
+        deadline: Instant,
+    ) -> Result<ChatStream, Error> {
+        // Bound jobs before even the first decode. A cancelled worker still
+        // counts until its CPU work, input and active writes have gone away.
+        let permit = Arc::clone(&self.capacity)
+            .try_acquire_owned()
+            .map_err(|_| Error::EngineBusy { retry_after_seconds: BUSY_RETRY_SECONDS })?;
+        let job = Arc::new(Job {
+            permit: Some(permit),
+            hooks: std::mem::take(&mut request.hooks),
+            deadline,
+            cancelled: Arc::new(AtomicBool::new(false)),
+            limits: self.limits,
+        });
+        let model = Arc::clone(&self.model);
+        let profile = ready.clone();
+        let mut prepared = job
+            .run(WorkerStage::Prepare, move |job| model.prepare(request, &profile, job))
+            .await?;
+        // A relaunch can change the context or mask geometry. Never submit
+        // bytes prepared for an obsolete Ready profile to the new child.
+        if engine.state() != EngineState::Ready(ready) {
+            return Err(Error::NotReady);
+        }
+        if let Some(reservation) = &job.hooks.reservation {
+            reservation.retain()?;
+        }
+        job.check()?;
+        prepared.options.retention = Some(job.clone());
+        prepared.request.deadline = deadline.saturating_duration_since(Instant::now());
+        let stream = engine
+            .submit_with(prepared.request, prepared.options)
+            .await
+            .map_err(engine_error)?;
+        let request_id = stream.request_id();
+        job.hooks.emit(Observation::Submitted { request_id });
+        tracing::debug!(request_id, "request submitted");
+        Ok(ChatStream::spawn(deadline, move |sender| async move {
+            let result = prepared.output.drive(stream, &sender, &job).await;
+            // Release the engine stream and worker slot before a slow
+            // consumer can delay the terminal notification.
+            drop(job);
+            let _ = sender.send(result.map(Event::Done)).await;
+        }))
     }
 }
 
-fn to_chat_message(message: Message) -> splash_chat::Message {
-    let role = match message.role {
-        Role::System => splash_chat::Role::System,
-        Role::User => splash_chat::Role::User,
-        Role::Assistant => splash_chat::Role::Assistant,
-    };
-    splash_chat::Message::new(role, message.content)
+struct Job {
+    permit: Option<OwnedSemaphorePermit>,
+    hooks: Hooks,
+    deadline: Instant,
+    cancelled: Arc<AtomicBool>,
+    limits: PatternLimits,
 }
 
-fn to_chat_sampling(options: SamplingOptions) -> splash_chat::SamplingOptions {
-    splash_chat::SamplingOptions {
-        temperature: options.temperature,
-        top_p: options.top_p,
-        top_k: options.top_k,
-        min_p: options.min_p,
-        presence_penalty: options.presence_penalty,
-        frequency_penalty: options.frequency_penalty,
-        repetition_penalty: options.repetition_penalty,
-        seed: options.seed,
+impl Job {
+    fn check(&self) -> Result<(), Error> {
+        if Instant::now() >= self.deadline {
+            Err(deadline_error())
+        } else if self.cancelled.load(Ordering::Acquire) {
+            Err(Error::Stopped)
+        } else {
+            Ok(())
+        }
+    }
+
+    /// One blocking task at a time per admitted invocation. Dropping its
+    /// awaiter cannot interrupt synchronous code, so keep the lease in the
+    /// closure and signal cancellation for the next cooperative boundary.
+    async fn run<T, F>(self: &Arc<Self>, stage: WorkerStage, work: F) -> Result<T, Error>
+    where
+        T: Send + 'static,
+        F: FnOnce(&Job) -> Result<T, Error> + Send + 'static,
+    {
+        let mut guard = CancelWorker(Some(self));
+        let job = Arc::clone(self);
+        let result = blocking(move || {
+            job.check()?;
+            job.hooks.emit(Observation::WorkerStarted(stage));
+            let result = work(&job);
+            job.hooks.emit(Observation::WorkerReleased(stage));
+            job.check()?;
+            result
+        }).await;
+        guard.0 = None;
+        result?
+    }
+}
+
+struct CancelWorker<'a>(Option<&'a Job>);
+
+impl Drop for CancelWorker<'_> {
+    fn drop(&mut self) {
+        if let Some(job) = self.0 {
+            job.cancelled.store(true, Ordering::Release);
+            job.hooks.emit(Observation::CancelRequested);
+        }
+    }
+}
+
+impl Drop for Job {
+    fn drop(&mut self) {
+        drop(self.hooks.reservation.take());
+        drop(self.permit.take());
+        self.hooks.emit(Observation::CapacityReleased);
     }
 }
 
 /// The sampling of an engine request; the seed travels beside it.
-pub(crate) fn to_engine_sampling(sampling: ResolvedSampling) -> Sampling {
+fn to_engine_sampling(sampling: ResolvedSampling) -> Sampling {
     Sampling {
         temperature: sampling.temperature,
         top_p: sampling.top_p,
@@ -66,6 +175,15 @@ pub(crate) fn chat_start_error(error: &ChatError) -> Error {
 /// A chat layer failure while a request is prepared or decoded.
 pub(crate) fn chat_request_error(error: ChatError) -> Error {
     match error {
+        ChatError::DocumentUnavailable => Error::DocumentUnavailable,
+        ChatError::ConstraintFailed => Error::ConstraintFailed,
+        ChatError::OutputValidationFailed => Error::OutputValidationFailed,
+        ChatError::InvalidOutput { .. } => Error::InvalidOutput,
+        ChatError::MediaCancelled => Error::Stopped,
+        source @ ChatError::SourcePixels { .. } => Error::InvalidRequest {
+            field: "messages".to_owned(),
+            message: source.to_string(),
+        },
         ChatError::InvalidMessages { reason } => Error::InvalidRequest {
             field: "messages".to_owned(),
             message: reason.to_owned(),
@@ -127,92 +245,5 @@ pub(crate) fn engine_error(error: EngineError) -> Error {
         | EngineError::ReadyTimeout { .. }) => Error::Start {
             message: other.to_string(),
         },
-    }
-}
-
-fn to_completion(completion: splash_engine::Completion) -> Completion {
-    Completion {
-        finish_reason: match completion.finish {
-            Finish::Stop => FinishReason::Stop,
-            Finish::Length => FinishReason::Length,
-            Finish::Cancelled => FinishReason::Cancelled,
-        },
-        usage: Usage {
-            prompt_tokens: completion.prompt_tokens,
-            completion_tokens: completion.completion_tokens,
-        },
-        timings: Timings {
-            prefill_micros: completion.prefill_micros,
-            decode_micros: completion.decode_micros,
-            wall_micros: completion.wall_micros,
-        },
-    }
-}
-
-/// Reads one request's engine events and sends them on as text events until
-/// the request ends or its consumer is gone. Returning drops the engine
-/// stream, which cancels a request that has not ended.
-pub(crate) async fn pump(
-    mut stream: RequestStream,
-    mut decoder: StreamDecoder,
-    sender: EventSender,
-) {
-    let request_id = stream.request_id();
-    loop {
-        // Both branches are cancellation-safe: `closed` holds no data and the
-        // engine stream keeps an event until a poll returns it.
-        let event = tokio::select! {
-            biased;
-            () = sender.closed() => {
-                tracing::debug!(request_id, "the consumer dropped the stream; cancelling");
-                return;
-            }
-            event = stream.next() => event,
-        };
-        match event {
-            Some(RequestEvent::Started {
-                matched_prompt_tokens,
-            }) => {
-                tracing::debug!(request_id, matched_prompt_tokens, "request started");
-            }
-            Some(RequestEvent::Tokens(tokens)) => match decoder.push(&tokens) {
-                Ok(text) if text.is_empty() => {}
-                Ok(text) => {
-                    if sender.send(Ok(Event::Content(text))).await.is_err() {
-                        return;
-                    }
-                }
-                Err(error) => {
-                    let _ = sender.send(Err(chat_request_error(error))).await;
-                    return;
-                }
-            },
-            Some(RequestEvent::Done(completion)) => {
-                let tail = decoder.finish();
-                if !tail.is_empty() && sender.send(Ok(Event::Content(tail))).await.is_err() {
-                    return;
-                }
-                tracing::debug!(
-                    request_id,
-                    prompt_tokens = completion.prompt_tokens,
-                    completion_tokens = completion.completion_tokens,
-                    prefill_micros = completion.prefill_micros,
-                    decode_micros = completion.decode_micros,
-                    "request done"
-                );
-                let _ = sender.send(Ok(Event::Done(to_completion(completion)))).await;
-                return;
-            }
-            Some(RequestEvent::Failed(error)) => {
-                let error = engine_error(error);
-                tracing::debug!(request_id, code = error.code(), "request failed");
-                let _ = sender.send(Err(error)).await;
-                return;
-            }
-            None => {
-                let _ = sender.send(Err(Error::Stopped)).await;
-                return;
-            }
-        }
     }
 }

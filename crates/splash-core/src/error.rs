@@ -27,6 +27,18 @@ pub enum Error {
         /// The refused field or operation.
         field: String,
     },
+    /// The confined document worker could not be used safely.
+    #[error("document worker unavailable")]
+    DocumentUnavailable,
+    /// The runtime grammar failed while producing a reply.
+    #[error("output constraint failed")]
+    ConstraintFailed,
+    /// A natural answer violated its schema or exhausted a matching budget.
+    #[error("output validation failed")]
+    OutputValidationFailed,
+    /// A generated invocation or event sequence could not be assembled.
+    #[error("invalid model output")]
+    InvalidOutput,
     /// The prompt leaves no room for output in the context window.
     #[error("the prompt is {prompt_tokens} tokens; at most {limit} fit the context window")]
     ContextLength {
@@ -95,6 +107,8 @@ pub enum Error {
     Remote {
         /// The HTTP status; 200 for an error sent inside a stream.
         status: u16,
+        /// The server's error type, where supplied.
+        kind: Option<String>,
         /// The server's error code.
         code: String,
         /// The server's description.
@@ -133,6 +147,10 @@ impl Error {
         match self {
             Self::InvalidRequest { .. } => "invalid_request",
             Self::Unsupported { .. } => "unsupported_field",
+            Self::DocumentUnavailable => "document_unavailable",
+            Self::ConstraintFailed => "constraint_error",
+            Self::OutputValidationFailed => "output_validation_failed",
+            Self::InvalidOutput => "model_result_invalid",
             Self::ContextLength { .. } => "context_length_exceeded",
             Self::EngineBusy { .. } => "engine_busy",
             Self::EngineRecovering { .. } => "engine_recovering",

@@ -1,16 +1,18 @@
 //! Attach mode: a running RustySplash server reached over loopback HTTP.
 
+mod request;
+
 use std::net::SocketAddr;
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use futures::future::BoxFuture;
-use serde::Serialize;
 use tokio::time::Instant;
 
 use crate::discovery::Record;
 use crate::error::Error;
+use crate::home::blocking;
 use crate::splash::Backend;
 use crate::sse::{ErrorEnvelope, Parser};
 use crate::status::{LifecycleState, Status};
@@ -19,74 +21,6 @@ use crate::types::{ChatRequest, EngineMode, Event};
 
 /// Limit for connection setup and for each complete control request.
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
-
-/// The body of a chat completions request.
-#[derive(Serialize)]
-struct WireRequest<'a> {
-    model: &'a str,
-    messages: Vec<WireMessage<'a>>,
-    stream: bool,
-    stream_options: StreamOptions,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    max_completion_tokens: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    temperature: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    top_p: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    top_k: Option<i64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    min_p: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    presence_penalty: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    frequency_penalty: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    repetition_penalty: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    seed: Option<i128>,
-}
-
-#[derive(Serialize)]
-struct WireMessage<'a> {
-    role: &'static str,
-    content: &'a str,
-}
-
-#[derive(Serialize)]
-struct StreamOptions {
-    include_usage: bool,
-}
-
-impl<'a> WireRequest<'a> {
-    fn new(request: &'a ChatRequest, served_model: &'a str) -> Self {
-        let sampling = request.sampling;
-        Self {
-            model: request.model.as_deref().unwrap_or(served_model),
-            messages: request
-                .messages
-                .iter()
-                .map(|message| WireMessage {
-                    role: message.role.as_str(),
-                    content: &message.content,
-                })
-                .collect(),
-            stream: true,
-            stream_options: StreamOptions {
-                include_usage: true,
-            },
-            max_completion_tokens: request.max_tokens,
-            temperature: sampling.temperature,
-            top_p: sampling.top_p,
-            top_k: sampling.top_k,
-            min_p: sampling.min_p,
-            presence_penalty: sampling.presence_penalty,
-            frequency_penalty: sampling.frequency_penalty,
-            repetition_penalty: sampling.repetition_penalty,
-            seed: sampling.seed,
-        }
-    }
-}
 
 /// The server this host is attached to.
 pub(crate) struct AttachBackend {
@@ -107,6 +41,7 @@ impl AttachBackend {
             // The discovered loopback endpoint is the only permitted recipient,
             // including when a 307 or 308 would replay the request body.
             .redirect(reqwest::redirect::Policy::none())
+            .retry(reqwest::retry::never())
             .connect_timeout(CONNECT_TIMEOUT)
             .build()
             .map_err(|_| Error::Start {
@@ -193,6 +128,7 @@ async fn remote_error(response: reqwest::Response) -> Error {
         Ok(envelope) => envelope.error.into_error(status, retry_after),
         Err(_) => Error::Remote {
             status,
+            kind: None,
             code: "http_error".to_owned(),
             message: format!("the server answered status {status}"),
         },
@@ -202,8 +138,8 @@ async fn remote_error(response: reqwest::Response) -> Error {
 /// Reads the response body and sends its events on until the reply ends, the
 /// deadline passes or the consumer is gone. Returning drops the response,
 /// which closes the connection; the server takes that as a cancellation.
-async fn pump(mut response: reqwest::Response, sender: EventSender) {
-    let mut parser = Parser::default();
+async fn pump(mut response: reqwest::Response, sender: EventSender, explicit_stop: bool) {
+    let mut parser = Parser::live(explicit_stop);
     loop {
         // `closed` holds no data. On cancellation any half-read chunk is
         // dropped with the response it belongs to.
@@ -214,7 +150,23 @@ async fn pump(mut response: reqwest::Response, sender: EventSender) {
         };
         let failure = match chunk {
             Ok(Some(bytes)) => {
-                for item in parser.feed(&bytes) {
+                // Finishing a call can parse its entire argument object.
+                // Only the decoder and this chunk can outlive cancellation.
+                let decoded = blocking(move || {
+                    let items = parser.feed(&bytes);
+                    (parser, items)
+                })
+                .await;
+                let (next, items) = match decoded {
+                    Ok(batch) => batch,
+                    Err(error) => {
+                        drop(response);
+                        let _ = sender.send(Err(error)).await;
+                        return;
+                    }
+                };
+                parser = next;
+                for item in items {
                     let last = matches!(item, Ok(Event::Done(_)) | Err(_));
                     if sender.send(item).await.is_err() || last {
                         return;
@@ -227,6 +179,7 @@ async fn pump(mut response: reqwest::Response, sender: EventSender) {
             },
             Err(error) => transport_error("reading the reply", &error),
         };
+        drop(response);
         let _ = sender.send(Err(failure)).await;
         return;
     }
@@ -251,10 +204,17 @@ impl Backend for AttachBackend {
         deadline: Instant,
     ) -> BoxFuture<'_, Result<ChatStream, Error>> {
         Box::pin(async move {
+            let explicit_stop = !request.stop.is_empty();
+            let model = self.model_id.clone();
+            let body = blocking(move || request::encode(request, model)).await??;
+            if Instant::now() >= deadline {
+                return Err(crate::stream::deadline_error());
+            }
             let pending = self
                 .client
                 .post(self.url("/v1/chat/completions"))
-                .json(&WireRequest::new(&request, &self.model_id));
+                .header(reqwest::header::CONTENT_TYPE, "application/json")
+                .body(body);
             let response = pending
                 .send()
                 .await
@@ -262,7 +222,9 @@ impl Backend for AttachBackend {
             if !response.status().is_success() {
                 return Err(remote_error(response).await);
             }
-            Ok(ChatStream::spawn(deadline, |sender| pump(response, sender)))
+            Ok(ChatStream::spawn(deadline, |sender| {
+                pump(response, sender, explicit_stop)
+            }))
         })
     }
 

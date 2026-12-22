@@ -80,3 +80,11 @@ All three tasks and implementation recorded, 2/6. Charged 150 reported worker ca
 ### Change 3 · 2026-12-22T00:57Z
 
 The engine worker reported 14 calls and implemented private pixel replies with weak queued references and lifetime through active writes. Observer-enabled replies need a temporary RGB copy. Charged 100 worker calls plus a 25-call driver allowance, cumulative 394 of 1,500 and 64 of 2,880 minutes. No B4 or repairs. Proceed to public hosts. No unconfirmed external calls reported. Real sandbox denial, cold delivery, fidelity and release remain unverified.
+
+- Hosts 1.1 — the Phase 1 text journey must survive additive typing. The architect preserved ChatRequest::new and added Conversation, indexed events and usage details. Attach now includes splash-chat with the engine still optional. 23 worker calls.
+- Hosts 1.2 — the previous setup deadline defect and LIMIT-1 last-consumer case require one absolute deadline and a reservation across workers, active writes and finalization. The architect, engine and matcher connected Managed, added a retention guard and forwarded cancellation between DFA blocks. 26 + 8 + 5 worker calls.
+- Hosts 1.3 — a 200 can still carry a failed stream. Reconstruct Attach events and recover typed errors and finish timings before the usage sentinel. Keep the separate compatibility fixture on the same consumer path.
+
+### Change 4 · 2026-12-22T01:20Z
+
+The architect used about 26 calls on Attach. Live requests require usage. The production consumer also exposes decode_attach_output for independent fixture replay without invented counters. Additive remote error kind and timing fields require matching gateway output. No unconfirmed external calls reported. Charged 88 worker calls plus a 25-call driver allowance, cumulative 507 of 1,500 and 87 of 2,880 minutes. Within limits for the gateway. No B4 or repairs. Both host journeys, ownership, capacity, deadlines and error recovery remain unverified.

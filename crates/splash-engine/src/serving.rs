@@ -205,13 +205,23 @@ impl Serving {
             None
         } else {
             let cancelled = Arc::clone(cancel_work.get_or_insert_default());
-            Some(Pixels::new(options.images, cancelled, deadline))
+            Some(Pixels::new(options.images, cancelled, deadline, &options.retention))
         };
         let (producer, stream) = stream::channel(request_id, controls.clone(), cancel_work);
-        self.outbox.push_back(Outbound::new(frame, options.observer.clone()));
+        let mut outbound = Outbound::new(frame, options.observer.clone());
+        outbound._retention = options.retention.clone();
+        self.outbox.push_back(outbound);
         self.routes.insert(
             request_id,
-            Route::new(producer, prompt_tokens, max_output_tokens, masks, pixels, options.observer),
+            Route::new(
+                producer,
+                prompt_tokens,
+                max_output_tokens,
+                masks,
+                pixels,
+                options.observer,
+                options.retention,
+            ),
         );
         if self.next_probe_at.is_none() && !self.probe_unanswered {
             self.next_probe_at = Some(now + LIVENESS_INTERVAL);
@@ -347,7 +357,7 @@ impl Serving {
         let masks = route.masks.as_mut().ok_or_else(|| {
             "a mask was requested for an unconstrained request".to_owned()
         })?;
-        if let Err(error) = masks.start(request, received, geometry, workers, limit) {
+        if let Err(error) = masks.start(request, received, geometry, workers, limit, &route.retention) {
             self.provider_failed(id, error);
         }
         Ok(())
@@ -383,6 +393,7 @@ impl Serving {
                     observer: route.observer.clone(),
                     delivery: Some(reply.delivery),
                     pixels: None,
+                    _retention: route.retention.clone(),
                 };
                 if let Some(first_pixel) = self.outbox.iter().position(|item| item.pixels.is_some()) {
                     self.outbox.insert(first_pixel, frame);

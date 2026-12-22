@@ -10,7 +10,7 @@ use futures::future::BoxFuture;
 use serde_json::Value;
 use splash_chat::ModelFiles;
 use splash_engine::{
-    Engine, EngineConfig, EngineError, EngineState, GenerationRequest, Priority, ProcessEngine,
+    Engine, EngineConfig, EngineError, EngineState, ProcessEngine,
     ReadyInfo, Shutdown,
 };
 use tokio::sync::watch;
@@ -18,10 +18,7 @@ use tokio::time::Instant;
 
 use crate::discovery::Owner;
 use crate::error::Error;
-use crate::generate::{
-    chat_request_error, chat_start_error, engine_error, engine_start_error, pump,
-    to_chat_request, to_engine_sampling,
-};
+use crate::generate::{Generation, chat_start_error, engine_error, engine_start_error};
 use crate::home::blocking;
 use crate::locate;
 use crate::salt;
@@ -42,6 +39,8 @@ pub(crate) struct ManagedSettings {
     pub(crate) max_context: Option<u32>,
     /// Maximum requests in flight, including those awaiting the first token.
     pub(crate) pending_limit: NonZeroUsize,
+    /// Operator policy shared by all validations on this host.
+    pub(crate) pattern_limits: crate::PatternLimits,
     /// Memory budget in bytes; `None` lets the engine plan it.
     pub(crate) max_memory_bytes: Option<u64>,
     /// Further engine arguments.
@@ -56,9 +55,8 @@ pub(crate) struct ManagedSettings {
 pub(crate) struct ManagedBackend {
     engine: ProcessEngine,
     state: watch::Receiver<EngineState>,
-    model: Arc<ModelFiles>,
+    generation: Generation,
     model_id: String,
-    salt: u128,
     /// Publish and remove on the blocking pool under the same mutex. A
     /// cancelled caller cannot release ownership mid-write.
     owner: Arc<Mutex<Option<Owner>>>,
@@ -127,17 +125,21 @@ impl ManagedBackend {
         Ok(Self {
             state: engine.subscribe(),
             engine,
-            model: Arc::new(prepared.model),
+            generation: Generation::new(
+                prepared.model,
+                prepared.salt,
+                settings.pending_limit,
+                settings.pattern_limits,
+            ),
             model_id: settings.model_id,
-            salt: prepared.salt,
             owner: Arc::new(Mutex::new(Some(settings.owner))),
         })
     }
 
-    /// The context the engine serves now, or why it takes no request.
-    fn ready_context(&self) -> Result<u32, Error> {
+    /// Snapshot Ready before leaving the async task for prompt preparation.
+    fn ready(&self) -> Result<ReadyInfo, Error> {
         match &*self.state.borrow() {
-            EngineState::Ready(info) => Ok(info.max_context_tokens),
+            EngineState::Ready(info) => Ok(info.clone()),
             EngineState::Starting { .. } => Err(Error::NotReady),
             EngineState::Recovering { .. } => Err(Error::EngineRecovering {
                 retry_after_seconds: self.engine.retry_after_seconds(),
@@ -239,37 +241,9 @@ impl Backend for ManagedBackend {
         deadline: Instant,
     ) -> BoxFuture<'_, Result<ChatStream, Error>> {
         Box::pin(async move {
-            let max_context_tokens = self.ready_context()?;
-            let model = Arc::clone(&self.model);
-            let chat_request = to_chat_request(request);
-            let prepared = blocking(move || model.prepare(&chat_request))
-                .await?
-                .map_err(chat_request_error)?;
-            let max_output_tokens = prepared
-                .output_budget(max_context_tokens)
-                .map_err(chat_request_error)?;
-            let prompt_tokens = prepared.tokens.len();
-            let generation = GenerationRequest {
-                prompt_tokens: prepared.tokens,
-                max_output_tokens,
-                sampling: to_engine_sampling(prepared.sampling),
-                seed: prepared.sampling.seed,
-                generation_prompt_tokens: prepared.generation_prompt_tokens,
-                head_tokens: prepared.head_tokens,
-                cache_salt: self.salt,
-                deadline: deadline.saturating_duration_since(Instant::now()),
-                priority: Priority::Normal,
-            };
-            let stream = self.engine.submit(generation).await.map_err(engine_error)?;
-            tracing::debug!(
-                request_id = stream.request_id(),
-                prompt_tokens,
-                max_output_tokens,
-                "request submitted"
-            );
-            Ok(ChatStream::spawn(deadline, |sender| {
-                pump(stream, self.model.stream_decoder(), sender)
-            }))
+            self.generation
+                .start(&self.engine, self.ready()?, request, deadline)
+                .await
         })
     }
 

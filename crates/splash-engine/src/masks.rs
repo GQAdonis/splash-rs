@@ -12,6 +12,7 @@ use tokio::time::Instant;
 
 use crate::budgets::MASK_WAIT;
 use crate::error::EngineError;
+use crate::request::Retention;
 
 /// Request-local matcher. Calls are serialized on the blocking pool.
 /// Implementations must poll cancellation between bounded steps, including
@@ -146,9 +147,16 @@ struct Pending {
 pub(crate) struct Answer {
     pub(crate) request_id: u64,
     mask_request_id: u64,
+    frame: Result<Vec<u8>, MaskError>,
+    state: WorkerState,
+}
+
+/// Move as a unit through the blocking queue, computation and join result.
+/// Cancellation can remove the route before any of those owners finishes.
+struct WorkerState {
     provider: Box<dyn MaskProvider>,
     commits: Vec<u32>,
-    frame: Result<Vec<u8>, MaskError>,
+    _retention: Retention,
 }
 
 pub(crate) struct Reply {
@@ -192,6 +200,7 @@ impl Masks {
         geometry: Geometry,
         workers: &mut JoinSet<Answer>,
         limit: usize,
+        retention: &Retention,
     ) -> Result<(), EngineError> {
         if self.cancelled.load(Ordering::Acquire) {
             return Ok(());
@@ -209,8 +218,11 @@ impl Masks {
         if workers.len() >= limit || Instant::now() >= deadline {
             return Err(unavailable());
         }
-        let mut provider = self.provider.take().ok_or_else(invalid)?;
-        let mut commits = std::mem::take(&mut self.commits);
+        let mut state = WorkerState {
+            provider: self.provider.take().ok_or_else(invalid)?,
+            commits: std::mem::take(&mut self.commits),
+            _retention: retention.clone(),
+        };
         let delivery = Arc::new(Delivery {
             deadline,
             cancelled: Arc::clone(&self.cancelled),
@@ -222,9 +234,9 @@ impl Masks {
             let frame = if live.stale() {
                 Err(MaskError)
             } else {
-                provider
+                state.provider
                     .compute(MaskInput {
-                        committed: &commits,
+                        committed: &state.commits,
                         simulation_tokens: &request.simulation_tokens,
                         parents: &request.parents,
                         words_per_mask: geometry.width(),
@@ -238,13 +250,12 @@ impl Masks {
                         geometry.encode(&request, masks)
                     })
             };
-            commits.clear();
+            state.commits.clear();
             Answer {
                 request_id: request.request_id,
                 mask_request_id: id,
-                provider,
-                commits,
                 frame,
+                state,
             }
         });
         self.pending = Some(Pending { id, task: Some(task), delivery });
@@ -267,9 +278,9 @@ impl Masks {
         if pending.delivery.stale() {
             return Err(unavailable());
         }
-        self.provider = Some(answer.provider);
+        self.provider = Some(answer.state.provider);
         if self.commits.is_empty() {
-            self.commits = answer.commits;
+            self.commits = answer.state.commits;
         }
         let frame = answer.frame.map_err(|_| invalid())?;
         Ok(Some(Reply {

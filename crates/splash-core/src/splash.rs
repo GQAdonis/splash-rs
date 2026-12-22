@@ -5,7 +5,6 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use std::time::Duration;
 
-use futures::StreamExt;
 use futures::future::BoxFuture;
 use tokio::time::{Instant, sleep};
 
@@ -13,7 +12,8 @@ use crate::builder::SplashBuilder;
 use crate::error::Error;
 use crate::status::Status;
 use crate::stream::{ChatStream, before_deadline};
-use crate::types::{ChatOutput, ChatRequest, EngineMode, Event};
+use crate::types::{ChatOutput, ChatRequest, EngineMode};
+use crate::Observation;
 
 /// What an engine mode provides to the handle.
 pub(crate) trait Backend: Send + Sync {
@@ -125,8 +125,17 @@ impl Splash {
             .deadline
             .map_or(default, |requested| requested.min(default));
         let expiry = sleep(budget);
+        let observer = request.hooks.observer.clone();
+        request.hooks.emit(Observation::Started {
+            mode: self.mode(),
+            deadline: expiry.deadline().into_std(),
+        });
         let setup = self.inner.backend.chat_stream(request, expiry.deadline());
-        before_deadline(expiry, setup).await?
+        let stream = before_deadline(expiry, setup).await??;
+        if let Some(observer) = observer {
+            observer.observe(Observation::StreamReady);
+        }
+        Ok(stream)
     }
 
     /// Runs a chat request to its end and returns the whole reply.
@@ -136,20 +145,7 @@ impl Splash {
     /// Everything [`Splash::chat_stream`] returns, and any error the stream
     /// ends with.
     pub async fn chat(&self, request: ChatRequest) -> Result<ChatOutput, Error> {
-        let mut stream = self.chat_stream(request).await?;
-        let mut content = String::new();
-        while let Some(event) = stream.next().await {
-            match event? {
-                Event::Content(text) => content.push_str(&text),
-                Event::Done(completion) => {
-                    return Ok(ChatOutput {
-                        content,
-                        completion,
-                    });
-                }
-            }
-        }
-        Err(Error::Stopped)
+        self.chat_stream(request).await?.into_output().await
     }
 
     /// The engine's state. While a managed engine is ready this asks it for

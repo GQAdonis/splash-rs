@@ -6,6 +6,7 @@ mod dfa;
 mod meter;
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread::{self, ThreadId};
 
 use dfa::Dfa;
@@ -79,6 +80,9 @@ pub enum PatternError {
     /// One search reached its deadline.
     #[error("schema pattern search timed out")]
     Timeout,
+    /// The host cancelled the validation independently of either pattern limit.
+    #[error("schema pattern validation cancelled")]
+    Cancelled,
     /// The running total exceeded the matching-thread CPU allowance.
     #[error("schema pattern CPU limit exceeded")]
     CpuBudget,
@@ -126,6 +130,8 @@ pub enum Event {
     CancelRequested { ordinal: u64, consumed: usize, wall_ns: u64 },
     /// The walk returned by its cancellation path. Its cursor no longer exists.
     Interrupted { ordinal: u64, consumed: usize, wall_ns: u64 },
+    /// The host stopped a dispatched walk before a block could start.
+    HostCancelled { ordinal: u64, consumed: usize, wall_ns: u64 },
     /// The actual charge and decision. A normal but late return reports a timeout
     /// here without claiming an active interruption.
     Charged {
@@ -156,6 +162,7 @@ pub trait Observer: Send + Sync {
 pub struct Budget {
     limits: PatternLimits,
     observer: Option<Arc<dyn Observer>>,
+    cancelled: Option<Arc<AtomicBool>>,
     worker: Option<(ThreadId, Calibration)>,
     searches: u64,
     total_ns: u64,
@@ -169,6 +176,7 @@ impl Budget {
         Self {
             limits,
             observer: None,
+            cancelled: None,
             worker: None,
             searches: 0,
             total_ns: 0,
@@ -185,16 +193,27 @@ impl Budget {
         budget
     }
 
+    /// Cooperate with a one-way host cancellation flag on the blocking worker.
+    /// A host stop cannot stand in for an observed pattern deadline.
+    #[must_use]
+    pub fn with_cancellation(mut self, cancelled: Arc<AtomicBool>) -> Self {
+        self.cancelled = Some(cancelled);
+        self
+    }
+
     /// Consult after the entire schema traversal, including a successful verdict.
     #[must_use]
     pub fn failure(&self) -> Option<PatternError> {
-        self.failure
+        self.failure.or_else(|| {
+            host_cancelled(self.cancelled.as_deref()).then_some(PatternError::Cancelled)
+        })
     }
 
     /// Search once, charging before another search or a verdict can be returned.
     /// Any error invalidates the whole validation.
     pub fn search(&mut self, pattern: &Pattern, input: &str) -> Result<bool, PatternError> {
-        if let Some(error) = self.failure {
+        if let Some(error) = self.failure() {
+            self.failure = Some(error);
             return Err(error);
         }
         let result = self.run(&pattern.0, input);
@@ -214,6 +233,10 @@ impl Budget {
                 calibration
             }
         };
+        let cancelled = self.cancelled.as_deref();
+        if host_cancelled(cancelled) {
+            return Err(PatternError::Cancelled);
+        }
         let ordinal = self.searches.checked_add(1).ok_or(PatternError::Clock)?;
         self.searches = ordinal;
         if let Some(observer) = observer {
@@ -222,6 +245,7 @@ impl Budget {
         let timeout_ns = self.limits.match_timeout_us * NS_PER_US;
         let mut search = Search {
             observer,
+            cancelled,
             ordinal,
             timeout_ns,
             calibration,
@@ -232,8 +256,14 @@ impl Budget {
         emit(observer, Event::Started { ordinal, wall_ns: search.started_ns });
         let result = search.walk(dfa, input.as_bytes())?;
         let wall_ns = wall()?;
-        if let Exit::Interrupted(consumed) = result {
-            emit(observer, Event::Interrupted { ordinal, consumed, wall_ns });
+        match result {
+            Exit::Interrupted(consumed) => {
+                emit(observer, Event::Interrupted { ordinal, consumed, wall_ns });
+            }
+            Exit::HostCancelled(consumed) => {
+                emit(observer, Event::HostCancelled { ordinal, consumed, wall_ns });
+            }
+            Exit::Finished(_) => {}
         }
 
         // Short intervals can be below the measured clock cost. Retain both
@@ -243,10 +273,12 @@ impl Budget {
         let elapsed = wall_ns.checked_sub(search.started_ns).ok_or(PatternError::Clock)?;
         let decision = match result {
             Exit::Interrupted(_) => Err(PatternError::Timeout),
+            Exit::HostCancelled(_) => Err(PatternError::Cancelled),
             Exit::Finished(_) if elapsed >= timeout_ns => Err(PatternError::Timeout),
             Exit::Finished(_) if self.total_ns > self.limits.cpu_budget_us * NS_PER_US => {
                 Err(PatternError::CpuBudget)
             }
+            Exit::Finished(_) if host_cancelled(cancelled) => Err(PatternError::Cancelled),
             Exit::Finished(matched) => Ok(matched),
         };
         emit(observer, Event::Charged {
@@ -267,7 +299,7 @@ impl Drop for Budget {
         emit(self.observer.as_deref(), Event::Closed {
             searches: self.searches,
             total_ns: self.total_ns,
-            failure: self.failure,
+            failure: self.failure(),
         });
     }
 }
@@ -275,10 +307,16 @@ impl Drop for Budget {
 enum Exit {
     Finished(bool),
     Interrupted(usize),
+    HostCancelled(usize),
+}
+
+fn host_cancelled(flag: Option<&AtomicBool>) -> bool {
+    flag.is_some_and(|flag| flag.load(Ordering::Acquire))
 }
 
 struct Search<'a> {
     observer: Option<&'a dyn Observer>,
+    cancelled: Option<&'a AtomicBool>,
     ordinal: u64,
     timeout_ns: u64,
     calibration: Calibration,
@@ -292,6 +330,9 @@ impl Search<'_> {
         let mut state = dfa.initial;
         let mut offset = 0;
         loop {
+            if host_cancelled(self.cancelled) {
+                return Ok(Exit::HostCancelled(offset));
+            }
             let (bytes, rest) = remaining.split_at(remaining.len().min(BLOCK_BYTES));
             let block = Block::Search { ordinal: self.ordinal, offset, bytes: bytes.len() };
             let (step, ns) = measure(self.observer, block, || {

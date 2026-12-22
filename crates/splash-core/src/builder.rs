@@ -26,6 +26,8 @@ pub struct SplashBuilder {
     max_context: Option<u32>,
     #[cfg(feature = "managed")]
     pending_limit: NonZeroUsize,
+    #[cfg(feature = "managed")]
+    pattern_limits: crate::PatternLimits,
     max_memory_bytes: Option<u64>,
     extra_engine_args: Vec<String>,
     home: Option<PathBuf>,
@@ -42,6 +44,8 @@ impl SplashBuilder {
             max_context: None,
             #[cfg(feature = "managed")]
             pending_limit: DEFAULT_PENDING_LIMIT,
+            #[cfg(feature = "managed")]
+            pattern_limits: crate::PatternLimits::default(),
             max_memory_bytes: None,
             extra_engine_args: Vec::new(),
             home: None,
@@ -89,6 +93,15 @@ impl SplashBuilder {
     #[must_use]
     pub fn pending_limit(mut self, limit: NonZeroUsize) -> Self {
         self.pending_limit = limit;
+        self
+    }
+
+    /// Tighten the Managed host's schema search deadline and cumulative
+    /// matching-thread CPU budget. An attached host uses its server's policy.
+    #[cfg(feature = "managed")]
+    #[must_use]
+    pub fn pattern_limits(mut self, limits: crate::PatternLimits) -> Self {
+        self.pattern_limits = limits;
         self
     }
 
@@ -340,6 +353,7 @@ mod start {
                 engine_binary: self.engine_binary,
                 max_context: self.max_context,
                 pending_limit: self.pending_limit,
+                pattern_limits: self.pattern_limits,
                 max_memory_bytes: self.max_memory_bytes,
                 extra_engine_args: self.extra_engine_args,
                 owner,

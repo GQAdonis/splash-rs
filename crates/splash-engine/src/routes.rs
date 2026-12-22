@@ -12,7 +12,7 @@ use crate::error::EngineError;
 use crate::masks::Masks;
 use crate::observation::Observer;
 use crate::pixels::Pixels;
-use crate::request::RequestEvent;
+use crate::request::{RequestEvent, Retention};
 use crate::stream::Producer;
 
 /// The rule an event broke; static text, never content.
@@ -33,6 +33,8 @@ pub(crate) struct Route {
     streamed: u32,
     /// When a Cancel or Stop that was sent must have been answered.
     end_deadline: Option<Instant>,
+    /// Last field so route-owned resources drop before the host charge.
+    pub(crate) retention: Retention,
 }
 
 impl Route {
@@ -43,6 +45,7 @@ impl Route {
         masks: Option<Masks>,
         pixels: Option<Pixels>,
         observer: Observer,
+        retention: Retention,
     ) -> Self {
         Self {
             masks,
@@ -55,6 +58,7 @@ impl Route {
             started: false,
             streamed: 0,
             end_deadline: None,
+            retention,
         }
     }
 

@@ -1,48 +1,60 @@
-//! The server's streamed chat completion, read as it arrives.
-//!
-//! The stream is `text/event-stream`. Each event is one line
-//! `data: <json>` followed by a blank line; the JSON is a
-//! `chat.completion.chunk`, or an object with an `error`. The chunk that holds
-//! `usage` ends the reply, and `data: [DONE]` ends the stream.
+//! One incremental decoder for live Attach streams and trusted recordings.
+//! A finish reason is provisional until the terminal marker. An in-band
+//! error takes precedence over any pending timings or token counts.
+
+mod timing;
 
 use serde::Deserialize;
+use splash_chat::{Output, OutputCollector, OutputDelta, OutputFinish};
 
+use self::timing::{Counts, Metrics, WireTimings};
 use crate::error::{BUSY_RETRY_SECONDS, Error};
-use crate::types::{Completion, Event, FinishReason, Timings, Usage};
+use crate::types::{Completion, Event, FinishReason};
 
-/// The most bytes one event line may hold. A server that sends more is not
-/// speaking this protocol, and its line is not kept.
 const MAX_LINE_BYTES: usize = 1 << 20;
-/// The payload that ends the stream.
-const DONE: &[u8] = b"[DONE]";
-/// The status reported for an error sent inside a stream that began with 200.
 const STREAM_STATUS: u16 = 200;
 
-/// One `data:` payload.
 #[derive(Deserialize)]
 struct Chunk {
-    #[serde(default)]
-    choices: Vec<Choice>,
-    #[serde(default)]
-    usage: Option<Usage>,
-    #[serde(default)]
-    timings: Option<Timings>,
-    #[serde(default)]
+    id: Option<String>,
+    model: Option<String>,
+    created: Option<u64>,
+    object: Option<String>,
+    choices: Option<Vec<Choice>>,
+    usage: Option<Counts>,
+    metrics: Option<Metrics>,
+    timings: Option<WireTimings>,
     error: Option<WireError>,
 }
 
 #[derive(Deserialize)]
 struct Choice {
-    #[serde(default)]
-    delta: Option<Delta>,
-    #[serde(default)]
-    finish_reason: Option<String>,
+    index: usize,
+    delta: Delta,
+    finish_reason: Option<FinishReason>,
 }
 
 #[derive(Deserialize)]
 struct Delta {
-    #[serde(default)]
+    role: Option<String>,
     content: Option<String>,
+    reasoning_content: Option<String>,
+    tool_calls: Option<Vec<Call>>,
+}
+
+#[derive(Deserialize)]
+struct Call {
+    index: usize,
+    id: Option<String>,
+    #[serde(rename = "type")]
+    kind: Option<String>,
+    function: Function,
+}
+
+#[derive(Deserialize)]
+struct Function {
+    name: Option<String>,
+    arguments: Option<String>,
 }
 
 /// The body of a response that is not a success.
@@ -83,7 +95,7 @@ impl WireError {
         }
         let code = self
             .code
-            .or(self.kind)
+            .or_else(|| self.kind.clone())
             .unwrap_or_else(|| "http_error".to_owned());
         // Preserve the response if an older server omitted context counts.
         if let ("context_length_exceeded", Some(prompt_tokens), Some(limit)) =
@@ -93,7 +105,7 @@ impl WireError {
         }
         match (code.as_str(), self.param) {
             ("frontend_overloaded", _) => Error::EngineBusy {
-                retry_after_seconds: delay.unwrap_or(BUSY_RETRY_SECONDS),
+                retry_after_seconds: delay.filter(|n| *n > 0).unwrap_or(BUSY_RETRY_SECONDS),
             },
             ("engine_recovering", _) => Error::EngineRecovering {
                 retry_after_seconds: delay.unwrap_or(1),
@@ -101,6 +113,10 @@ impl WireError {
             ("engine_failed", _) => Error::EngineFailed {
                 reason: "the attached server stopped restarting the engine".to_owned(),
             },
+            ("document_unavailable", _) => Error::DocumentUnavailable,
+            ("constraint_error", _) => Error::ConstraintFailed,
+            ("output_validation_failed", _) => Error::OutputValidationFailed,
+            ("model_result_invalid", _) => Error::InvalidOutput,
             ("not_ready", _) => Error::NotReady,
             ("server_shutdown", _) => Error::Stopped,
             ("invalid_request_error", Some(field)) => Error::InvalidRequest {
@@ -110,6 +126,7 @@ impl WireError {
             ("unsupported_field", Some(field)) => Error::Unsupported { field },
             _ => Error::Remote {
                 status,
+                kind: self.kind,
                 code,
                 message: self.message,
             },
@@ -117,106 +134,223 @@ impl WireError {
     }
 }
 
-/// Splits the response body into lines and turns each event into what the
-/// chat stream yields. After the reply's last item it yields nothing more.
+fn malformed(message: &'static str) -> Error {
+    Error::Remote {
+        status: STREAM_STATUS,
+        kind: None,
+        code: "malformed_stream".to_owned(),
+        message: message.to_owned(),
+    }
+}
+
+#[derive(PartialEq)]
+struct Identity {
+    id: String,
+    model: String,
+    created: u64,
+}
+
+/// The live client always requests usage. A recorded stream can legitimately
+/// omit usage, so replay returns the decoded answer without synthesizing counts.
 #[derive(Default)]
 pub(crate) struct Parser {
     buffer: Vec<u8>,
-    finish_reason: Option<FinishReason>,
+    identity: Option<Identity>,
+    collector: OutputCollector,
+    reason: Option<FinishReason>,
+    timings: Option<WireTimings>,
+    completion: Option<Completion>,
+    output: Option<Output>,
+    replay: bool,
+    explicit_stop: bool,
     finished: bool,
 }
 
 impl Parser {
-    /// Takes the next bytes of the body and returns the items they complete.
+    pub(crate) fn live(explicit_stop: bool) -> Self {
+        Self { explicit_stop, ..Self::default() }
+    }
+
+    /// Buffer raw bytes until the line closes. Check even a complete
+    /// single-chunk line against the limit before allocating for it.
     pub(crate) fn feed(&mut self, bytes: &[u8]) -> Vec<Result<Event, Error>> {
         let mut items = Vec::new();
-        if self.finished {
-            return items;
-        }
-        self.buffer.extend_from_slice(bytes);
-        while let Some(end) = self.buffer.iter().position(|&byte| byte == b'\n') {
-            let line: Vec<u8> = self.buffer.drain(..=end).collect();
-            self.line(trim_line_end(&line), &mut items);
+        for fragment in bytes.split_inclusive(|&byte| byte == b'\n') {
             if self.finished {
-                self.buffer = Vec::new();
-                return items;
+                break;
             }
-        }
-        if self.buffer.len() > MAX_LINE_BYTES {
-            self.fail(&mut items, "an event line is too long");
-            self.buffer = Vec::new();
+            let body = fragment.strip_suffix(b"\n");
+            let piece = body.unwrap_or(fragment);
+            if piece.len() > MAX_LINE_BYTES.saturating_sub(self.buffer.len()) {
+                self.finished = true;
+                items.push(Err(malformed("an event line is too long")));
+                break;
+            }
+            self.buffer.extend_from_slice(piece);
+            if body.is_none() {
+                continue;
+            }
+            let mut line = std::mem::take(&mut self.buffer);
+            let result = self.line(line.strip_suffix(b"\r").unwrap_or(&line), &mut items);
+            line.clear();
+            self.buffer = line;
+            if let Err(error) = result {
+                self.finished = true;
+                items.push(Err(error));
+                break;
+            }
         }
         items
     }
 
-    fn line(&mut self, line: &[u8], items: &mut Vec<Result<Event, Error>>) {
+    fn line(&mut self, line: &[u8], items: &mut Vec<Result<Event, Error>>) -> Result<(), Error> {
         let Some(payload) = line.strip_prefix(b"data:") else {
-            // Blank lines, comments and other fields carry nothing this reads.
-            return;
+            return Ok(());
         };
         let payload = payload.strip_prefix(b" ").unwrap_or(payload);
-        if payload == DONE {
-            self.fail(items, "the stream ended without a usage chunk");
-            return;
+        if payload == b"[DONE]" {
+            return self.end(items);
         }
-        // The parser's own message may quote the payload, so it is not kept.
-        let Ok(chunk) = serde_json::from_slice::<Chunk>(payload) else {
-            self.fail(items, "an event was not a chat completion chunk");
-            return;
-        };
+        // A serde error can quote private data. Keep only our own category.
+        let chunk: Chunk = serde_json::from_slice(payload)
+            .map_err(|_| malformed("invalid chat completion chunk"))?;
         if let Some(error) = chunk.error {
-            items.push(Err(error.into_error(STREAM_STATUS, None)));
-            self.finished = true;
-            return;
+            return Err(error.into_error(STREAM_STATUS, None));
         }
-        for choice in chunk.choices {
-            let content = choice.delta.and_then(|delta| delta.content);
-            if let Some(text) = content.filter(|text| !text.is_empty()) {
-                items.push(Ok(Event::Content(text)));
-            }
-            if let Some(name) = choice.finish_reason {
-                let Some(reason) = finish_reason(&name) else {
-                    self.fail(items, "an event named an unknown finish reason");
-                    return;
-                };
-                self.finish_reason = Some(reason);
-            }
+        let (Some(id), Some(model), Some(created), Some(choices)) =
+            (chunk.id, chunk.model, chunk.created, chunk.choices)
+        else {
+            return Err(malformed("missing reply identity or choices"));
+        };
+        if id.is_empty() || chunk.object.as_deref() != Some("chat.completion.chunk") {
+            return Err(malformed("invalid reply identity"));
+        }
+        let identity = Identity { id, model, created };
+        let start = self.identity.is_none();
+        if self.identity.as_ref().is_some_and(|prior| *prior != identity) {
+            return Err(malformed("reply identity changed"));
+        }
+        if start {
+            self.identity = Some(identity);
         }
         if let Some(usage) = chunk.usage {
-            let Some(finish_reason) = self.finish_reason else {
-                self.fail(items, "usage arrived before a finish reason");
-                return;
+            let Some(finish_reason) = self.reason else {
+                return Err(malformed("usage arrived before finish"));
             };
-            items.push(Ok(Event::Done(Completion {
-                finish_reason,
-                usage,
-                timings: chunk.timings.unwrap_or_default(),
-            })));
-            self.finished = true;
+            if !choices.is_empty() || self.completion.is_some()
+                || (self.timings.is_some() && chunk.timings.is_some())
+            {
+                return Err(malformed("unexpected or repeated usage or timings"));
+            }
+            let timings = self.timings.take().or(chunk.timings)
+                .ok_or_else(|| malformed("missing finish timings"))?;
+            let (usage, timings) = timings.join(usage, chunk.metrics)?;
+            self.completion = Some(Completion { finish_reason, usage, timings });
+            return Ok(());
+        }
+        if self.reason.is_some() || choices.len() != 1 {
+            return Err(malformed("invalid choices or data after finish"));
+        }
+        let choice = choices.into_iter().next().ok_or_else(|| malformed("missing choice"))?;
+        if choice.index != 0 || (chunk.timings.is_some() && choice.finish_reason.is_none()) {
+            return Err(malformed("invalid choice index or early timings"));
+        }
+        let delta = choice.delta;
+        if start {
+            if delta.role.as_deref() != Some("assistant")
+                || delta.content.as_deref() != Some("")
+                || delta.reasoning_content.is_some()
+                || delta.tool_calls.is_some()
+                || choice.finish_reason.is_some()
+            {
+                return Err(malformed("missing initial assistant event"));
+            }
+            return Ok(());
+        }
+        if delta.role.is_some() {
+            return Err(malformed("duplicate assistant event"));
+        }
+        if let Some(text) = delta.reasoning_content.filter(|text| !text.is_empty()) {
+            self.emit(OutputDelta::Reasoning(text), items)?;
+        }
+        if let Some(text) = delta.content.filter(|text| !text.is_empty()) {
+            self.emit(OutputDelta::Content(text), items)?;
+        }
+        for call in delta.tool_calls.into_iter().flatten() {
+            let index = call.index;
+            match (call.id, call.kind.as_deref(), call.function.name) {
+                (Some(id), Some("function"), Some(name)) => {
+                    self.emit(OutputDelta::ToolStart { index, id, name }, items)?;
+                }
+                (None, None, None) if call.function.arguments.is_some() => {}
+                _ => return Err(malformed("inconsistent call identity")),
+            }
+            if let Some(fragment) = call.function.arguments.filter(|text| !text.is_empty()) {
+                self.emit(OutputDelta::ToolArguments { index, fragment }, items)?;
+            }
+        }
+        self.reason = choice.finish_reason;
+        self.timings = chunk.timings;
+        Ok(())
+    }
+
+    fn emit(&mut self, delta: OutputDelta, items: &mut Vec<Result<Event, Error>>) -> Result<(), Error> {
+        // Validate the call stream even for clients which never collect it.
+        // Ordinary streamed text need not be retained a second time.
+        if self.replay || matches!(delta, OutputDelta::ToolStart { .. } | OutputDelta::ToolArguments { .. }) {
+            self.collector.push(&delta).map_err(|_| Error::InvalidOutput)?;
+        }
+        items.push(Ok(Event::from(delta)));
+        Ok(())
+    }
+
+    fn end(&mut self, items: &mut Vec<Result<Event, Error>>) -> Result<(), Error> {
+        let reason = self.reason.ok_or_else(|| malformed("missing finish reason"))?;
+        if self.completion.is_none() {
+            if !self.replay {
+                return Err(malformed("missing usage chunk"));
+            }
+            if self.timings.is_none() {
+                return Err(malformed("missing finish timings"));
+            }
+        }
+        let finish = match reason {
+            FinishReason::ToolCalls => OutputFinish::ToolCalls,
+            FinishReason::Stop if !self.explicit_stop => OutputFinish::Stop,
+            FinishReason::Cancelled if self.replay => return Err(Error::Stopped),
+            // Partial invocations are never executable on an interruption.
+            FinishReason::Stop | FinishReason::Length | FinishReason::Cancelled => OutputFinish::Length,
+        };
+        let output = std::mem::take(&mut self.collector)
+            .finish(finish)
+            .map_err(|_| Error::InvalidOutput)?;
+        if self.replay {
+            self.output = Some(output);
+        }
+        if let Some(completion) = self.completion.take() {
+            items.push(Ok(Event::Done(completion)));
+        }
+        self.finished = true;
+        Ok(())
+    }
+}
+
+/// Decode one recorded Chat Completions stream with the production Attach
+/// decoder. Chunks may end inside a UTF-8 scalar. This synchronous operation
+/// should run on a blocking worker. Keep inputs and output private.
+///
+/// # Errors
+///
+/// Rejects wire errors, malformed or incomplete streams and ambiguous calls.
+/// Recordings may omit the optional usage chunk. No counts are invented.
+pub fn decode_attach_output<'a>(
+    chunks: impl IntoIterator<Item = &'a [u8]>,
+) -> Result<crate::DecodedOutput, Error> {
+    let mut parser = Parser { replay: true, ..Parser::default() };
+    for chunk in chunks {
+        for item in parser.feed(chunk) {
+            item?;
         }
     }
-
-    fn fail(&mut self, items: &mut Vec<Result<Event, Error>>, message: &str) {
-        items.push(Err(Error::Remote {
-            status: STREAM_STATUS,
-            code: "malformed_stream".to_owned(),
-            message: message.to_owned(),
-        }));
-        self.finished = true;
-    }
-}
-
-/// The line without its line feed and the carriage return before it.
-fn trim_line_end(line: &[u8]) -> &[u8] {
-    let line = line.strip_suffix(b"\n").unwrap_or(line);
-    line.strip_suffix(b"\r").unwrap_or(line)
-}
-
-fn finish_reason(name: &str) -> Option<FinishReason> {
-    match name {
-        "stop" => Some(FinishReason::Stop),
-        "length" => Some(FinishReason::Length),
-        "cancelled" => Some(FinishReason::Cancelled),
-        _ => None,
-    }
+    parser.output.ok_or_else(|| malformed("stream closed before the terminal marker"))
 }

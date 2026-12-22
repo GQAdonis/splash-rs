@@ -13,6 +13,14 @@
 //! talks to a running server over loopback HTTP. [`Splash::mode`] reports the
 //! mode in use, which is `Attach` for a managed request that attached.
 //!
+//! # Conversations
+//!
+//! Use [`ChatRequest::new`] for text messages or convert a [`Conversation`]
+//! with [`ChatRequest::from`] for ordered media, reasoning and tool turns.
+//! Replay a completed [`ChatOutput`] as a [`ChatMessage`] and link each
+//! result to its [`ToolCall::id`]. Only a [`FinishReason::ToolCalls`] finish
+//! authorizes execution. Argument fragments alone do not.
+//!
 //! # Handle
 //!
 //! [`Splash`] is a cheap clone of one shared handle. A managed engine stops
@@ -43,6 +51,7 @@ mod home;
 mod locate;
 #[cfg(feature = "managed")]
 mod managed;
+mod observation;
 #[cfg(feature = "managed")]
 mod salt;
 mod splash;
@@ -56,12 +65,34 @@ mod types;
 pub use builder::{DEFAULT_PENDING_LIMIT, EngineReservation, ShutdownHandle};
 pub use builder::SplashBuilder;
 pub use error::Error;
+pub use observation::{InputReservation, Observation, RequestObserver};
+#[cfg(feature = "managed")]
+pub use observation::WorkerStage;
+pub use splash_chat::{
+    CallArguments, ChatError, ChatMessage, ContentPart, Conversation, HistoryCall, ReasoningEffort,
+    ResponseFormat, SamplingOptions, ThinkingOptions, Tool, ToolCall, ToolChoice,
+};
+#[cfg(feature = "managed")]
+pub use splash_chat::{
+    GenerationEnd, ImageLimit, MediaEvent, PreparedConversation,
+    document::{Witness as DocumentWitness, WorkerEvent},
+    pattern::{
+        Block as PatternBlock, Event as PatternEvent, Observer as PatternObserver, PatternError,
+        PatternLimits,
+    },
+};
+#[cfg(feature = "managed")]
+pub use splash_engine::{FrameObserver, FrameType};
 #[cfg(any(feature = "managed", feature = "attach"))]
 pub use home::resolve as resolve_home;
 pub use splash::Splash;
+#[cfg(feature = "attach")]
+pub use splash_chat::{Output as DecodedOutput, OutputFinish as DecodedFinish};
+#[cfg(feature = "attach")]
+pub use sse::decode_attach_output;
 pub use status::{LifecycleState, Status};
 pub use stream::ChatStream;
 pub use types::{
-    ChatOutput, ChatRequest, Completion, EngineMode, Event, FinishReason, Message, Role,
-    SamplingOptions, Timings, Usage,
+    ChatOutput, ChatRequest, Completion, CompletionTokenDetails, EngineMode, Event, FinishReason,
+    Message, PromptTokenDetails, Role, Timings, Usage,
 };
