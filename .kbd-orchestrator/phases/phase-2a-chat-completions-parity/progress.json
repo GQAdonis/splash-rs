@@ -2,25 +2,25 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 676,
-  "derivedRevision": 676,
+  "sourceRevision": 690,
+  "derivedRevision": 690,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 676
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 690
   },
   "conflictCount": 0,
   "phase": "phase-2a-chat-completions-parity",
   "phaseId": "phase-2a-chat-completions-parity",
   "parentPhase": null,
-  "last_updated": "2026-12-22T00:35:49.506125Z",
+  "last_updated": "2026-12-22T00:56:51.898716Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 6,
-  "changes_completed": 2,
+  "changes_completed": 3,
   "implementation_total": 6,
-  "implementation_completed": 2,
+  "implementation_completed": 3,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 2,
+      "completed": 3,
       "total": 6,
       "status": "IN_PROGRESS"
     },
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 23,
+      "completed": 24,
       "total": 29,
       "status": "IN_PROGRESS"
     },
@@ -98,12 +98,12 @@
     {
       "id": "p2a-inline-media",
       "title": "Read inline images and PDF pages safely",
-      "status": "PENDING",
-      "implementation_status": "PENDING",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
       "tasks_total": 3,
-      "tasks_done": 0,
-      "last_task_completed": null,
-      "next_task_pending": "Bind approved decoder features and implement size checks, model-specific image preparation, ordered placeholders and per-span identity (MEDIA-1)",
+      "tasks_done": 3,
+      "last_task_completed": "Encode pixel replies, correlate missing spans with active requests, and release retained media on completion or cancellation (MEDIA-1)",
+      "next_task_pending": null,
       "blockers": [],
       "depends_on": [
         "p2a-constrained-generation"

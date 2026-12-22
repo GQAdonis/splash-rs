@@ -7,6 +7,7 @@
 use std::fmt;
 
 use crate::error::ChatError;
+use crate::media::{self, MediaOptions, PreparedImage};
 use crate::model_files::ModelFiles;
 use crate::prompt_tokenizer::to_u32;
 use crate::request::{ChatRequest, Message, Role};
@@ -18,6 +19,8 @@ use crate::{ChatMessage, ConstraintPlan, Conversation, ReasoningEffort, ToolPoli
 pub struct PreparedConversation {
     /// Engine prompt and sampling.
     pub prompt: PreparedPrompt,
+    /// One entry per image in expanded prompt order, including PDF pages.
+    pub images: Vec<PreparedImage>,
     /// Declaration and selection policy for constraints and projection.
     pub policy: ToolPolicy,
     /// Request-local grammar and independent final-answer validator.
@@ -38,6 +41,7 @@ impl fmt::Debug for PreparedConversation {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("PreparedConversation")
             .field("prompt", &self.prompt)
+            .field("image_count", &self.images.len())
             .field("policy", &self.policy)
             .field("reasoning_effort", &self.reasoning_effort)
             .field("thinking", &self.thinking)
@@ -119,6 +123,7 @@ pub(crate) fn prepare(
 pub(crate) fn conversation(
     model: &ModelFiles,
     request: &Conversation,
+    media: &mut MediaOptions<'_>,
     inspect: Option<impl FnOnce(&str, &PreparedConversation)>,
 ) -> Result<PreparedConversation, ChatError> {
     let sampling = sampling::resolve(&request.sampling, model.sampling_defaults())?;
@@ -137,13 +142,15 @@ pub(crate) fn conversation(
     let open = model.thinking_generation().ok_or(ChatError::TemplateContract {
         reason: "the model lacks a supported reasoning and tool format",
     })?;
+    let mut images = media::prepare(model, &validated, media)?;
     let (rendered, reasoning_effort) = render::conversation(model, &validated, &request.thinking)?;
     let thinking = reasoning_effort != ReasoningEffort::None;
     let constraints = ConstraintPlan::compile(&validated.policy, &request.response_format, thinking)?;
     let generation = if thinking { open } else { model.generation() };
     let has_head = !validated.policy.declarations().is_empty()
         || matches!(validated.messages.first(), Some(ChatMessage::System { .. }));
-    let prompt = tokenize(model, &rendered, generation, has_head, sampling, max_output_tokens)?;
+    let mut prompt = tokenize(model, &rendered, generation, has_head, sampling, max_output_tokens)?;
+    media::expand(&mut prompt.tokens, &mut images, media.max_context)?;
     let thinking_token_budget = request
         .thinking
         .thinking_token_budget
@@ -151,6 +158,7 @@ pub(crate) fn conversation(
         .map(|cap| u32::try_from(cap).unwrap_or(u32::MAX));
     let prepared = PreparedConversation {
         prompt,
+        images,
         policy: validated.policy,
         constraints,
         reasoning_effort,

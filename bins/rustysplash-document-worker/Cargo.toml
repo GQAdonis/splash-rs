@@ -1,0 +1,15 @@
+[package]
+name = "rustysplash-document-worker"
+description = "Confined, single-document PDF text extraction and rasterization for RustySplash."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+splash-chat.workspace = true
+xberg-native-pdf.workspace = true
+
+[lints]
+workspace = true

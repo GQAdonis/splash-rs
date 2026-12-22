@@ -156,18 +156,31 @@ fn content_value(tokenizer: &PromptTokenizer, parts: &[ContentPart]) -> Result<V
     if let [ContentPart::Text(text)] = parts {
         return Ok(Value::from(tokenizer.quote(text)));
     }
+    // Supply only the part type to the installed template. It emits the
+    // vision control tags and leaves mixed tool results in arrival order.
+    // No base64 payload goes through template rendering or tokenization.
+    let mut sequence = Vec::new();
     let mut content = String::new();
     for part in parts {
         match part {
             ContentPart::Text(text) => content.push_str(text),
-            ContentPart::Image(_) | ContentPart::Pdf(_) => {
-                return Err(ChatError::InvalidMessages {
-                    reason: "inline media requires vision preparation",
-                });
+            ContentPart::Image(_) => {
+                if !content.is_empty() {
+                    sequence.push(Value::from(tokenizer.quote(&content)));
+                    content.clear();
+                }
+                sequence.push(Value::from_pairs([("type", Value::from("image_url"))]));
             }
+            ContentPart::Pdf(_) => return Err(ChatError::DocumentUnavailable),
         }
     }
-    Ok(Value::from(tokenizer.quote(&content)))
+    if sequence.is_empty() {
+        return Ok(Value::from(tokenizer.quote(&content)));
+    }
+    if !content.is_empty() {
+        sequence.push(Value::from(tokenizer.quote(&content)));
+    }
+    Ok(sequence.into_iter().collect())
 }
 
 /// An interrupted call is its own assistant text message. Flush previous

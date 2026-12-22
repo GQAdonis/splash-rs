@@ -9,6 +9,7 @@ use crate::decode::StreamDecoder;
 use crate::error::ChatError;
 use crate::family::{self, NEUTRAL_SAMPLING, SamplingDefaults};
 use crate::conversation::Conversation;
+use crate::media::{self, MediaOptions};
 use crate::prepare::{self, PreparedConversation, PreparedPrompt};
 use crate::prompt_tokenizer::PromptTokenizer;
 use crate::request::{ChatRequest, Role};
@@ -46,6 +47,7 @@ pub struct ModelFiles {
     tokenizer: PromptTokenizer,
     generation: GenerationPrompt,
     thinking_generation: Option<GenerationPrompt>,
+    vision: bool,
 }
 
 impl ModelFiles {
@@ -80,6 +82,7 @@ impl ModelFiles {
         } else {
             None
         };
+        let vision = profile.is_some() && media::supports_vision(model_dir, &tokenizer);
         Ok(Self {
             family: record.family,
             sampling: profile.map_or(NEUTRAL_SAMPLING, |profile| profile.sampling),
@@ -88,6 +91,7 @@ impl ModelFiles {
             tokenizer,
             generation,
             thinking_generation,
+            vision,
         })
     }
 
@@ -128,7 +132,12 @@ impl ModelFiles {
         &self,
         request: &Conversation,
     ) -> Result<PreparedConversation, ChatError> {
-        prepare::conversation(self, request, None::<fn(&str, &PreparedConversation)>)
+        prepare::conversation(
+            self,
+            request,
+            &mut MediaOptions::default(),
+            None::<fn(&str, &PreparedConversation)>,
+        )
     }
 
     /// Inspect the exact rendering and dispatch data in memory during preparation.
@@ -141,7 +150,29 @@ impl ModelFiles {
         request: &Conversation,
         inspect: impl FnOnce(&str, &PreparedConversation),
     ) -> Result<PreparedConversation, ChatError> {
-        prepare::conversation(self, request, Some(inspect))
+        prepare::conversation(self, request, &mut MediaOptions::default(), Some(inspect))
+    }
+
+    /// Whether the installed configuration and pad token match the Qwen4 processor.
+    /// The caller must also require vision in the live engine's Ready frame.
+    #[must_use]
+    pub fn supports_vision(&self) -> bool {
+        self.vision
+    }
+
+    /// Prepare on a blocking worker with the live engine limits and a cancellation
+    /// callback. Replace each PDF with its confined worker's page parts first.
+    /// The inspector borrows sensitive text and pixels. Never log or persist them.
+    ///
+    /// # Errors
+    /// Returns conversation and media errors before engine dispatch.
+    pub fn prepare_with_media(
+        &self,
+        request: &Conversation,
+        options: &mut MediaOptions<'_>,
+        inspect: impl FnOnce(&str, &PreparedConversation),
+    ) -> Result<PreparedConversation, ChatError> {
+        prepare::conversation(self, request, options, Some(inspect))
     }
 
     /// A decoder for one request's output tokens.

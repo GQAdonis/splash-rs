@@ -11,6 +11,7 @@ use crate::budgets::END_ACKNOWLEDGEMENT;
 use crate::error::EngineError;
 use crate::masks::Masks;
 use crate::observation::Observer;
+use crate::pixels::Pixels;
 use crate::request::RequestEvent;
 use crate::stream::Producer;
 
@@ -20,6 +21,7 @@ pub(crate) type Violation = &'static str;
 /// A request the engine has not ended yet.
 pub(crate) struct Route {
     pub(crate) masks: Option<Masks>,
+    pub(crate) pixels: Option<Pixels>,
     pub(crate) observer: Observer,
     /// A local provider failure takes precedence over its native Cancel ack.
     pub(crate) provider_error: Option<EngineError>,
@@ -39,10 +41,12 @@ impl Route {
         prompt_tokens: usize,
         max_output_tokens: u32,
         masks: Option<Masks>,
+        pixels: Option<Pixels>,
         observer: Observer,
     ) -> Self {
         Self {
             masks,
+            pixels,
             observer,
             provider_error: None,
             producer,
@@ -125,6 +129,7 @@ impl Route {
         }
         self.end_deadline = Some(now + END_ACKNOWLEDGEMENT);
         self.masks = None;
+        self.pixels = None;
         true
     }
 
@@ -141,6 +146,7 @@ impl Route {
     /// Ends the request's stream with its terminal event.
     pub(crate) fn finish(mut self, terminal: RequestEvent) {
         self.masks = None;
+        self.pixels = None;
         let terminal = self.provider_error.map_or(terminal, RequestEvent::Failed);
         self.producer.finish(terminal);
     }

@@ -359,12 +359,30 @@ async fn write_frames(
             Some(delivery) => delivery.deadline,
             None => Instant::now() + WRITE_PROGRESS,
         };
+        let pixels = if let Some(body) = &frame.pixels {
+            let Some(rgb) = body.acquire() else {
+                continue;
+            };
+            Some(rgb)
+        } else {
+            None
+        };
+        // Once the header starts, the complete body is owed even if the
+        // route is cancelled. No other frame can interleave with these writes.
+        let rgb = pixels.as_deref().map(Vec::as_slice);
+        let write = async {
+            stdin.write_all(&frame.bytes).await?;
+            if let Some(rgb) = rgb {
+                stdin.write_all(rgb).await?;
+            }
+            std::io::Result::Ok(())
+        };
         // A timeout may drop `write_all` after part of the frame was written.
         // That is safe only because the task then stops for good: nothing
         // more is written to this pipe and the supervisor replaces the engine.
-        let failure = match timeout_at(deadline, stdin.write_all(&frame.bytes)).await {
+        let failure = match timeout_at(deadline, write).await {
             Ok(Ok(())) => {
-                frame.written();
+                frame.written(rgb);
                 continue;
             }
             Ok(Err(error)) => ProcessSignal::WriteFailed(error.kind()),

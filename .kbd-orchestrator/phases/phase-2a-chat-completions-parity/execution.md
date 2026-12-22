@@ -70,3 +70,13 @@ KBD revision 662 recorded all three tasks and implementation complete. A redunda
 ### Change 2 · 2026-12-22T00:35:55Z
 
 All three tasks and implementation recorded, 2/6. Charged 150 reported worker calls plus a 30-call driver allowance for this change. Cumulative 269 of 1,500 and 43 of 2,880 minutes rounded up. No B4 or repairs. Within limits for media. No unconfirmed external calls reported. Cancellation between synchronous operations is cooperative. Actual mask latency, pattern timing, clocks, release and compilation remain unverified.
+
+- Media 1.1 — a warm prefix can conceal missing pixels. api_gateway_engineer supplied ordered Qwen4 spans, RGB identity and guard events, and the architect pinned the image, base64 and SHA-2 features. Charge about 31 worker calls. Full-resolution decode of JPEG above 32 megapixels may use more memory and differ from upstream reduced decoding. Bicubic parity and cancellation inside native codec calls remain unverified.
+- Media 1.2 — only the confined worker may parse PDFs. Use separately owned launch supervision and worker code with an ephemeral private channel for the real denial attempts. The integration must expose process cleanup and page order without recording content.
+
+- Media 1.2 handoff — 55 calls across architect (3), worker (17) and supervisor (35). The worker consumes its private handshake before page text and PNG rendering. The parent resolves a sibling, supervises time, measured footprint and process group, and reaps on exit. Use one Documents instance per request with the original deadline. Sampling can miss brief memory peaks. Crop boxes or fractional scaling may differ. Require real confinement and pixel evidence at B4.
+- Media 1.3 — repeated span requests are possible after resume. Keep the source RGB until terminal cleanup and borrow actual inbound and written payloads in memory for the cold delivery check.
+
+### Change 3 · 2026-12-22T00:57Z
+
+The engine worker reported 14 calls and implemented private pixel replies with weak queued references and lifetime through active writes. Observer-enabled replies need a temporary RGB copy. Charged 100 worker calls plus a 25-call driver allowance, cumulative 394 of 1,500 and 64 of 2,880 minutes. No B4 or repairs. Proceed to public hosts. No unconfirmed external calls reported. Real sandbox denial, cold delivery, fidelity and release remain unverified.

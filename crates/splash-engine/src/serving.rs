@@ -7,7 +7,8 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 
 use splash_protocol::{
-    DoneEvent, ErrorEvent, Event, FailureClass, Frame, MaskRequestEvent, StatusJsonEvent, encode_cancel,
+    DoneEvent, ErrorEvent, Event, FailureClass, Frame, MaskRequestEvent, PixelsRequestEvent,
+    StatusJsonEvent, encode_cancel,
     encode_release_request, encode_status_request, encode_stop,
 };
 use tokio::sync::{mpsc, oneshot};
@@ -18,13 +19,15 @@ use crate::budgets::{END_ACKNOWLEDGEMENT, LIVENESS_INTERVAL, STATUS_ANSWER};
 use crate::error::EngineError;
 use crate::masks::{self, Answer, Geometry, Masks};
 use crate::observation::Outbound;
+use crate::pixels::Pixels;
 use crate::request::{Completion, GenerationOptions, GenerationRequest, RequestEvent};
 use crate::routes::Route;
 use crate::state::EngineStatus;
 use crate::stream::{self, Control, RequestStream};
 
 /// External calls cannot fill more than this many outbound slots. Internal
-/// traffic can also queue a probe, one mask reply and one end per active route.
+/// traffic can also queue a probe, one mask reply, one batch of pixel
+/// prefixes and one end per active route.
 const OUTBOX_LIMIT: usize = 256;
 
 /// Why the engine must be replaced; a description without content.
@@ -115,6 +118,7 @@ pub(crate) struct Serving {
     waiters: HashMap<u64, StatusWaiter>,
     outbox: VecDeque<Outbound>,
     geometry: Geometry,
+    vision: bool,
     /// When the next liveness probe is sent; unset while none is owed or one
     /// is unanswered.
     next_probe_at: Option<Instant>,
@@ -122,10 +126,11 @@ pub(crate) struct Serving {
 }
 
 impl Serving {
-    pub(crate) fn new(pending_limit: NonZeroUsize, geometry: Geometry) -> Self {
+    pub(crate) fn new(pending_limit: NonZeroUsize, geometry: Geometry, vision: bool) -> Self {
         Self {
             pending_limit,
             geometry,
+            vision,
             routes: HashMap::new(),
             waiters: HashMap::new(),
             outbox: VecDeque::new(),
@@ -182,17 +187,31 @@ impl Serving {
         if self.routes.len() >= self.pending_limit.get() {
             return Err(EngineError::Busy);
         }
+        if !options.images.is_empty() && !self.vision {
+            return Err(EngineError::request(
+                "invalid_request",
+                "the engine does not support image input",
+                false,
+            ));
+        }
+        let deadline = received_at.checked_add(request.deadline);
         let request_id = ids.request();
         let prompt_tokens = request.prompt_tokens.len();
         let max_output_tokens = request.max_output_tokens;
         let frame = request.into_frame(request_id, received_at, now, &mut options)?;
         let masks = options.masks.map(Masks::new);
-        let cancel_work = masks.as_ref().map(|masks| Arc::clone(&masks.cancelled));
+        let mut cancel_work = masks.as_ref().map(|masks| Arc::clone(&masks.cancelled));
+        let pixels = if options.images.is_empty() {
+            None
+        } else {
+            let cancelled = Arc::clone(cancel_work.get_or_insert_default());
+            Some(Pixels::new(options.images, cancelled, deadline))
+        };
         let (producer, stream) = stream::channel(request_id, controls.clone(), cancel_work);
         self.outbox.push_back(Outbound::new(frame, options.observer.clone()));
         self.routes.insert(
             request_id,
-            Route::new(producer, prompt_tokens, max_output_tokens, masks, options.observer),
+            Route::new(producer, prompt_tokens, max_output_tokens, masks, pixels, options.observer),
         );
         if self.next_probe_at.is_none() && !self.probe_unanswered {
             self.next_probe_at = Some(now + LIVENESS_INTERVAL);
@@ -284,9 +303,7 @@ impl Serving {
             Event::StartFailed(_) => Err("a StartFailed frame arrived after Ready".to_owned()),
             Event::PromptProgress(_) => Err("prompt progress arrived unasked".to_owned()),
             Event::MaskRequest(request) => self.request_mask(request, at, workers),
-            Event::PixelsRequest(_) => {
-                Err("pixels were requested for a request without images".to_owned())
-            }
+            Event::PixelsRequest(request) => self.request_pixels(request),
         }
     }
 
@@ -294,6 +311,24 @@ impl Serving {
         self.routes
             .get_mut(&request_id)
             .ok_or_else(|| unknown_request(request_id))
+    }
+
+    fn request_pixels(&mut self, request: PixelsRequestEvent) -> Result<(), Fatal> {
+        let id = request.request_id;
+        let route = self.route(id)?;
+        if route.end_deadline().is_some() {
+            return Ok(());
+        }
+        // As in the native client, an engine asking for a nonexistent image
+        // has broken the protocol. Failures preparing an actual reply remain
+        // local to its request.
+        let pixels = route.pixels.as_ref().filter(|pixels| pixels.covers(&request))
+            .ok_or_else(|| "the engine requested a missing image span".to_owned())?;
+        match pixels.replies(request, &route.observer) {
+            Ok(frames) => self.outbox.extend(frames),
+            Err(error) => self.provider_failed(id, error),
+        }
+        Ok(())
     }
 
     fn request_mask(
@@ -341,11 +376,19 @@ impl Serving {
         };
         match masks.accept(answer) {
             Ok(Some(reply)) => {
-                self.outbox.push_back(Outbound {
+                // Keep masks in arrival order while giving them priority over
+                // long batches of RGB frames with a longer request deadline.
+                let frame = Outbound {
                     bytes: reply.bytes,
                     observer: route.observer.clone(),
                     delivery: Some(reply.delivery),
-                });
+                    pixels: None,
+                };
+                if let Some(first_pixel) = self.outbox.iter().position(|item| item.pixels.is_some()) {
+                    self.outbox.insert(first_pixel, frame);
+                } else {
+                    self.outbox.push_back(frame);
+                }
             }
             Ok(None) => {}
             Err(error) => self.provider_failed(id, error),

@@ -66,6 +66,24 @@ pub enum ChatError {
         /// The rule the messages break, as upstream words it.
         reason: &'static str,
     },
+    /// An image header exceeded the source pixel budget for its codec.
+    #[error("source image exceeds the pixel limit: {pixels} pixels > {limit} for a {codec} image{suffix}")]
+    SourcePixels {
+        /// Width times height from the source header.
+        pixels: u64,
+        /// Maximum allowed for this format.
+        limit: u64,
+        /// Name of the detected format.
+        codec: &'static str,
+        /// Additional JPEG limit for non-JPEG sources.
+        suffix: &'static str,
+    },
+    /// An inline PDF reached preparation without the confined worker.
+    #[error("document worker unavailable")]
+    DocumentUnavailable,
+    /// The caller stopped image preparation or reached its deadline.
+    #[error("media preparation cancelled")]
+    MediaCancelled,
     /// A request field holds a value outside what the engine accepts.
     #[error("{field} must be {requirement}")]
     InvalidField {

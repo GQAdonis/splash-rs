@@ -13,11 +13,14 @@ use tokio::time::Instant;
 use crate::error::EngineError;
 use crate::masks::MaskProvider;
 use crate::observation::FrameObserver;
+use crate::pixels::GenerationImage;
 
 /// Optional request-local generation controls for [`crate::ProcessEngine::submit_with`].
 /// The default submits plain text. Each request owns its own mutable matcher.
 #[derive(Default)]
 pub struct GenerationOptions {
+    /// Images in the order their placeholder runs occur in the prompt.
+    pub images: Vec<GenerationImage>,
     /// Supplying a provider selects token-mask generation.
     pub masks: Option<Box<dyn MaskProvider>>,
     /// Model-specific reasoning delimiters and limit.
@@ -32,7 +35,7 @@ pub struct GenerationOptions {
     pub observer: Option<Arc<dyn FrameObserver>>,
 }
 
-/// One text generation request.
+/// One generation request. Image and constraint controls travel separately.
 ///
 /// The supervisor assigns the request id and turns `deadline` into the two
 /// deadline fields of the wire. `Debug` prints the prompt's token count, never
@@ -118,6 +121,9 @@ impl GenerationRequest {
             cache_salt: self.cache_salt,
         };
         let mut request = RequestFrame::from(request);
+        request.image_spans = options.images.iter()
+            .map(GenerationImage::span)
+            .collect::<Result<_, _>>()?;
         if options.masks.is_some() {
             request.constraint = ConstraintMode::TokenMask;
         }
