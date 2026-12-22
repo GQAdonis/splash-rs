@@ -1,6 +1,7 @@
 //! A case collects once. The unmodified observation and each independent
 //! mutation go through the very same comparison function.
 
+mod coverage;
 mod evidence;
 mod fixtures;
 pub mod live;
@@ -27,6 +28,12 @@ struct Case {
     id: &'static str,
     compare: Compare,
     mutate: Mutate,
+}
+
+impl Case {
+    fn monitored(&self) -> bool {
+        matches!(self.id, "SCHEMA-1" | "MEDIA-1" | "HOST-1" | "WIRE-1")
+    }
 }
 
 // Keep live dispatch and comparison registration together. In particular

@@ -1,6 +1,6 @@
 # PLAN: phase-2a-chat-completions-parity
 
-RustySplash · splash-rs · 2026-12-21 · OpenSpec available (2.3.0) · 6 changes · 24 original tasks recorded · 3 monitoring tasks added · B4 on hold
+RustySplash · splash-rs · 2026-12-21 · OpenSpec available (2.3.0) · 6/6 changes implemented · 24 original and 3 monitoring tasks recorded · B4 on hold
 
 **Travis authorized implementation. Stop before B4 for separate approval.** The goal is a real local UAR answer that can be traced to two calls and actual usage. Vale Orchard must yield Juniper Ward and 17 °C via the returned `wx-371q`. A separate Cliff Orchard job must yield Cedar Ward and 8 °C via `wx-582k`. A plausible answer with no weather execution fails. Keep expected facts out of the client input and run evidence.
 
@@ -206,4 +206,4 @@ Require exact vendor HEAD 4e1b206cf26bef6f6b897a04bb91c05f39651b55 and empty ven
 - Stop on pin or identity mismatch, missing prerequisite, unknown effect, safety breach, unexpected exit, missing assertion, failure or exhausted budget. Exit 2 never passes. Record all attempted commands and remaining NOT_EXERCISED cases. Do not rerun or repair without specific B5 authorization. Classify each case PASS, FAIL, BLOCKED or NOT_EXERCISED. Require all mandatory assertions, controls and safety evidence for PASS. Preserve witnessed failures even with incomplete evidence. At most three owner-authorized B5 repairs, each limited to affected cases and controls. Reconcile uncertain effects first.
 - On all exits stop and reap owned engines, workers and local tool services. Confirm listeners and resources released and restore prior state. Discard temporary histories, credentials and scratch data after redaction. Preserve only sanitized receipts. Do not remove or change the user's UAR checkout. Verify the vendor remains unchanged. Neither a clean build nor plan completion establishes behavior, release eligibility or permission to start Phase 2b.
 
-**Review stop.** Implementation and BDD authoring are authorized. Stop before B4. No acceptance, B5, closure or release authority follows from this plan.
+**Review stop.** All 27 source tasks are recorded. See the [binding 4 checkpoint](execution.md#binding-4-checkpoint) and [independent coverage requirements](../../../docs/verification/coverage.md). No B4, B5, closure or release authority follows from this plan.

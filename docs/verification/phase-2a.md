@@ -1,10 +1,12 @@
 # Phase 2a acceptance on the isolated Mac
 
-A plausible final answer can conceal a skipped weather tool, a crossed call or an incorrect usage total. The operator needs independent evidence for the same turns. These cases are **planned**, with verdict **NOT_EXERCISED**. This guide gives no execution authority.
+**B4 is blocked. All eight cases remain NOT_EXERCISED.** The [feasibility exercise](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/monitoring-feasibility/report.md) found zero independent denial events and no loss accounting. The repository supplies Rust collectors and receipt readers. The approved external OS observer and hard memory containment still need host evidence. Do not rehearse a case, change privileges, freeze a candidate or start a partial packet.
+
+Before B4, confirm the [host capabilities](coverage.md) and approvals, reconcile outstanding effects and cumulative budget, and obtain Travis's separate authorization for one whole packet. Count all prior driver and worker calls, elapsed time and repairs against 2,100 calls and 2,880 minutes. An earlier feasibility result earns no acceptance credit.
 
 ## What each journey must prove
 
-Use the [adopted matrix](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json) for every assertion, independent reference, variant and negative predicate. The original implementation binding is revision 2, plan 1, digest `474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe`. Resolve the latest signed binding before B4. The compiled reference freezes the scenario matrix and packet commands across changes to completion status.
+Use the [adopted matrix](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json) and [monitoring requirements](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/monitoring-requirements.md). The [runner](../../features/tests/p2a/packet.rs) requires binding 4, plan 1, contract digest `87ecfa1a9761c80d53e773e9edb15380c6e9f82e9eaf3c41b15c3ef4fc59dcc0`. Resolve current signed KBD status before B4. Stop on any mismatch. The eight scenarios, 45 controls and 23 commands remain unchanged.
 
 | Tagged case | Requirement | Real entry and independent observation | False positive excluded | Controls |
 |---|---|---|---|---:|
@@ -21,23 +23,36 @@ Use the [adopted matrix](../../.kbd-orchestrator/phases/phase-2a-chat-completion
 
 Only an authorized host may supply these values. Environment access alone cannot authenticate the operator. The host verifies signed KBD status, packet order, permissions, remaining budget, source cleanliness, approvals, memory, external identities, isolated client, local tools and effective configuration. Preserve the proofs outside the case directory and bind them by digest. Follow the [exact commands and stop rules](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/plan.md#one-boundary-packet). No extra flags or retries.
 
-- Start at the workspace root with one writer. Use a fresh private temporary root, a dedicated `CARGO_TARGET_DIR` **ending in `target`** and no inherited `RUSTYSPLASH_*` values. Cargo puts the integration binary in `target/debug/deps`. The PDF supervisor resolves the sibling worker from `target/debug`. The daemon and worker must both come from the packet build. No competing local engine or test listener.
+- Start at the workspace root with one writer. Use a fresh mode 0700 temporary root per case, a dedicated `CARGO_TARGET_DIR` **ending in `target`** and no inherited `RUSTYSPLASH_*` values. Run without privileges, with matching real and effective user and group IDs, all nonzero. Use canonical paths to regular executable files without set-ID bits. Keep other engines and test listeners off the host.
+- Use the same packet build for the integration executable under `target/debug/deps`, the daemon, both sibling workers and the case helpers under `target/debug`. The PDF host and document worker must agree on RSP2. Keep the validation supervisor and child on the same executable.
 - Use the Phase 1 read-only engine and model paths in [fixtures.rs](../../features/src/fixtures.rs). Each positive dispatch hashes the engine and both Metal files, verifies the installed model files including shards, and authenticates the processor beside the target config. Small Git blob IDs use read-only `/usr/bin/git hash-object --stdin` on an open file. Every reviewed fixture comes from the [manifest](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/fixture-manifest.json) and its index. A control uses the frozen observation with no model or service operation.
 - Create `docs/discovery/evidence/phase-2a-chat-completions-parity/<run>/` and a fresh directory beneath it for each exact command ID. No symlinks. Set `SPLASH_P2A_RUN_ID` to this unique run name (1–96 ASCII letters, digits, underscores or hyphens), and `SPLASH_P2A_COMMAND_ID` to the matching packet ID such as `scn-limit-1`.
-- Place a private, immutable JSON object at `<run>/limit-1.json` for LIMIT-1, similarly for each lowercased case. Set `SPLASH_P2A_BINDING_SHA256` to the trusted SHA-256 of its exact bytes for both commands. Obtain that digest independently of the child. Use these fields.
+- Place a private JSON object at `<run>/limit-1.json` for LIMIT-1, similarly for each lowercased case. Use a mode 0400 regular file, single link, at most 16 KiB. Set `SPLASH_P2A_BINDING_SHA256` to the trusted SHA-256 of its exact bytes for both commands. Obtain that digest independently of the child.
 
 | Field | Value |
 |---|---|
 | `run`, `case` | Run name and uppercase ID such as `LIMIT-1` |
-| `binding_revision`, `adoption` | Current integer revision and signed adoption decision ID |
-| `contract`, `contract_file` | Adopted normalized contract digest and SHA-256 of the actual adopted-contract.json file |
+| `binding_revision`, `adoption` | Integer `4` and `contract-adoption-phase-2a-chat-completions-parity-87ecfa1a` |
+| `contract`, `contract_file` | Normalized digest above and raw SHA-256 of `adopted-contract.json` (`59b49fbb73039e11c30ef933d8be47f1e4ea632ab1c9bac0a2de74e0dc74c06a`). Match the candidate as JSON and the frozen snapshot after omitting `identity.contractDigest` and `identity.planRevision`. |
 | `source`, `build` | SHA-256 of the host's source and build identity manifests covering all case invalidation keys, toolchain, dependency graph and features |
 | `runtime`, `configuration` | SHA-256 of the verified host runtime and effective settings manifests including case-specific dependencies and profiles. Include client, tool catalog, renderer, fonts and timing assets where required |
-| `lock`, `daemon`, `worker` | Raw SHA-256 for Cargo.lock, debug/rustysplashd and debug/rustysplash-document-worker |
+| `lock`, `target` | Raw SHA-256 of Cargo.lock and the actual integration executable |
+| `daemon`, `worker`, `validation_worker` | Raw SHA-256 of `rustysplashd`, `rustysplash-document-worker` and `rustysplash-validation-worker` |
+| `engine`, `coverage_monitor`, `coverage_config`, `coverage_privileges` | SCHEMA-1, MEDIA-1, WIRE-1 and HOST-1 require digests of the pinned engine executable, approved observer executable, effective observer configuration and privilege record |
+| `watchdog` | SCHEMA-1 requires the digest of `p2a-watchdog` |
+| `sentinel`, `media_monitor` | MEDIA-1 requires the digest of `p2a-sentinel` and the same digest as `coverage_monitor` |
 
 Use lowercase hex SHA-256. Keep credentials and private state out of these inputs. The runner checks local artifacts, hashes its own executable, assertion source, observer and feature, and records the paired binding digest. The host must independently establish the truth of its manifests. On a positive command leave `SPLASH_P2A_CONTROL` and `SPLASH_P2A_PARENT_SHA256` absent. The negative command supplies the adopted control selector. Set `SPLASH_P2A_PARENT_SHA256` only for that command to the independently verified SHA-256 of the immediately preceding successful `scn-…/receipt.json`. Keep both commands on the identical candidate.
 
 ## Reading a receipt
+
+Keep the independent [coverage exchange](coverage.md) in the positive command directory. Require complete attribution, no lost events, observer disarm and cleanup. Missing proof is BLOCKED. A witnessed violation is FAIL even when other evidence is unavailable.
+
+| Receipt fields | How to read them |
+|---|---|
+| `coverage`, `coverage_sha256` | Live monitoring record and digest. Coverage is null on controls and unmonitored commands. |
+| `effects`, `effects_sha256` | Stage outcomes and digest. Inspect `prepare`, `scratch`, `arm`, `execution`, `removal`, `finish` and the `reconcile` flag. A null stage means it was never entered. Check `ok` and any `fault` on each attempted stage. |
+| `replay` | Controls bind the positive command's `receipt_sha256`, `observation_sha256`, `coverage_sha256` and `effects_sha256`. They never arm observers or repeat live work. |
 
 An exclusive `started.json` prevents reuse after interruption. An exclusive read-only `receipt.json` records identities, sanitized argv, timestamps, child status, counts, observations, comparisons and cleanup. The host preserves the actual process exits independently. A positive needs exit 0, one scenario and three successful steps. A negative needs child exit 101, two successful steps, exactly one deliberate final step failure and all named rejections. Each fresh mutation passes through the original comparator after a successful unmodified baseline. Missing active matcher evidence and a missing confinement attempt must classify as BLOCKED. Other required control predicates classify as FAIL. A Cargo failure alone proves nothing.
 
@@ -55,16 +70,11 @@ Use `live::with_daemon(ctx, Observer::new(), async |live| { … })` or `live::wi
 
 ## Independent host observations
 
-For [AGENT-1](uar.md), isolate both the client and the tool service. For [SCHEMA-1](schema.md), arm validation supervision before dispatch. A process exit or an HTTP 400 does not prove absence of network access.
+Before dispatch, identify the actual OS facilities, permissions, process attribution, clocks, loss accounting and cleanup owner for each requirement. An executable digest or an empty log alone cannot establish coverage. Use only approved facilities on owned processes and ephemeral resources. Keep privileges outside the product and runner.
 
-For the SCHEMA-1 policy cases, the trusted host must monitor the test runner PID and its descendants from before the policy daemon starts through shutdown. Count every attempted non-loopback connection or lookup, including DNS and denied operations. Preserve an independent content-free record with the host evidence. Use the private temporary directory `p2a-<pid>-<timestamp>` for the following exchange.
+- [SCHEMA-1](schema.md) requires enforced validation memory limits, independent child peaks and coverage of attempted egress, including DNS and denials.
+- [MEDIA-1](media-inputs.md) requires both [PDF confinement and scoped faults](media-sandbox.md) and ten refusal windows. The media exchange uses the private `p2a-<pid>-<timestamp>` scratch directory. Preserve its sanitized evidence before removal.
+- [HOST-1 and WIRE-1](host.md) require independent coverage of recipients and log sinks. The engine compares native errors privately in memory. Never retain message text or a digest of its contents.
+- [AGENT-1](uar.md) requires isolation of both client and tool service.
 
-1. The runner publishes `schema-window.json` with numeric `pid`, `start_ns` and `end_ns` in Unix nanoseconds.
-2. Within five seconds the host monitor atomically publishes a read-only `schema-egress.json` of at most 4096 bytes there. Include the same PID, the actual covering interval in `start_ns` and `end_ns`, and nonnegative `attempts` and `lost` counts. Never copy target names or request content.
-3. A nonzero attempt count fails the case. Missing coverage or lost events block the claim. An empty log without an active monitor provides no evidence.
-
-Bind the SHA-256 of `target/debug/p2a-watchdog` in the `watchdog` field of `schema-1.json`. The optional `pattern_base_rss_bytes` defaults to zero. Any larger value needs independent evidence that at least that many bytes belonging to other components remained resident throughout validation. A single measurement before dispatch cannot establish this floor.
-
-For MEDIA-1 the host needs independent observations of [input rejection](media-inputs.md) and [PDF confinement](media-sandbox.md). This includes a privileged monitor outside the unprivileged test runner. The repository defines the exchange and the comparison. It does not supply the privileged monitor. Missing capabilities block acceptance. Do not launch a partial packet to discover whether these prerequisites exist.
-
-For [HOST-1](host.md), bind the approved private error observer binary by lowercase SHA-256 in `host-1.json` under `host_monitor`. The normal frame observer deliberately excludes error text. Verify that the host can independently compare the owned request's actual native error with the value delivered to that requester. Never retain the error message or a digest of its contents in the evidence.
+Preserve original receipts. Changes to source, build, runtime, fixtures, configuration, observer or assertions invalidate every dependent case. Treat uncertain dependencies as stale. Stop at the first unexpected result. No rerun follows without separate B5 authorization for the affected cases and controls.

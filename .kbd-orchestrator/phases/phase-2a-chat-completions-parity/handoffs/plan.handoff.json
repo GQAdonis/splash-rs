@@ -25,7 +25,7 @@
     "monitoring-feasibility/report.md"
   ],
   "nextStage": "execute",
-  "summaryForNext": "Binding 4, plan 1. Travis authorized the approved monitoring work only. Original 24 tasks recorded. Follow p2a-agent-acceptance 2.1–2.3 in order using plan.md assignments, native Codex gpt-6.3-astra high. Keep cumulative 2880 minutes and 2100 calls and all 8 scenarios, 45 rejections and 23 commands. No duplicate feasibility run or privilege changes. Require host coverage and separate B4 approval before freeze or execution.",
+  "summaryForNext": "Binding 4, plan 1, Execute active. All six changes and 27 tasks are implemented, comprising the original 24 plus monitoring 2.1–2.3. Stop before B4. See execution.md and docs/verification/coverage.md. Require independently confirmed OS capabilities and containment, available budget and separate owner approval. Preserve 8 scenarios, 45 controls, 23 packet commands, 2880 minutes and 2100 cumulative calls. The one feasibility exception is exhausted. Do not repeat implementation, assessment or feasibility based on a stale command hint.",
   "skipped": false,
   "skipReason": null,
   "identity": {

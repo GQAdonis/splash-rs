@@ -14,6 +14,12 @@ Point `engine.model` at the installed directory containing `model.json`,
 and template. Allow enough open file descriptors on macOS for 96 active HTTP
 connections plus closing sockets, the listener, engine pipes and worker processes.
 
+For final schema validation, place `rustysplash-validation-worker` beside
+the host executable as a regular executable file from the same build.
+The supervisor starts a confined child through `/usr/bin/sandbox-exec`.
+For PDFs, build the host and `rustysplash-document-worker` together.
+Both must use the same RSP2 protocol.
+
 Copy the [YAML example](../../bins/rustysplashd/rustysplashd.example.yaml)
 to a private `local.yaml`. Set `home` to a private directory, `engine.binary`
 to the executable beside `splash.metallib`, and `engine.model` to the model
@@ -145,7 +151,7 @@ prefixed with `data:application/pdf;base64,`). No remote fetches, file paths,
 | 404 `model_not_found` | Read the model list again and use its exact ID. |
 | 408 or 504 `request_timeout` | Reduce upload size for 408. For 504 check the overall deadline and reduce work. |
 | 413 or 415 | For 413 shrink the encoded body. For 415 use one `application/json` or `application/*+json` content type and omit `Content-Encoding` or set it once to `identity`. |
-| 500 `output_validation_failed` | Discard the result. Check schema constraints and effective pattern budgets. |
+| 500 `output_validation_failed` | Discard the result. Check the validation worker, sandbox availability, schema constraints and effective pattern budgets. |
 | 503 `document_unavailable` | Restore the worker, sandbox and measurement prerequisites before submitting another PDF. |
 | 503 `frontend_overloaded` | Drain readers, close abandoned connections and reduce concurrency. Respect `Retry-After`. Confirm readiness before sending fresh work. |
 

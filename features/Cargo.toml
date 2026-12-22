@@ -11,7 +11,7 @@ publish.workspace = true
 splash-core = { workspace = true, features = ["managed", "attach"] }
 splash-protocol.workspace = true
 futures.workspace = true
-nix = { workspace = true, features = ["signal", "process", "time", "resource"] }
+nix = { workspace = true, features = ["signal", "process", "time", "resource", "user"] }
 reqwest = { workspace = true, features = ["json"] }
 serde_json.workspace = true
 thiserror.workspace = true

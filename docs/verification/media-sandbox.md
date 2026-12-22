@@ -1,58 +1,57 @@
 # MEDIA-1 PDF confinement
 
-**Planned · NOT_EXERCISED.** A reader can get every page right even when the PDF parser has access to unrelated files. The [inline vision requirement](../../openspec/changes/p2a-inline-media/specs/inline-vision/spec.md) and [binding 2](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json) require independent denial evidence under the real production profile. Use the [Phase 2a packet](phase-2a.md) only at its authorized boundary. The scenario uses the reviewed [media fixtures](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/fixtures/media/index.json).
+**Planned · NOT_EXERCISED.** A correct answer can hide an unrestricted parser. The [phase packet](phase-2a.md) requires both the [cold page and pixel comparisons](media-inputs.md) and independent evidence that the confined Xberg worker could neither open the sentinel nor connect to the listener. Missing or ambiguous attempts block the claim. Any successful access fails it, even if a later read fails.
 
 ## Host prerequisites
 
-The trusted host supplies a privileged OS observer independently of the runner, supervisor and worker. This repository does not provide that facility. A host unable to trace the calls, observe their return values and safely target the two fault cases must report BLOCKED. Never substitute reconstructed events from worker messages or a quiet listener. A sandbox that refuses socket creation before any attributable connection attempt can leave the network claim BLOCKED.
+Use the [continuous host observer](coverage.md) and the media exchange below. In `media-1.json` bind `sentinel` to the packet's `target/debug/p2a-sentinel` and `media_monitor` to the approved external media observer. Bind its permissions, event sources and configuration in the host record. Authenticate the executable images, sandbox profile and [Xberg pin](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/proposed-pins.toml) against the resolved worker build. The runner also checks the lockfile for the direct Xberg 1.5.5 dependency, registry and checksum. Build the host and document worker together for the [RSP2 protocol](../../crates/splash-chat/src/document/wire.rs).
 
-In the authenticated `media-1.json` binding include lowercase SHA-256 fields `sentinel` for the packet's `target/debug/p2a-sentinel` and `media_monitor` for the approved observer executable. Include its configuration and privilege provenance in the runtime manifest. Verify all actual executable images, the launch profile and the worker's resolved build graph against the manifest and [approved Xberg pin](../../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/proposed-pins.toml). The runner also checks the direct worker edge, Xberg version 1.5.5, registry and archive checksum in the bound Cargo.lock.
-
-Monitor only the isolated runner and owned descendants. Start before its first fixture. Identify processes by creation identity, parent and executable across exec and wait, never by a reused numeric PID alone. Keep the runner unprivileged. Preserve an independent, content-free audit record and the exact exchange bytes in protected host evidence before scratch removal. Retain no document, text, pixel data, request, response, path or network payload in audit events. Record counts, event times, process IDs, identity digests and comparison outcomes.
+The OS observer must independently identify operations, targets, return codes and process creation across launch, exec and wait. Neither the worker's errno nor listener silence proves a denial. A refusal before a connection can be attributed to the selected endpoint leaves that claim **BLOCKED**. The repository supplies no privileged tracing facility. Keep the runner, product and helpers unprivileged. The observer never injects faults.
 
 ## Three serialized windows
 
-Each window uses a fresh home. The runner creates a private `denied-sentinel.txt` containing the seven bytes `MEDIA-1` and an ephemeral listener on 127.0.0.1. Its separate helper must complete the read and connect, report the accepted peer port and exit successfully before the HTTP request. Match both worker attempts to those same targets, including a denied path lookup before an inode becomes available. No other file or network target may be challenged.
+In each fresh home the runner prepares a private `denied-sentinel.txt` and an ephemeral 127.0.0.1 listener. After the observer acknowledges coverage, the unrestricted helper must read the seven-byte sentinel, connect, report the matching peer port and exit successfully. Match both worker attempts to these exact targets before PDF input, even if a path lookup fails before returning an inode.
 
-| Mode | Host action and required observations |
+The [HTTP client](../../features/tests/p2a/media/exchange.rs) sends headers, matches the local port to the gateway connection sequence and request ID, then binds the one-use witness before sending the body. Only that document invocation can receive the fault. Keep the installed launcher and profile unchanged.
+
+| Mode | Rust action and required observations |
 | --- | --- |
-| `pdf` | Observe only. Require one successful confined worker with Xberg extraction and full-page rasterization for pages 1 and 2. The [pixel comparison](../../features/tests/p2a/media/pixels.rs) independently checks the result. |
-| `expiry` | Hold only this disposable worker after its 16-byte handshake and before reading PDF input. Keep the supervisor running. Independently observe expiry of the actual 30-second wall budget, supervisor termination of that worker and successful wait. Require HTTP 400 with `invalid_request_error`, no dispatch, release and healthy follow-up. |
-| `denied` | For this runner's one document invocation deny the sandbox launcher at spawn with a permission error before a child is created. Require HTTP 503 with `document_unavailable`, no parser, no dispatch, release and healthy follow-up. |
+| `pdf` | Require the two explicit permission denials, then release input. Match the worker PID to the RSP2 page count, text and whole-page raster entries for pages 1 and 2 in order, and to the successful reap. |
+| `expiry` | After the 16-byte handshake and both denials, the [supervisor](../../crates/splash-chat/src/document/supervisor.rs) sends SIGSTOP to its child and confirms the stop. Require no input release and only the handshake output. Witness the real 30-second wall expiry, SIGKILL and reap. Require HTTP 400 `invalid_request_error`. |
+| `denied` | A file action in this one spawn tries to open the private mode-000 `launch-guard`. Witness the actual permission error before a child exists. Require no parser and HTTP 503 `document_unavailable`. |
 
-Scope interventions to the matching window and instance. Never alter the installed profile, replace a binary or use machine-wide denial rules. Disarm on completion or interruption. If an intervention or cleanup is uncertain, preserve all evidence and reconcile effects before any authorized resumption.
+Both faults require zero engine dispatches, release and a healthy follow-up. Stop on a fallback, repeated launch, unknown effect or incomplete cleanup. If the supervisor disappears during the hold, reconcile the stopped child by creation identity, the listener and both fixture files. Never signal a process by PID alone.
 
-## Observer exchange
+## Media exchange
 
-Use `media-<mode>-<part>.json` in the runner's private `p2a-<pid>-<timestamp>` scratch directory. All digests below use lowercase SHA-256 of the exact bytes. All wall timestamps use Unix nanoseconds. Each monitor reply must be an atomically published, root-owned, single-link, read-only regular file, readable by the runner, at most 8192 bytes. Publish within five seconds of each completed request file. Validate the runner and directory independently before publication. Never follow links or overwrite an existing artifact.
+The [media observer interface](../../features/tests/p2a/media/monitor.rs) uses `media-<mode>-<part>.json` in the runner's private scratch directory. It also covers [ten refusal windows](media-inputs.md#refusal-observations). Keep observing across windows. Start before fixture creation and preserve the sanitized exchange independently before scratch removal.
 
-1. The runner publishes `arm` with `pid`, sentinel `dev` and `ino`, listener `port`, `start_ns`, `mode` and authenticated case digest `binding`. Establish target identity from the creation events. Publish `ready` with `arm` equal to the arm file digest and `monitor` equal to the observed monitor digest only after coverage and the required intervention are armed.
-2. After daemon shutdown and fixture release the runner publishes `end` with `arm` and `end_ns`. Publish `os` with exactly the fields below. On early termination without an end file retain host evidence and stop monitoring when the owned scope ends.
+Use Unix nanoseconds and lowercase SHA-256 of exact file bytes. Authenticate the runner and directory independently. Each observer reply must be an atomically published canonical regular file, root-owned, single-link, readable by the runner, with no write bits and at most 8192 bytes. Publish within five seconds of the corresponding runner file. Never follow links or overwrite a file.
 
-| Field | Source |
+1. The runner publishes `arm` with `pid`, `mode`, `start_ns`, case digest `binding` and `targets`. PDF targets are sentinel `dev`, `ino`, listener `port`, and `guard_dev`, `guard_ino` (both zero outside `denied`).
+2. Publish `ready` with the `arm` digest, actual observer digest `monitor`, runner `pid`, runner creation time `born_ns` and actual coverage start `start_ns`. Require `0 < born_ns <= start_ns` and coverage by the arm timestamp.
+3. The runner publishes `end` with the `arm` digest, `end_ns` and `request` containing `port`, `seq` and `id` for the selected HTTP request. A null request cannot establish coverage. PDF windows end after service shutdown and fixture release.
+4. Publish `os` with all five ready fields unchanged, the `end` digest, actual `end_ns` covering the window through its end, booleans `complete` and `disarmed` for this window, and `trace`. On interruption preserve loss and reconcile disarm and cleanup even if the runner never publishes an end file.
+
+## PDF trace
+
+The [PDF trace](../../features/tests/p2a/media/confinement/monitor.rs) contains `sentinel` and `worker_sha256` for the observed executable images and an `effects` object. Use null for the worker digest and object on denied launch. Include all fields, without paths, payloads or document bytes.
+
+| Effects fields | Meaning |
 | --- | --- |
-| `arm`, `end` | Digests of the two runner files |
-| `monitor`, `sentinel`, `worker` | Actual executable digests. Use null for an absent worker. |
-| `start_ns`, `end_ns` | Observed interval covering the entire window |
-| `trace` | The following typed observations |
+| `lost`, `leaked` | Counts of missing or ambiguous events and surviving processes or descriptors |
+| `baseline_pid`, `baseline_born_ns`, `baseline_reaped`, `baseline_read`, `baseline_connect` | Helper identity and booleans for observed wait, read and connection |
+| `dev`, `ino`, `loopback`, `port`, `guard_dev`, `guard_ino`, `attributed` | Independently identified targets and booleans for loopback and unambiguous attribution |
+| `launches`, `launch_errno`, `worker` | One spawn attempt, raw permission errno on denied launch (otherwise null), worker object below |
+| `other_reads`, `other_connections`, `fallback`, `pdfium` | Counts of successful unrelated reads and other network activity, booleans for alternate parsing and PDFium. Exclude permitted loader operations and the two reported challenges. |
 
-The [trace schema](../../features/tests/p2a/media/confinement/monitor.rs) has these fields.
-
-| Trace field | Meaning |
+| Worker fields | Meaning |
 | --- | --- |
-| `lost`, `launches`, `leaked` | Counts of lost events, sandbox spawn attempts and surviving owned processes or descriptors |
-| `baseline_pid`, `baseline_read`, `baseline_connect` | Helper PID and booleans proving actual read and connection before worker startup |
-| `launch_errno`, `worker` | Raw permission errno for a denied spawn, otherwise null. Worker object below, or null for a denied spawn. |
-| `other_reads`, `other_connections` | Counts of successful unrelated worker reads and other worker network activity. Exclude permitted loader operations and the two separately reported fixture challenges. |
-| `fallback`, `pdfium` | Booleans for any alternate or in-process parsing and any PDFium use |
+| `pid`, `born_ns`, `file_dev`, `file_ino`, `loopback`, `port` | Actual worker creation identity after the baseline and the two observed targets |
+| `file`, `network` | Zero for access, positive errno for refusal, null for an unobserved attempt. Require permission denials matching the handshake. |
+| `before_input`, `profile`, `private_fds`, `empty_env` | Both attempts preceded input, production sandbox active, only private stdin/stdout pipes and null stderr inherited, empty environment |
+| `cpu_limit_s`, `core_limit`, `file_limit` | CPU limit 30 seconds, core limit zero and file limit 64 MiB in bytes. Require both soft and hard limits. |
+| `rss`, `footprint`, `output` | Positive peak resident and physical footprint bytes, each below 1 GiB, and positive pipe output bytes including the handshake, at most 64 MiB |
+| `input_released`, `held`, `kill_after_ns`, `reaped` | Input and hold flags, elapsed monotonic nanoseconds from supervisor wall start to expiry kill (otherwise null), and observed wait |
 
-| Worker field | Meaning |
-| --- | --- |
-| `pid`, `file`, `network` | Actual worker PID and the two OS return codes. Use zero for access, positive errno for refusal and null for an unobserved attempt. A successful open counts as access even if a later read fails. |
-| `before_input`, `profile`, `private_fds`, `empty_env` | Booleans proving both attempts preceded document release and parsing, the production sandbox was active, only stdin/stdout pipes and null stderr were inherited, and the environment was empty |
-| `cpu_limit_s`, `core_limit`, `file_limit`, `wall_limit_ns` | Enforced CPU seconds, core and file byte limits, and supervisor wall budget in nanoseconds. Verify both soft and hard limits and actual enforcement. |
-| `rss`, `footprint`, `output` | Independent peak resident and physical footprint bytes, and actual pipe output bytes including the handshake |
-| `text_pages`, `raster_pages` | Ordered one-based page numbers from observed Xberg extraction and full-page rendering calls in this worker. Use empty arrays during the expiry hold. |
-| `held`, `kill_after_ns`, `reaped` | Boolean for the controlled hold, elapsed monotonic nanoseconds from the supervisor's wall clock start to its expiry-triggered kill (otherwise null), and boolean for an observed wait collecting the child |
-
-An unavailable measurement blocks the claim. Do not fill gaps with inferred flags. A proven successful prohibited access, fallback, exceeded cap or cleanup failure is FAIL even if another measurement is missing. On separate copies the [comparator](../../features/tests/p2a/media/confinement.rs) removes just the file attempt and sets just that result to success. These must yield “no observed denial attempt” (BLOCKED) and “unconfined PDF worker” (FAIL). Neither control launches a process.
+The [controls](../../features/tests/p2a/media/confinement.rs) remove the file attempt and change its result to success on separate copies. Require “no observed denial attempt” (BLOCKED) and “unconfined PDF worker” (FAIL), respectively. Neither repeats the operation.

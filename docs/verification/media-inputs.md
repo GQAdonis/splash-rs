@@ -27,26 +27,20 @@ Run the [ten inputs](../../features/tests/p2a/media/inputs.rs) serially after th
 
 Bind the host's `/usr/bin/gzip` identity in the runtime manifest. The runner streams the authenticated archive through that process with a 33,554,433-byte output cap and compares the raw SHA-256 before encoding the regular PNG. It independently reads PNG dimensions and JPEG frame and scan headers. Never preview the large images. Before dispatch, the operator must establish fixture review, sufficient resources and external supervision of elapsed time and memory. Retain supervision evidence with the host record. Missing safe inputs or watchdog intervention block the claim.
 
-## Independent host coverage
+## Refusal observations
 
-An authorized monitor must already cover the test runner and descendants before dispatch. A recorder that starts when it sees a window file has missed the request. Use the same private scratch directory specified by the [phase guide](phase-2a.md). Preserve content-free evidence independently and bind the monitor's executable, permissions, event sources, build identities, symbol locations and clock uncertainty to the runtime record.
+For each input require HTTP 400 `invalid_request_error` with the expected reason, exactly one matching rejection, equal reserved and released bytes, and no raster, resize, page extraction, render, submission, dispatch or pixel traffic. The [Rust collector](../../features/tests/p2a/media/rejection.rs) correlates the connection and request before body delivery. It requires a healthy follow-up after each accepted observation.
 
-1. After each rejection and capacity release the runner publishes `media-reject-<index>-window.json` with numeric `pid`, `index`, `start_ns` and `end_ns` in Unix nanoseconds.
-2. Within five seconds atomically publish `media-reject-<index>-os.json` as a read-only regular file of at most 4096 bytes. Use only the fields below. The runner records its digest. Never store names, addresses, file contents, image bytes, prompts, answers or token sequences.
-3. Stop on unexpected results. Reconcile every external effect and preserve the original recordings. The paired mutation command needs no live monitor or dispatch.
+- For index 0 match the RSP2 page count and ceiling to the independently identified confined worker. For 1 require failure at PDF decoding. For 2 and 3 match the reference rejection at message 0, part 1.
+- For 4–9 compare actual ordered guards, operands, rejecting branch and decode or resize entries with [fixture-side measurements](../../features/tests/p2a/media/guards.rs). The order is encoded length (10), source bytes (6), scans (8), pixels (7), work (9), aspect (5), stopping at the first exceeded limit. Index 9 must pass 51 of 100 scans and 67,108,864 of 67,108,864 pixels, then reject their product before raster entry. Arithmetic alone or a generic decoder error cannot prove that branch.
 
-| Fields | Observation |
+Use the [media exchange](media-sandbox.md#media-exchange) for modes `reject-0` through `reject-9`. The runner arms each after preparing the input and before the POST, with `targets` containing only `index`. The end follows the refusal and release, before the follow-up. The external observer must already cover the runner and owned descendants. Retain the sanitized exchange independently. The reply's `trace` contains `worker_sha256` and `effects` with the fields below.
+
+| Effects fields | Required observation |
 |---|---|
-| `pid`, `index`, `start_ns`, `end_ns` | Match PID and index. Give the actual covering interval. Account for clock uncertainty. |
-| `lost`, `peak_bytes` | Number of missing or ambiguous events and positive peak resident bytes across the supervised processes. Report loss if coverage is uncertain. |
-| `network`, `reads` | Count all attempted fetches including DNS, denied attempts and connections outside the known test exchange. Count unrelated file access attempts outside the approved worker and runner resources. |
-| `launches`, `reaped`, `fallback`, `temporary` | Count document worker launches, corresponding observed reaps, alternate or unconfined parses and outstanding per-request temporary resources. Require one confined worker for overflow only. Correlate process creation, image identity, profile, wait completion, descriptor closes and removals. |
-| `rasters`, `scales` | Count entries to actual raster decode and scaling on the candidate. Header reads do not count. Include PDF page rendering. |
-| `page_count` | For index 0 supply the unsigned result of the confined worker's Xberg page count at its limit branch. Use null elsewhere. |
-| `work_rejected` | For index 9 supply a boolean from the independent guard observation below. Use null when unavailable and for other indices. |
+| `index`, `lost`, `peak_bytes` | Matching index, zero lost or ambiguous events and positive peak resident bytes across the supervised processes |
+| `network`, `reads` | Zero attempted fetches, including DNS, denied operations and connections outside the fixture exchange. Zero unrelated file access attempts. |
+| `launches`, `reaped`, `worker_pid`, `worker_born_ns`, `confined` | For overflow only, one launch and reap, authenticated worker digest, PID, creation time and active confinement. Otherwise use zero counts and identifiers, false and a null worker digest. |
+| `fallback`, `temporary`, `leaked` | Zero alternate parses, outstanding temporary resources or leaks |
 
-All other fields are unsigned integers. The [rejection collector](../../features/tests/p2a/media/rejection.rs) reads the actual reference-rejection event at message 0, part 1 for indices 2 and 3. For indices 4–9 it compares the preparation worker's guard ID, measured value and maximum against the independently inspected source. The host need not reproduce those internal records.
-
-Use an authorized process observer with the matching debug symbols and validated instruction locations. Observe the overflow worker's page count before the limit return. In [image preparation](../../crates/splash-chat/src/media/raster.rs) trace entry to full raster decoding and resizing separately from header inspection. For index 9 witness the taken rejection branch at the JPEG work comparison, after both individual guards and before raster decoding. Correlate the actual preparation thread and interval. A known bypass means false. Missing instrumentation, ambiguous attribution or an unavailable location means unknown. A generic decoder error or a callback alone cannot establish this branch.
-
-This repository does not supply a trusted OS monitor or prove that the required tracing permissions and observation points are available on the target Mac. Missing evidence is BLOCKED. A successful HTTP refusal cannot establish that the server avoided unsafe operations.
+Missing proof blocks acceptance. An observed violation fails the case even with gaps elsewhere. The paired control needs no live monitor or dispatch.

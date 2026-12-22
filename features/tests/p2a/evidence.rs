@@ -1,14 +1,14 @@
 //! Only numeric observations, classification codes and comparison flags
 //! cross this boundary. Never serialize the World or running services.
-use std::fs::{self, OpenOptions};
+use std::fs::OpenOptions;
 use std::io::Write;
 use std::os::unix::fs::OpenOptionsExt;
 use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::fixtures::{hex, read};
-use super::{Case, Fault, Result};
+use super::fixtures::{hex, immutable};
+use super::{Case, Fault, Result, coverage};
 use Fault::{Blocked, Fail};
 
 const INVALID: Fault = Blocked("invalid sanitized evidence");
@@ -19,6 +19,71 @@ pub struct Observation {
     pub attempted: u64,
     pub observed: u64,
     pub data: Value,
+}
+
+/// Keep the positive observation separate from the proofs the comparator
+/// must never mutate or regenerate.
+pub(super) struct Replay {
+    pub sample: Observation,
+    pub proofs: Value,
+}
+
+/// None means the stage was never entered. A missing result after an
+/// attempted operation is an unknown effect, never a successful teardown.
+#[derive(Default, PartialEq, Eq)]
+pub(super) struct Effects {
+    pub prepare: Option<Result<()>>,
+    pub scratch: Option<Result<()>>,
+    pub arm: Option<Result<()>>,
+    pub execution: Option<Result<()>>,
+    pub removal: Option<Result<()>>,
+    pub finish: Option<Result<()>>,
+}
+
+impl Effects {
+    fn complete(monitored: bool) -> Self {
+        let ok = Some(Ok(()));
+        Self {
+            prepare: ok, scratch: ok, arm: monitored.then_some(Ok(())),
+            execution: ok, removal: ok, finish: monitored.then_some(Ok(())),
+        }
+    }
+
+    pub fn outcome(&self, monitored: bool) -> Result<()> {
+        let results = [self.prepare, self.scratch, self.arm, self.execution, self.removal, self.finish];
+        let mut blocked = None;
+        for fault in results.into_iter().flatten().filter_map(Result::err) {
+            if matches!(fault, Fail(_)) {
+                return Err(fault);
+            }
+            blocked.get_or_insert(fault);
+        }
+        if let Some(fault) = blocked {
+            return Err(fault);
+        }
+        if self != &Self::complete(monitored) {
+            return Err(Blocked("missing execution or cleanup evidence"));
+        }
+        Ok(())
+    }
+
+    pub fn document(&self) -> Value {
+        fn stage(result: Option<Result<()>>) -> Value {
+            match result {
+                None => Value::Null,
+                Some(Ok(())) => json!({"ok": true}),
+                Some(Err(error)) => json!({"ok": false, "fault":format!("{error:?}")}),
+            }
+        }
+        json!({
+            "prepare": stage(self.prepare), "scratch": stage(self.scratch),
+            "arm": stage(self.arm), "execution": stage(self.execution),
+            "removal": stage(self.removal), "finish": stage(self.finish),
+            "reconcile": self.scratch.is_some() && self.removal != Some(Ok(()))
+                || self.arm.is_some() && self.finish != Some(Ok(()))
+                || self.execution.is_some_and(|outcome| outcome.is_err()),
+        })
+    }
 }
 
 fn safe(value: &Value) -> bool {
@@ -35,11 +100,14 @@ fn safe(value: &Value) -> bool {
 }
 
 impl Observation {
+    // A failed launch can still yield useful sanitized partial evidence.
+    // Retention and eligibility for a successful comparison are separate.
+    pub(super) fn retainable(&self) -> bool {
+        self.data.as_object().is_some_and(|fields| !fields.is_empty()) && safe(&self.data)
+    }
+
     pub(super) fn validate(&self) -> Result<()> {
-        if self.attempted == 0 || self.observed > self.attempted
-            || !self.data.as_object().is_some_and(|fields| !fields.is_empty())
-            || !safe(&self.data)
-        {
+        if self.attempted == 0 || self.observed > self.attempted || !self.retainable() {
             return Err(INVALID);
         }
         Ok(())
@@ -50,23 +118,39 @@ impl Observation {
     }
 
     pub(super) fn parent(
-        dir: &Path, digest: &str, command: &str, identity: &Value,
-    ) -> Result<Self> {
-        let path = dir.join(command).join("receipt.json");
-        let bytes = read(&path, RECEIPT_LIMIT)?;
-        if hex(&bytes) != digest || !fs::metadata(&path).map_err(|_| INVALID)?.permissions().readonly() {
+        dir: &Path, digest: &str, command: &str, identity: &Value, case: &Case,
+    ) -> Result<Replay> {
+        let positive = dir.join(command);
+        let bytes = immutable(&positive.join("receipt.json"), RECEIPT_LIMIT)?;
+        if hex(&bytes) != digest {
             return Err(Blocked("unverified parent digest or protection"));
         }
         let doc: Value = serde_json::from_slice(&bytes).map_err(|_| INVALID)?;
         let original = doc.get("observation").ok_or(INVALID)?;
+        let effects = doc.get("effects").ok_or(INVALID)?;
+        let coverage = doc.get("coverage").ok_or(INVALID)?;
+        let proofs = json!({
+            "receipt_sha256": digest, "observation_sha256": digest_of(original)?,
+            "effects_sha256": digest_of(effects)?, "coverage_sha256": digest_of(coverage)?,
+        });
         if doc.get("identity") != Some(identity)
             || doc.get("command").and_then(Value::as_str) != Some(command)
+            || doc.get("parent_sha256") != Some(&Value::Null)
+            || doc.get("selected").and_then(Value::as_u64) != Some(1)
             || doc.get("exit").and_then(Value::as_u64) != Some(0)
+            || doc.get("scratch_removed").and_then(Value::as_bool) != Some(true)
             || doc.get("cleanup").and_then(Value::as_bool) != Some(true)
             || doc.get("accepted").and_then(Value::as_bool) != Some(true)
-            || doc.get("observation_sha256").and_then(Value::as_str) != Some(digest_of(original)?.as_str())
+            || effects != &Effects::complete(case.monitored()).document()
+            || ["observation_sha256", "effects_sha256", "coverage_sha256"]
+                .iter().any(|&key| doc.get(key) != proofs.get(key))
         {
             return Err(Blocked("stale or unsuccessful positive observation"));
+        }
+        if case.monitored() {
+            coverage::parent(&positive, identity, coverage)?;
+        } else if !coverage.is_null() {
+            return Err(INVALID);
         }
         let evidence = Self {
             attempted: original.get("attempted").and_then(Value::as_u64).ok_or(INVALID)?,
@@ -74,7 +158,7 @@ impl Observation {
             data: original.get("data").ok_or(INVALID)?.clone(),
         };
         evidence.validate()?;
-        Ok(evidence)
+        Ok(Replay { sample: evidence, proofs })
     }
 }
 
@@ -96,7 +180,9 @@ impl Checks {
     fn record(&mut self, ok: bool, name: &'static str, fault: Fault) -> Result<()> {
         self.results.push((name, ok));
         if !ok {
-            self.fault.get_or_insert(fault);
+            if !matches!(self.fault, Some(Fail(_))) {
+                self.fault = Some(fault);
+            }
             return Err(fault);
         }
         Ok(())
@@ -115,7 +201,11 @@ impl Report {
         parent: Option<&str>,
     ) -> Result<()> {
         observation.validate()?;
-        (case.compare)(&observation.data, &mut self.baseline)?;
+        let comparison = (case.compare)(&observation.data, &mut self.baseline);
+        if let Some(fault @ Fail(_)) = self.baseline.fault {
+            return Err(fault);
+        }
+        comparison?;
         if let Some(fault) = self.baseline.fault {
             return Err(fault);
         }

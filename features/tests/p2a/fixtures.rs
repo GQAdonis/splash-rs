@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::Read;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
 
@@ -21,10 +22,6 @@ const INVALID: Fault = Blocked("reference identity mismatch");
 pub struct Context {
     pub fixtures: Fixtures,
     pub scratch: PathBuf,
-    /// Independently guaranteed resident floor, zero without a host proof.
-    pub pattern_base_rss_bytes: u64,
-    /// Host evidence provider bound by the authenticated HOST-1 manifest.
-    pub host_monitor: Option<String>,
 }
 
 pub struct Fixtures(BTreeMap<String, Vec<u8>>);
@@ -66,12 +63,30 @@ pub(super) fn read(path: &Path, cap: u64) -> Result<Vec<u8>> {
     if !file.metadata().map_err(|_| INVALID)?.is_file() {
         return Err(INVALID);
     }
+    bounded(file, cap)
+}
+
+fn bounded(file: File, cap: u64) -> Result<Vec<u8>> {
     let mut data = Vec::new();
     file.take(cap + 1).read_to_end(&mut data).map_err(|_| INVALID)?;
     if data.len() as u64 > cap {
         return Err(INVALID);
     }
     Ok(data)
+}
+
+/// The trusted host authenticates the digest separately. Check protection
+/// and read from the same descriptor, including on replay.
+pub(super) fn immutable(path: &Path, cap: u64) -> Result<Vec<u8>> {
+    if path.canonicalize().map_err(|_| INVALID)? != path {
+        return Err(INVALID);
+    }
+    let file = File::open(path).map_err(|_| INVALID)?;
+    let info = file.metadata().map_err(|_| INVALID)?;
+    if !info.is_file() || info.nlink() != 1 || info.mode() & 0o7777 != 0o400 {
+        return Err(INVALID);
+    }
+    bounded(file, cap)
 }
 
 pub(super) fn phase() -> PathBuf {
