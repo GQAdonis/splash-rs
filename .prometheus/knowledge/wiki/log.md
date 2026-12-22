@@ -1,6 +1,24 @@
 # Update Log
 
+## 2026-12-22
+* **Ingest**: [Karpathy session d9865b7ec535](/karpathy-session-d9865b7ec5355638.md)
+* **Ingest**: [Karpathy session c60f203ef9ee](/karpathy-session-c60f203ef9ee0795.md)
+* **Ingest**: [Karpathy session 20dcfe925622](/karpathy-session-20dcfe9256228538.md)
+* **Ingest**: [Karpathy session 238c2f13fbba](/karpathy-session-238c2f13fbba7c0d.md)
+
+## 2026-12-21
+* **Ingest**: [Karpathy session bedca55e3f5a](/karpathy-session-bedca55e3f5af389.md)
+
 ## 2026-12-20
+* **Ingest**: [Karpathy session b9d5138d4dac](/karpathy-session-b9d5138d4dac5972.md)
+* **Ingest**: [Karpathy session 98155607d156](/karpathy-session-98155607d1562400.md)
+* **Ingest**: [Karpathy session e53b184f9b91](/karpathy-session-e53b184f9b918b69.md)
+* **Ingest**: [Karpathy session 9ece4b6d54fb](/karpathy-session-9ece4b6d54fbbcfa.md)
+* **Ingest**: [Karpathy session 95d70aa0f933](/karpathy-session-95d70aa0f933b341.md)
+* **Ingest**: [Karpathy session 8c038ed0e88c](/karpathy-session-8c038ed0e88cc656.md)
+* **Ingest**: [Karpathy session 840e562404d9](/karpathy-session-840e562404d9fc25.md)
+* **Ingest**: [Karpathy session 1d95730c0536](/karpathy-session-1d95730c0536071e.md)
+* **Ingest**: [Karpathy session 09ab9d62a9e2](/karpathy-session-09ab9d62a9e2a05f.md)
 * **Ingest**: [Karpathy session ffb049b59f0c](/karpathy-session-ffb049b59f0cac14.md)
 * **Ingest**: [Karpathy session f87d4d5bbf48](/karpathy-session-f87d4d5bbf4815c1.md)
 * **Ingest**: [Karpathy session f2e2c6c1cb37](/karpathy-session-f2e2c6c1cb374807.md)

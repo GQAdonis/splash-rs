@@ -1066,3 +1066,6 @@ One disposable, isolated feasibility run ended under decision 764. The child rep
 - Exact next work: /kbd-assess phase-2a-chat-completions-parity
 - Verification:
   - none recorded
+
+## 2026-12-22 11:49 UTC · Phase 2a host capability
+Read-only assessment and one owner-authorized disposable exercise under decisions 791–792. Unrestricted read and peer matched. Restricted launch returned 65, cause unresolved. The coupled sequence prevented memory testing. No log query, repeat, installation, product execution or B4. Scratch removed, VLBV restored. Preserve both holds and disclose the exception at closure. See [.kbd-orchestrator host report](../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/host-capability-feasibility/report.md). Retain separate scopes for future memory and denial measurement. No budget reset.
