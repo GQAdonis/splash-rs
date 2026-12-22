@@ -2,27 +2,27 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 718,
-  "derivedRevision": 718,
+  "sourceRevision": 756,
+  "derivedRevision": 756,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 718
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 756
   },
   "conflictCount": 0,
   "phase": "phase-2a-chat-completions-parity",
   "phaseId": "phase-2a-chat-completions-parity",
   "parentPhase": null,
-  "last_updated": "2026-12-22T01:48:52.611576Z",
+  "last_updated": "2026-12-22T03:18:21.655019Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 6,
-  "changes_completed": 5,
+  "changes_completed": 6,
   "implementation_total": 6,
-  "implementation_completed": 5,
+  "implementation_completed": 6,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 5,
+      "completed": 6,
       "total": 6,
-      "status": "IN_PROGRESS"
+      "status": "COMPLETE"
     },
     "evidence": {
       "status": "NOT_TRACKED",
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 26,
+      "completed": 27,
       "total": 29,
       "status": "IN_PROGRESS"
     },
@@ -140,12 +140,12 @@
     {
       "id": "p2a-agent-acceptance",
       "title": "Demonstrate the real agent and host journeys",
-      "status": "PENDING",
-      "implementation_status": "PENDING",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
       "tasks_total": 9,
-      "tasks_done": 0,
-      "last_task_completed": null,
-      "next_task_pending": "After all production work, author the pinned BDD runner, isolated fixture loading, independent observers, evidence redaction and cleanup (AGENT-1, TOOL-1, SCHEMA-1, THINK-1, WIRE-1, MEDIA-1, LIMIT-1, HOST-1)",
+      "tasks_done": 9,
+      "last_task_completed": "Author the two public host journeys and their typed-failure control (HOST-1)",
+      "next_task_pending": null,
       "blockers": [],
       "depends_on": [
         "p2a-chat-gateway"

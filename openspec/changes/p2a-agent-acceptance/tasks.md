@@ -4,15 +4,15 @@ scope: features/**, docs/verification/**, docs/discovery/reference-transcripts/*
 
 Predecessor: p2a-chat-gateway. Executable behavior authoring begins only after complete phase production.
 
-- [ ] 1.1 After all production work, author the pinned BDD runner, isolated fixture loading, independent observers, evidence redaction and cleanup (AGENT-1, TOOL-1, SCHEMA-1, THINK-1, WIRE-1, MEDIA-1, LIMIT-1, HOST-1)
-- [ ] 1.2 Author the real UAR journey and its wrong-result control (AGENT-1)
-- [ ] 1.3 Author the reviewed template, call and replay journey and its identity control (TOOL-1)
-- [ ] 1.4 Author the 50-request schema journey and its false-completion control (SCHEMA-1)
-- [ ] 1.5 Author the reasoning and sampling journey and its channel control (THINK-1)
-- [ ] 1.6 Author the usage and error journey and its terminal-event control (WIRE-1)
-- [ ] 1.7 Author the cold media and sandbox journey and its missing-pixels control (MEDIA-1)
-- [ ] 1.8 Author the admission and recovery journey and its leaked-capacity control (LIMIT-1)
-- [ ] 1.9 Author the two public host journeys and their typed-failure control (HOST-1)
+- [x] 1.1 After all production work, author the pinned BDD runner, isolated fixture loading, independent observers, evidence redaction and cleanup (AGENT-1, TOOL-1, SCHEMA-1, THINK-1, WIRE-1, MEDIA-1, LIMIT-1, HOST-1)
+- [x] 1.2 Author the real UAR journey and its wrong-result control (AGENT-1)
+- [x] 1.3 Author the reviewed template, call and replay journey and its identity control (TOOL-1)
+- [x] 1.4 Author the 50-request schema journey and its false-completion control (SCHEMA-1)
+- [x] 1.5 Author the reasoning and sampling journey and its channel control (THINK-1)
+- [x] 1.6 Author the usage and error journey and its terminal-event control (WIRE-1)
+- [x] 1.7 Author the cold media and sandbox journey and its missing-pixels control (MEDIA-1)
+- [x] 1.8 Author the admission and recovery journey and its leaked-capacity control (LIMIT-1)
+- [x] 1.9 Author the two public host journeys and their typed-failure control (HOST-1)
 
 ## Required coverage within the listed tasks
 

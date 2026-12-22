@@ -11,17 +11,28 @@ publish.workspace = true
 splash-core = { workspace = true, features = ["managed", "attach"] }
 splash-protocol.workspace = true
 futures.workspace = true
-nix = { workspace = true, features = ["signal", "process"] }
+nix = { workspace = true, features = ["signal", "process", "time", "resource"] }
 reqwest = { workspace = true, features = ["json"] }
 serde_json.workspace = true
 thiserror.workspace = true
-tokio = { workspace = true, features = ["rt-multi-thread", "macros", "process", "time", "net", "io-util"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "process", "time", "net", "io-util", "sync", "signal"] }
 
 [dev-dependencies]
+base64.workspace = true
 cucumber.workspace = true
+image.workspace = true
+rustysplashd.workspace = true
+serde.workspace = true
+sha2.workspace = true
+splash-api.workspace = true
+splash-chat.workspace = true
 
 [[test]]
 name = "p1"
+harness = false
+
+[[test]]
+name = "p2a"
 harness = false
 
 [lints]

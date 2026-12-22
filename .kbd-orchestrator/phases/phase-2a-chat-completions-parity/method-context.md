@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 648; status: RESOLVED_REFERENCES.
+Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 758; status: RESOLVED_REFERENCES.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,12 +8,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-21T23:53:01.854Z",
+  "generatedAt": "2026-12-22T03:19:54.454Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-2a-chat-completions-parity",
-  "sourceRevision": 648,
+  "sourceRevision": 758,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json",
@@ -79,7 +79,7 @@ This is a recovery index, not execution permission. Resolve current canonical de
     "operations": [
       "author agreed production without generated-code verification"
     ],
-    "implementationComplete": false,
+    "implementationComplete": true,
     "verificationAuthority": "separately authorized whole-value-phase boundary required; this index grants none",
     "executableTestAuthoring": "governed by host policy; where that policy is production-first, defer until the complete agreed production work"
   },
@@ -166,7 +166,26 @@ This is a recovery index, not execution permission. Resolve current canonical de
         "exactSignal": "Starting phase 3 out of 3: Chat Completions parity"
       }
     },
-    "blockers": [],
+    "blockers": [
+      {
+        "id": "p2a-b4-approval",
+        "summary": "All 24 source tasks recorded. Stop before B4 as Travis requested. Await the signed implementationComplete amendment and separate B4 approval. No acceptance attempted.",
+        "resolved": false,
+        "resolution": null,
+        "fingerprint": "phase-2a-chat-completions-parity:b4-authority",
+        "class": "approval-wait",
+        "evidenceRef": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/amendments/phase-2a-implementation-complete.json"
+      },
+      {
+        "id": "p2a-b4-host-observation",
+        "summary": "Independent host observation capability remains unconfirmed for SCHEMA-1, MEDIA-1 and HOST-1. The repository supplies the receipt consumers, not a privileged OS monitor. Resolve host prerequisites and measurement coverage before B4 without launching a partial packet.",
+        "resolved": false,
+        "resolution": null,
+        "fingerprint": "phase-2a-chat-completions-parity:independent-host-observations",
+        "class": "measurement",
+        "evidenceRef": "docs/verification/phase-2a.md"
+      }
+    ],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."
   },
   "preserve": [
