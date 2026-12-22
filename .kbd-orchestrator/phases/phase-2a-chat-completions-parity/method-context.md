@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 762; status: RESOLVED_REFERENCES.
+Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 765; status: RESOLVED_REFERENCES.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,12 +8,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-22T04:14:03.657Z",
+  "generatedAt": "2026-12-22T04:21:04.075Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-2a-chat-completions-parity",
-  "sourceRevision": 762,
+  "sourceRevision": 765,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json",
@@ -184,6 +184,15 @@ This is a recovery index, not execution permission. Resolve current canonical de
         "fingerprint": "phase-2a-chat-completions-parity:b4-owner-authorization",
         "class": "approval-wait",
         "evidenceRef": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/execution.md"
+      },
+      {
+        "id": "p2a-monitoring-amendment",
+        "summary": "Travis approved the monitoring approach and 2100 cumulative calls. Await owner signature and KBD application of the proposed amendment. Until then binding 3 and 1500 calls apply. The one isolated feasibility exercise ended at revision 764. No further exercise, implementation or B4 authority.",
+        "resolved": false,
+        "resolution": null,
+        "fingerprint": "phase-2a-chat-completions-parity:monitoring-signature",
+        "class": "approval-wait",
+        "evidenceRef": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/amendments/phase-2a-monitoring-budget.json"
       }
     ],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."

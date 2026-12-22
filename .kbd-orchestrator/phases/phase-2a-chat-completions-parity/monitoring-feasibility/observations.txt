@@ -1,0 +1,17 @@
+started=2026-12-22T04:19:09Z
+source_sha256=e36c1470e31581416ecbd31910d56fe2d715aa4fd1bb3b698d106f77971e1808
+compile_exit=0
+executable_sha256=4f5912c2f32f84efc93fba795a82108208abd347964664b4eb29581a0d89e6b8
+max_rss_bytes=10174464 touched_bytes=8388608
+jpeg_work=3422552064 limit=3355443200 stage=combined raster_calls=0
+combined_match=true wrong_guard_rejected=true
+pipe_match=true switched_rejected=true message_rejected=true
+retryability_rejected=true missing_rejected=true
+baseline_pid=53847 file_errno=0 net_errno=0 listener=true peer_match=true
+restricted_pid=53849 file_errno=1 net_errno=1 listener=false peer_match=false
+permission=child_errno independent_witness=unknown
+fixture_exit=0
+filtered_denials=0 file_denials=0 network_denials=0 sentinel_visible=0 loopback_visible=0
+log_query_exit=0 reduction_exit=0 loss_coverage=unknown
+finished=2026-12-22T04:19:17Z
+scratch_removed=true

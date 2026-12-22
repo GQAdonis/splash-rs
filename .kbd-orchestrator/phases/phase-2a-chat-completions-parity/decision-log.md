@@ -73,3 +73,9 @@ Revision 642 bound [the frozen contract](adopted/42264109bea25ec769334329068e28e
 [The signature](amendments/phase-2a-budget-routing.json.sig) verified for the configured owner. The [manifest](amendments/phase-2a-budget-routing.json) supersedes the original binding through contract-adoption-phase-2a-chat-completions-parity-474b8271 at revisions 646–647. Binding 2, plan revision 1, keeps all eight scenario digests. [The stamped contract](contract-amendment-candidate.json) is mirrored at adopted-contract.json for method recovery. Both normalized snapshots remain under adopted/.
 
 The former 15-hour limit fell below the 18–40 hour estimate and bare gpt-6 was unavailable as a worker override. Use 2,880 minutes and 1,500 tool calls cumulatively, preserving all consumption. Dispatch Codex gpt-6.3-astra with high reasoning effort including separate fresh-context review. Travis separately authorized implementation and subsequent BDD authoring. Stop before B4 for approval.
+
+## 2026-12-22 · Monitoring feasibility and proposed budget
+
+Travis approved the three [monitoring directions](monitoring-requirements.md), a cumulative ceiling of 2,100 calls and one disposable exercise. KBD-METHOD-phase-2a-monitoring-feasibility (763) bound the [protocol](monitoring-feasibility/protocol.md) to binding 3. KBD-SCOPE-phase-2a-monitoring-result (764) superseded the exception after one invocation. Disclose it at closure. The [report](monitoring-feasibility/report.md) distinguishes private child observations from absent independent denial evidence. No repeated exercise or acceptance authority.
+
+The [unsigned manifest](amendments/phase-2a-monitoring-budget.json) identifies the [candidate](contract-monitoring-candidate.json) by normalized digest and the monitoring requirements by file digest. Revision 765 records the pending signature. The 1,500-call limit remains in force until adoption. Preserve the separate host-observation and B4 holds.
