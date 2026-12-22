@@ -69,7 +69,7 @@ impl Generation {
             return Err(Error::NotReady);
         }
         if let Some(reservation) = &job.hooks.reservation {
-            reservation.retain()?;
+            reservation.retain_with_image_sources(prepared.image_source_bytes)?;
         }
         job.check()?;
         prepared.options.retention = Some(job.clone());
@@ -121,15 +121,20 @@ impl Job {
         let mut guard = CancelWorker(Some(self));
         let job = Arc::clone(self);
         let result = blocking(move || {
+            // Own the stage inputs before the first cancellation check so
+            // an early exit drops them while the worker still holds its job.
+            let run_stage = work;
             job.check()?;
             job.hooks.emit(Observation::WorkerStarted(stage));
-            let result = work(&job);
+            let result = run_stage(&job);
             job.hooks.emit(Observation::WorkerReleased(stage));
             job.check()?;
-            result
+            // A cancelled awaiter may leave a prepared RGB buffer in the
+            // task result. Drop that buffer before its last reservation.
+            result.map(|value| (value, job))
         }).await;
         guard.0 = None;
-        result?
+        result?.map(|(value, _job)| value)
     }
 }
 

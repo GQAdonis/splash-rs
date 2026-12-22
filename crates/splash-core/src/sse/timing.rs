@@ -16,6 +16,12 @@ pub(super) struct Counts {
 #[derive(Deserialize)]
 pub(super) struct Metrics {
     request_latency: Option<Latency>,
+    decode: Option<Decode>,
+}
+
+#[derive(Deserialize)]
+struct Decode {
+    tokens: Option<u32>,
 }
 
 #[derive(Deserialize)]
@@ -33,6 +39,7 @@ pub(super) struct WireTimings {
     prefill_micros: Option<u64>,
     decode_micros: Option<u64>,
     wall_micros: Option<u64>,
+    first_token_batch_tokens: Option<u32>,
     draft_n: Option<u32>,
     draft_n_accepted: Option<u32>,
 }
@@ -59,11 +66,32 @@ impl WireTimings {
             (Some(proposed), Some(accepted)) if proposed > 0 && accepted <= proposed => {}
             _ => return Err(malformed("invalid draft token counts")),
         }
+        // Upstream excludes the entire first native batch from decode.tokens.
+        // SSE delta boundaries do not reveal how the engine batched tokens.
+        let decoded = metrics
+            .as_ref()
+            .and_then(|m| m.decode.as_ref())
+            .and_then(|d| d.tokens);
+        let mut first = self.first_token_batch_tokens;
+        if let Some(decoded) = decoded {
+            let observed = usage
+                .completion_tokens
+                .checked_sub(decoded)
+                .ok_or_else(|| malformed("decode count exceeds completion count"))?;
+            if first.is_some_and(|n| n != observed) {
+                return Err(malformed("first emission and decode counts disagree"));
+            }
+            first = Some(observed);
+        }
+        if first.is_some_and(|n| n > usage.completion_tokens) {
+            return Err(malformed("first emission exceeds completion count"));
+        }
         let wall = metrics.and_then(|m| m.request_latency).and_then(|latency| latency.wall_ms);
         let timings = Timings {
             prefill_micros: micros(self.prefill_micros, self.prompt_ms)?,
             decode_micros: micros(self.decode_micros, self.predicted_ms)?,
             wall_micros: micros(self.wall_micros, wall)?,
+            first_token_batch_tokens: first.filter(|&count| count > 0),
             drafted_tokens: self.draft_n,
             accepted_draft_tokens: self.draft_n_accepted,
         };

@@ -29,6 +29,19 @@ pub trait InputReservation: Send + Sync + 'static {
     ///
     /// Return [`Error::EngineBusy`] if the new charge would exceed capacity.
     fn retain(&self) -> Result<(), Error>;
+
+    /// Managed calls this once in place of [`Self::retain`]. The byte count
+    /// covers every image data URL after document expansion, including one
+    /// raster per PDF page. It excludes the original PDF and decoded RGB.
+    /// Account for shared inputs only once. The default keeps the host's
+    /// existing charge policy.
+    ///
+    /// # Errors
+    ///
+    /// Return [`Error::EngineBusy`] if the atomic exchange exceeds capacity.
+    fn retain_with_image_sources(&self, _image_source_bytes: usize) -> Result<(), Error> {
+        self.retain()
+    }
 }
 
 /// Content-free observations scoped to one request. Use a separate observer

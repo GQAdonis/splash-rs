@@ -1,11 +1,13 @@
 //! Server start, the sidecar announcement and graceful shutdown.
 
+use std::future::Future;
 use std::io::{self, Write};
 use std::net::{Ipv4Addr, SocketAddr};
 use std::process::ExitCode;
+use std::sync::Arc;
 use std::time::Duration;
 
-use splash_api::ApiConfig;
+use splash_api::GatewayObserver;
 use splash_core::{EngineMode, Error, Splash, SplashBuilder};
 use tokio::io::AsyncReadExt;
 use tokio::net::TcpListener;
@@ -130,14 +132,36 @@ pub fn serve_blocking(args: ServeArgs, sidecar: bool) -> Result<(), ServeError> 
 /// [`ServeError::Start`] where the engine cannot be started, and the other
 /// variants for failures of the server itself.
 pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
+    run_until(config, sidecar, None, std::future::pending()).await
+}
+
+/// Run the foreground daemon with a trusted host observer. The host can
+/// learn the bound address from [`GatewayObserver::listening`] and resolve
+/// `shutdown` to request the same drain and cleanup as a termination signal.
+/// Process signal handlers remain active. Await the result through cleanup.
+///
+/// # Errors
+///
+/// Propagates the startup, serving and shutdown errors of [`run`].
+pub async fn run_observed(
+    config: Config,
+    observer: Arc<dyn GatewayObserver>,
+    shutdown: impl Future<Output = ()> + Send,
+) -> Result<(), ServeError> {
+    run_until(config, false, Some(observer), shutdown).await
+}
+
+async fn run_until(
+    config: Config,
+    sidecar: bool,
+    observer: Option<Arc<dyn GatewayObserver>>,
+    host_stop: impl Future<Output = ()> + Send,
+) -> Result<(), ServeError> {
     let mut signals = StopSignals::install()?;
     let port = config.listen_port(sidecar);
     let grace = Duration::from_secs(u64::from(config.grace_seconds));
     let budget = Duration::from_secs(u64::from(config.shutdown_timeout_seconds));
-    let api_config = ApiConfig {
-        allowed_hosts: config.allowed_hosts.clone(),
-        body_limit_bytes: config.body_limit_bytes,
-    };
+    let api_config = config.api_config();
     let reservation = splash_builder(config)
         .reserve_engine()
         .await
@@ -164,12 +188,16 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
 
     let (splash_sender, splash_receiver) = watch::channel(None);
     let (stop_sender, stop_receiver) = watch::channel(false);
-    let mut server = Box::pin(splash_api::serve(
-        listener,
-        splash_receiver,
-        api_config,
-        stop_sent(stop_receiver),
-    ));
+    let mut server = Box::pin(async move {
+        let stop = stop_sent(stop_receiver);
+        match observer {
+            Some(observer) => {
+                splash_api::serve_observed(listener, splash_receiver, api_config, observer, stop)
+                    .await
+            }
+            None => splash_api::serve(listener, splash_receiver, api_config, stop).await,
+        }
+    });
 
     let shutdown = reservation.shutdown_handle();
     let mut started = None;
@@ -191,6 +219,7 @@ pub async fn run(config: Config, sidecar: bool) -> Result<(), ServeError> {
                 tracing::info!(reason, "stopping");
                 Ok(())
             }
+            () = host_stop => Ok(()),
             () = parent_gone(), if sidecar => {
                 tracing::info!("stopping after stdin closed");
                 Ok(())
@@ -259,6 +288,8 @@ fn splash_builder(config: Config) -> SplashBuilder {
         .home(config.home)
         .exclusive_engine(true)
         .pending_limit(config.pending_limit)
+        .default_deadline(config.request_timeout)
+        .pattern_limits(config.pattern_limits)
         .model_dir(config.model)
         .extra_engine_args(config.extra_engine_args);
     if let Some(binary) = config.engine_binary {

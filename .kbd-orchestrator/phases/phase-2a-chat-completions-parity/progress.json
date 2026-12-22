@@ -2,25 +2,25 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 704,
-  "derivedRevision": 704,
+  "sourceRevision": 718,
+  "derivedRevision": 718,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 704
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 718
   },
   "conflictCount": 0,
   "phase": "phase-2a-chat-completions-parity",
   "phaseId": "phase-2a-chat-completions-parity",
   "parentPhase": null,
-  "last_updated": "2026-12-22T01:19:48.912561Z",
+  "last_updated": "2026-12-22T01:48:52.611576Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 6,
-  "changes_completed": 4,
+  "changes_completed": 5,
   "implementation_total": 6,
-  "implementation_completed": 4,
+  "implementation_completed": 5,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 4,
+      "completed": 5,
       "total": 6,
       "status": "IN_PROGRESS"
     },
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 25,
+      "completed": 26,
       "total": 29,
       "status": "IN_PROGRESS"
     },
@@ -126,12 +126,12 @@
     {
       "id": "p2a-chat-gateway",
       "title": "Serve complete and streamed Chat Completions within input limits",
-      "status": "PENDING",
-      "implementation_status": "PENDING",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
       "tasks_total": 3,
-      "tasks_done": 0,
-      "last_task_completed": null,
-      "next_task_pending": "Enforce loopback authority, framing, shared retained bytes, connection and request admission plus upload deadlines and cancellation (WIRE-1, LIMIT-1)",
+      "tasks_done": 3,
+      "last_task_completed": "Expose the new limits through defaults, YAML, environment, flags and effective configuration, and document local operation, restrictions and recovery (WIRE-1, LIMIT-1)",
+      "next_task_pending": null,
       "blockers": [],
       "depends_on": [
         "p2a-public-hosts"

@@ -22,6 +22,14 @@
 #   RUSTYSPLASH_LOG    --log
 # log: info
 
+# Positive schema search time per match in microseconds. Maximum 50000.
+#   RUSTYSPLASH_PATTERN_MATCH_TIMEOUT_US    --pattern-match-timeout-us
+# pattern_match_timeout_us: 50000
+
+# Positive CPU budget per schema validation in microseconds. Maximum 10000000.
+#   RUSTYSPLASH_PATTERN_CPU_BUDGET_US    --pattern-cpu-budget-us
+# pattern_cpu_budget_us: 10000000
+
 server:
   # The interface to listen on. Only "loopback" (127.0.0.1) is served in this
   # phase; any other value stops the server at start.
@@ -41,7 +49,11 @@ server:
 
   # Maximum request body size in bytes. Must be positive.
   #   RUSTYSPLASH_SERVER_BODY_LIMIT_BYTES    --server-body-limit-bytes
-  # body_limit_bytes: 33554432
+  # body_limit_bytes: 134217728
+
+  # Positive deadline in seconds, including upload and generation.
+  #   RUSTYSPLASH_SERVER_REQUEST_TIMEOUT_SECONDS    --server-request-timeout-seconds
+  # request_timeout_seconds: 600
 
   # Seconds to drain HTTP requests within the total shutdown budget.
   #   RUSTYSPLASH_SERVER_GRACE_SECONDS    --server-grace-seconds

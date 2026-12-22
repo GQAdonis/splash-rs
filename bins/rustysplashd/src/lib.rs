@@ -11,4 +11,4 @@ mod serve;
 
 pub use config::{Config, ConfigError, DEFAULT_PORT, ServeArgs, StatusConfig};
 pub use logging::init_logging;
-pub use serve::{ServeError, run, serve_blocking};
+pub use serve::{ServeError, run, run_observed, serve_blocking};

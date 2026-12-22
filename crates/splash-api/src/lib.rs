@@ -16,29 +16,37 @@
 //! `type` `server_error` for a 5xx status and `invalid_request_error`
 //! otherwise, as upstream Splash documents it.
 
+mod admission;
 mod authority;
 mod chat;
+mod connection;
 mod error;
+mod ingress;
 mod log;
 mod request;
+mod response;
+mod retained;
 mod routes;
 mod state;
 mod stream;
 
 use std::future::Future;
 use std::io;
+use std::sync::Arc;
 
 use axum::Router;
-use axum::extract::DefaultBodyLimit;
 use axum::middleware;
 use axum::routing::{get, post};
 use splash_core::Splash;
 use tokio::net::TcpListener;
 use tokio::sync::watch;
 
+pub use admission::{AdmissionEvent, AdmissionState, GatewayObserver};
 pub use authority::AllowedHosts;
-pub use state::{ApiConfig, DEFAULT_BODY_LIMIT_BYTES};
+pub use connection::{ConnectionEvent, ConnectionState};
+pub use state::{ApiConfig, DEFAULT_BODY_LIMIT_BYTES, DEFAULT_REQUEST_TIMEOUT};
 
+use connection::{GatewayListener, Peer};
 use state::ApiState;
 
 /// Serve the API on the caller's bound loopback listener. When `shutdown`
@@ -53,7 +61,42 @@ pub async fn serve(
     config: ApiConfig,
     shutdown: impl Future<Output = ()> + Send + 'static,
 ) -> io::Result<()> {
-    axum::serve(listener, router_with_state(splash, config))
+    run(listener, splash, config, None, shutdown).await
+}
+
+/// Serve with trusted local lifecycle and per-request instrumentation.
+/// The observer has no HTTP representation or client-controlled switch.
+///
+/// # Errors
+///
+/// Like [`serve`], rejects non-loopback listeners and propagates I/O errors.
+pub async fn serve_observed(
+    listener: TcpListener,
+    splash: watch::Receiver<Option<Splash>>,
+    config: ApiConfig,
+    observer: Arc<dyn GatewayObserver>,
+    shutdown: impl Future<Output = ()> + Send + 'static,
+) -> io::Result<()> {
+    run(listener, splash, config, Some(observer), shutdown).await
+}
+
+async fn run(
+    listener: TcpListener,
+    splash: watch::Receiver<Option<Splash>>,
+    config: ApiConfig,
+    observer: Option<Arc<dyn GatewayObserver>>,
+    shutdown: impl Future<Output = ()> + Send + 'static,
+) -> io::Result<()> {
+    let address = listener.local_addr()?;
+    if !address.ip().is_loopback() {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "loopback listener required"));
+    }
+    if let Some(observer) = &observer {
+        observer.listening(address);
+    }
+    let listener = GatewayListener::new(listener, observer.clone(), config.body_limit_bytes);
+    let app = routes(splash, config, observer).into_make_service_with_connect_info::<Peer>();
+    axum::serve(listener, app)
         .with_graceful_shutdown(shutdown)
         .await
 }
@@ -71,7 +114,20 @@ pub fn router(splash: Splash) -> Router {
 /// answers 503 and every other route answers 503 `not_ready`. Once a handle
 /// is sent, every route serves it. A server uses this to listen before its
 /// engine has loaded.
+///
+/// When mounting this router the host owns the socket limits, raw framing
+/// checks before HTTP header normalization and final write deadlines. Use
+/// [`serve`] to include those protections on the loopback listener.
 pub fn router_with_state(splash: watch::Receiver<Option<Splash>>, config: ApiConfig) -> Router {
+    routes(splash, config, None)
+}
+
+fn routes(
+    splash: watch::Receiver<Option<Splash>>,
+    config: ApiConfig,
+    observer: Option<Arc<dyn GatewayObserver>>,
+) -> Router {
+    let state = ApiState::new(splash, &config, observer);
     Router::new()
         .route("/v1/chat/completions", post(chat::chat_completions))
         .route("/v1/models", get(routes::list_models))
@@ -82,11 +138,10 @@ pub fn router_with_state(splash: watch::Receiver<Option<Splash>>, config: ApiCon
         .route("/status", get(routes::status))
         .fallback(routes::not_found)
         .method_not_allowed_fallback(routes::not_found)
-        .layer(DefaultBodyLimit::max(config.body_limit_bytes))
         .layer(middleware::from_fn_with_state(
             config.allowed_hosts,
             authority::require_loopback,
         ))
-        .layer(middleware::from_fn(log::log_requests))
-        .with_state(ApiState::new(splash))
+        .layer(middleware::from_fn_with_state(state.clone(), log::log_requests))
+        .with_state(state)
 }

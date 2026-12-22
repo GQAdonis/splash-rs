@@ -1,18 +1,22 @@
 //! `POST /v1/chat/completions`.
 
+use std::future::pending;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use axum::extract::State;
-use axum::extract::rejection::JsonRejection;
+use axum::body::Body;
+use axum::extract::{ConnectInfo, Request, State};
 use axum::http::StatusCode;
-use axum::response::{IntoResponse, Response};
-use axum::{Extension, Json};
-use serde_json::json;
-use splash_core::{ChatRequest, FinishReason, Splash};
+use axum::response::Response;
+use axum::Extension;
+use futures::StreamExt;
+use splash_core::Splash;
+use tokio::time::{Instant, timeout_at};
 
+use crate::connection::Peer;
 use crate::error::ApiError;
+use crate::ingress;
 use crate::log::RequestId;
-use crate::request::ChatBody;
+use crate::response;
 use crate::state::ApiState;
 use crate::stream::{self, ReplyIdentity};
 
@@ -20,41 +24,80 @@ use crate::stream::{self, ReplyIdentity};
 pub(crate) async fn chat_completions(
     State(state): State<ApiState>,
     Extension(request_id): Extension<RequestId>,
-    body: Result<Json<ChatBody>, JsonRejection>,
+    request: Request,
 ) -> Result<Response, ApiError> {
-    let Json(body) = body.map_err(|rejection| body_error(&rejection))?;
-    let parsed = body.parse()?;
+    let start = Instant::now();
+    let outer = start.checked_add(state.capacity.timeout).ok_or_else(ApiError::internal)?;
+    let length = ingress::length(request.headers(), state.capacity.limit)?;
+    let peer = request.extensions().get::<ConnectInfo<Peer>>().map(|p| p.0.clone());
+    let (slot, charge) = state.capacity.acquire(request_id.clone(), length)?;
+    if let Some(peer) = &peer {
+        // Hyper may still have writes pending after the last body poll,
+        // including a refusal or timeout during upload.
+        peer.hold(slot.clone(), outer);
+    }
+    let bytes = ingress::upload(request.into_body(), length, start, outer, &slot).await?;
     let splash = state.splash()?;
-    check_model(&splash, parsed.request.model.as_deref())?;
-    let identity = ReplyIdentity {
-        id: format!("chatcmpl-{}", request_id.0),
-        created: unix_seconds(),
-        model: splash.model_id().to_owned(),
+    let generate = async {
+        let parser = ingress::parse(bytes, charge, &slot);
+        let mut parsed = timeout_at(outer, parser).await.map_err(|_| expired())??;
+        check_model(&splash, parsed.request.model.as_deref())?;
+        let deadline = parsed.request.deadline
+            .and_then(|timeout| start.checked_add(timeout))
+            .map_or(outer, |end| end.min(outer));
+        if let Some(peer) = &peer {
+            peer.tighten(deadline);
+        }
+        if let Some(observer) = slot.observer() {
+            parsed.request = parsed.request.with_observer(observer);
+        }
+        let identity = ReplyIdentity {
+            id: format!("chatcmpl-{}", request_id.0),
+            created: unix_seconds(),
+            model: splash.model_id().to_owned(),
+        };
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            return Err(expired());
+        }
+        parsed.request.deadline = Some(remaining);
+        let response = if parsed.stream {
+            let events = splash.chat_stream(parsed.request).await?;
+            stream::respond(events, identity, parsed.include_usage)
+        } else {
+            response::complete(&splash, parsed.request, &identity, &slot).await?
+        };
+        if Instant::now() >= deadline {
+            return Err(expired());
+        }
+        Ok(response)
     };
-    if parsed.stream {
-        let events = splash.chat_stream(parsed.request).await?;
-        Ok(stream::respond(events, identity, parsed.include_usage))
-    } else {
-        complete(&splash, parsed.request, &identity).await
+    // No request bytes are read here. Disconnect drops the parser awaiter
+    // or the public chat future and cancels generation without replay.
+    let response = tokio::select! {
+        biased;
+        () = disconnected(peer.as_ref()) => return Err(ApiError::invalid("client disconnected")),
+        result = generate => result?,
+    };
+    // Retain the slot across body polls even on a host-mounted router. A
+    // client can also leave while the SSE producer awaits the next token.
+    Ok(response.map(|body| {
+        Body::from_stream(body.into_data_stream().take_until(async move {
+            let _slot = slot;
+            disconnected(peer.as_ref()).await;
+        }))
+    }))
+}
+
+async fn disconnected(peer: Option<&Peer>) {
+    match peer {
+        Some(peer) => peer.disconnected().await,
+        None => pending().await,
     }
 }
 
-/// Why the body could not be read, in the API's own shape.
-fn body_error(rejection: &JsonRejection) -> ApiError {
-    let status = rejection.status();
-    if status == StatusCode::PAYLOAD_TOO_LARGE {
-        ApiError::new(status, "request_too_large", "the request body is too large")
-    } else if status == StatusCode::UNSUPPORTED_MEDIA_TYPE {
-        ApiError::new(
-            status,
-            "invalid_request_error",
-            "Content-Type must be application/json",
-        )
-    } else if matches!(rejection, JsonRejection::JsonDataError(_)) {
-        ApiError::invalid("the request body must be a JSON object")
-    } else {
-        ApiError::invalid("invalid JSON request body")
-    }
+fn expired() -> ApiError {
+    ApiError::new(StatusCode::GATEWAY_TIMEOUT, "request_timeout", "request timed out")
 }
 
 /// Refuses a model name that is not the served one, as upstream does. An
@@ -66,50 +109,6 @@ fn check_model(splash: &Splash, requested: Option<&str>) -> Result<(), ApiError>
         }
         _ => Ok(()),
     }
-}
-
-/// Runs the request to its end and answers one `chat.completion` object.
-/// Dropping this future, as the server does when the client goes away, drops
-/// the library's stream and so cancels the request.
-async fn complete(
-    splash: &Splash,
-    request: ChatRequest,
-    identity: &ReplyIdentity,
-) -> Result<Response, ApiError> {
-    let output = splash.chat(request).await?;
-    let completion = output.completion;
-    if completion.finish_reason == FinishReason::Cancelled {
-        return Err(ApiError::new(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "request_cancelled",
-            "the request was cancelled before it finished",
-        ));
-    }
-    tracing::info!(
-        completion_id = %identity.id,
-        stream = false,
-        finish_reason = completion.finish_reason.as_str(),
-        prompt_tokens = completion.usage.prompt_tokens,
-        completion_tokens = completion.usage.completion_tokens,
-        prefill_micros = completion.timings.prefill_micros,
-        decode_micros = completion.timings.decode_micros,
-        wall_micros = completion.timings.wall_micros,
-        "chat completion finished"
-    );
-    let body = json!({
-        "id": identity.id,
-        "object": "chat.completion",
-        "created": identity.created,
-        "model": identity.model,
-        "choices": [{
-            "index": 0,
-            "message": {"role": "assistant", "content": output.content},
-            "finish_reason": completion.finish_reason.as_str(),
-        }],
-        "usage": stream::usage_json(completion.usage),
-        "timings": completion.timings,
-    });
-    Ok(Json(body).into_response())
 }
 
 fn unix_seconds() -> u64 {

@@ -1,168 +1,223 @@
-//! A streamed chat completion as server-sent events.
-//!
-//! Each event is one line `data: <json>` and a blank line. The first chunk
-//! carries the assistant role, later ones content, the last choices chunk a
-//! `finish_reason`; with `stream_options.include_usage` a chunk with no
-//! choices then carries `usage` and `timings`; `data: [DONE]` ends the
-//! stream. A failure after the stream began is one `{"error": ...}` event,
-//! after which the stream ends without `[DONE]`.
+//! OpenAI Chat Completions SSE. Only a successful terminal event may
+//! publish finish timings and usage. Both success and error end in [DONE].
 
 use std::collections::VecDeque;
 use std::convert::Infallible;
+use std::time::Duration;
 
-use axum::response::sse::{Event as SseEvent, Sse};
+use axum::response::sse::{Event as SseEvent, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
 use futures::StreamExt;
-use serde_json::{Value, json};
-use splash_core::{ChatStream, Completion, Error, Event, FinishReason, Usage};
+use serde::Serialize;
+use splash_core::{ChatStream, Completion, Error, Event};
 use tracing::Instrument;
 
 use crate::error::ApiError;
+use crate::response::{Accounting, Counts, Metrics, Timings, log_completion};
 
-/// The payload that ends a stream.
 const DONE: &str = "[DONE]";
+const KEEPALIVE: Duration = Duration::from_secs(2);
 
-/// What every chunk of one reply repeats.
+/// Stable for every chunk of this reply, including idle and usage events.
+#[derive(Clone, Serialize)]
 pub(crate) struct ReplyIdentity {
-    /// `chatcmpl-` and the request's id.
     pub(crate) id: String,
-    /// When the reply began, in seconds since the Unix epoch.
     pub(crate) created: u64,
-    /// The served model's id.
     pub(crate) model: String,
 }
 
+#[derive(Serialize)]
+struct Chunk<'a> {
+    #[serde(flatten)]
+    identity: &'a ReplyIdentity,
+    object: &'static str,
+    choices: &'a [Choice<'a>],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    timings: Option<&'a Timings>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    usage: Option<&'a Counts>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    metrics: Option<&'a Metrics>,
+}
+
+#[derive(Serialize)]
+struct Choice<'a> {
+    index: usize,
+    delta: Delta<'a>,
+    finish_reason: Option<&'static str>,
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum Delta<'a> {
+    Start { role: &'static str, content: &'static str },
+    Content { content: &'a str },
+    Reasoning { reasoning_content: &'a str },
+    Tool { tool_calls: [ToolDelta<'a>; 1] },
+    Empty {},
+}
+
+#[derive(Serialize)]
+#[serde(untagged)]
+enum ToolDelta<'a> {
+    Header {
+        index: usize,
+        id: &'a str,
+        #[serde(rename = "type")]
+        kind: &'static str,
+        function: Name<'a>,
+    },
+    Continuation {
+        index: usize,
+        function: Arguments<'a>,
+    },
+}
+
+#[derive(Serialize)]
+struct Name<'a> {
+    name: &'a str,
+}
+
+#[derive(Serialize)]
+struct Arguments<'a> {
+    arguments: &'a str,
+}
+
 impl ReplyIdentity {
-    fn chunk(&self, delta: &Value, finish_reason: Option<&str>) -> String {
-        json!({
-            "id": self.id,
-            "object": "chat.completion.chunk",
-            "created": self.created,
-            "model": self.model,
-            "choices": [{"index": 0, "delta": delta, "finish_reason": finish_reason}],
-        })
-        .to_string()
+    fn choice(
+        &self,
+        delta: Delta<'_>,
+        finish: Option<(&'static str, &Timings)>,
+    ) -> Result<SseEvent, ApiError> {
+        let choices = [Choice { index: 0, delta, finish_reason: finish.map(|(reason, _)| reason) }];
+        SseEvent::default().json_data(Chunk {
+            identity: self,
+            object: "chat.completion.chunk",
+            choices: &choices,
+            timings: finish.map(|(_, timings)| timings),
+            usage: None,
+            metrics: None,
+        }).map_err(|_| ApiError::internal())
     }
 
-    fn usage_chunk(&self, completion: &Completion) -> String {
-        json!({
-            "id": self.id,
-            "object": "chat.completion.chunk",
-            "created": self.created,
-            "model": self.model,
-            "choices": [],
-            "usage": usage_json(completion.usage),
-            "timings": completion.timings,
-        })
-        .to_string()
+    fn usage(&self, accounting: &Accounting) -> Result<SseEvent, ApiError> {
+        SseEvent::default().json_data(Chunk {
+            identity: self,
+            object: "chat.completion.chunk",
+            choices: &[],
+            timings: None,
+            usage: Some(&accounting.usage),
+            metrics: Some(&accounting.metrics),
+        }).map_err(|_| ApiError::internal())
     }
 }
 
-/// Token counts as OpenAI writes them.
-pub(crate) fn usage_json(usage: Usage) -> Value {
-    json!({
-        "prompt_tokens": usage.prompt_tokens,
-        "completion_tokens": usage.completion_tokens,
-        "total_tokens": u64::from(usage.prompt_tokens) + u64::from(usage.completion_tokens),
-    })
-}
-
-/// One reply being written. It owns the library's stream and nothing else
-/// holds it: when the client goes away the response body is dropped, this is
-/// dropped with it, and the library cancels the request.
+/// The body owns the only stream handle. Dropping it cancels the request.
+/// Buffer just the initial event or terminal sequence, never a token backlog.
 struct Reply {
-    /// The library's stream, until its last item has been read.
     events: Option<ChatStream>,
-    /// Payloads ready to be written, oldest first.
-    queue: VecDeque<String>,
+    queue: VecDeque<SseEvent>,
     identity: ReplyIdentity,
     include_usage: bool,
 }
 
 impl Reply {
-    fn finish(&mut self, completion: &Completion) {
-        let reason = completion.finish_reason;
-        tracing::info!(
-            completion_id = %self.identity.id,
-            stream = true,
-            finish_reason = reason.as_str(),
-            prompt_tokens = completion.usage.prompt_tokens,
-            completion_tokens = completion.usage.completion_tokens,
-            prefill_micros = completion.timings.prefill_micros,
-            decode_micros = completion.timings.decode_micros,
-            wall_micros = completion.timings.wall_micros,
-            "chat completion finished"
-        );
-        // A cancelled request sends nothing further.
-        if reason == FinishReason::Cancelled {
-            return;
-        }
-        self.queue
-            .push_back(self.identity.chunk(&json!({}), Some(reason.as_str())));
-        if self.include_usage {
-            self.queue.push_back(self.identity.usage_chunk(completion));
-        }
-        self.queue.push_back(DONE.to_owned());
+    fn accept(&mut self, event: Event) -> Result<(), ApiError> {
+        let delta = match &event {
+            Event::Content(content) => Delta::Content { content },
+            Event::Reasoning(reasoning_content) => Delta::Reasoning { reasoning_content },
+            Event::ToolStart { index, id, name } => Delta::Tool {
+                tool_calls: [ToolDelta::Header {
+                    index: *index,
+                    id,
+                    kind: "function",
+                    function: Name { name },
+                }],
+            },
+            Event::ToolArguments { index, fragment } => Delta::Tool {
+                tool_calls: [ToolDelta::Continuation {
+                    index: *index,
+                    function: Arguments { arguments: fragment },
+                }],
+            },
+            Event::Done(completion) => return self.finish(completion),
+            _ => return Err(ApiError::internal()),
+        };
+        self.queue.push_back(self.identity.choice(delta, None)?);
+        Ok(())
     }
 
-    fn fail(&mut self, error: Error) {
-        tracing::warn!(
-            completion_id = %self.identity.id,
-            code = error.code(),
-            "chat completion stream ended with an error"
-        );
-        self.queue.push_back(ApiError::from(error).payload().to_string());
+    fn finish(&mut self, completion: &Completion) -> Result<(), ApiError> {
+        // Construct both chunks before committing either to the queue.
+        let accounting = Accounting::new(completion)?;
+        let finish = self.identity.choice(
+            Delta::Empty {},
+            Some((completion.finish_reason.as_str(), &accounting.timings)),
+        )?;
+        let usage = self.include_usage.then(|| self.identity.usage(&accounting)).transpose()?;
+        self.events = None;
+        self.queue.push_back(finish);
+        self.queue.extend(usage);
+        self.queue.push_back(SseEvent::default().data(DONE));
+        log_completion(&self.identity, completion, true);
+        Ok(())
+    }
+
+    fn fail(&mut self, error: ApiError) {
+        self.events = None;
+        // Use the same typed envelope as an HTTP refusal. No details from
+        // the stream or engine are written to diagnostic output.
+        self.queue.push_back(SseEvent::default().data(error.payload().to_string()));
+        self.queue.push_back(SseEvent::default().data(DONE));
     }
 }
 
-/// The next event of the reply, or `None` once everything is written.
 async fn next_event(mut reply: Reply) -> Option<(Result<SseEvent, Infallible>, Reply)> {
-    loop {
-        if let Some(payload) = reply.queue.pop_front() {
-            return Some((Ok(SseEvent::default().data(payload)), reply));
-        }
+    if reply.queue.is_empty() {
         let item = reply.events.as_mut()?.next().await;
-        match item {
-            Some(Ok(Event::Content(text))) => {
-                let chunk = reply.identity.chunk(&json!({"content": text}), None);
-                reply.queue.push_back(chunk);
-            }
-            Some(Ok(Event::Done(completion))) => {
-                reply.events = None;
-                reply.finish(&completion);
-            }
-            // An event kind a later library version adds carries nothing this
-            // phase writes.
-            Some(Ok(_)) => {}
+        let result = match item {
+            Some(Ok(event)) => reply.accept(event),
             Some(Err(error)) => {
-                reply.events = None;
-                reply.fail(error);
+                tracing::warn!(
+                    completion_id = %reply.identity.id,
+                    code = error.code(),
+                    "chat completion stream ended with an error"
+                );
+                Err(ApiError::from(error))
             }
-            None => {
-                reply.events = None;
-                reply.fail(Error::Stopped);
-            }
+            None => Err(ApiError::from(Error::Stopped)),
+        };
+        if let Err(error) = result {
+            reply.fail(error);
         }
     }
+    let event = reply.queue.pop_front()?;
+    Some((Ok(event), reply))
 }
 
-/// The streamed response for `events`.
 pub(crate) fn respond(
     events: ChatStream,
     identity: ReplyIdentity,
     include_usage: bool,
 ) -> Response {
-    let first = identity.chunk(&json!({"role": "assistant", "content": ""}), None);
+    let first = identity.choice(Delta::Start { role: "assistant", content: "" }, None);
+    let idle = identity.choice(Delta::Empty {}, None);
+    let (Ok(first), Ok(idle)) = (first, idle) else {
+        return ApiError::internal().into_response();
+    };
     let reply = Reply {
         events: Some(events),
         queue: VecDeque::from([first]),
         identity,
         include_usage,
     };
-    // Axum polls the body after the handler has returned.
+    // A buffered call or validated JSON answer can leave a client waiting
+    // for data. Splash sends an empty delta, which counts as SSE activity.
+    let keepalive = KeepAlive::new().interval(KEEPALIVE).event(idle);
     let span = tracing::Span::current();
     Sse::new(futures::stream::unfold(reply, move |reply| {
         next_event(reply).instrument(span.clone())
     }))
+    .keep_alive(keepalive)
     .into_response()
 }

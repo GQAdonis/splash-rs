@@ -29,6 +29,7 @@ pub(crate) struct ApiError {
 /// Machine-readable information for hosts using Attach, including SSE errors.
 enum Detail {
     None,
+    RemoteKind(String),
     Field(String),
     Context { prompt_tokens: u32, limit: u32 },
     Engine { code: String, retryable: bool },
@@ -129,6 +130,9 @@ impl ApiError {
         }
         match &self.detail {
             Detail::None => {}
+            Detail::RemoteKind(kind) => {
+                error.insert("type".into(), json!(kind));
+            }
             Detail::Field(field) => {
                 error.insert("param".into(), json!(field));
             }
@@ -165,6 +169,26 @@ impl From<Error> for ApiError {
                 Self::invalid_field(field, message)
             }
             Error::Unsupported { field } => Self::unsupported(&field),
+            Error::DocumentUnavailable => Self::new(
+                StatusCode::SERVICE_UNAVAILABLE,
+                "document_unavailable",
+                "document worker unavailable",
+            ),
+            Error::ConstraintFailed => Self::new(
+                StatusCode::BAD_REQUEST,
+                "constraint_error",
+                "output constraint failed",
+            ),
+            Error::OutputValidationFailed => Self::new(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "output_validation_failed",
+                "output validation failed",
+            ),
+            Error::InvalidOutput => Self::new(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "model_result_invalid",
+                "invalid model output",
+            ),
             Error::ContextLength {
                 prompt_tokens,
                 limit,
@@ -215,9 +239,10 @@ impl From<Error> for ApiError {
             } => engine_request(code, message, retryable, retry_after_seconds),
             Error::Remote {
                 status,
+                kind,
                 code,
                 message,
-            } => remote(status, code, message),
+            } => remote(status, kind, code, message),
             other => {
                 tracing::error!(
                     code = other.code(),
@@ -236,21 +261,17 @@ fn engine_request(
     retryable: bool,
     retry_after_seconds: u32,
 ) -> ApiError {
-    let (status, wire_code) = match code.as_str() {
-        "deadline_exceeded" => (StatusCode::GATEWAY_TIMEOUT, "request_timeout"),
-        "capacity_exhausted" | "kv_disk_quota" => {
-            (StatusCode::BAD_REQUEST, "context_length_exceeded")
-        }
-        "invalid_request" => (StatusCode::BAD_REQUEST, INVALID_REQUEST),
-        "limit_exceeded" => (StatusCode::BAD_REQUEST, "limit_exceeded"),
-        "model_result_invalid" => (StatusCode::INTERNAL_SERVER_ERROR, "model_result_invalid"),
-        "engine_busy" => (StatusCode::CONFLICT, "engine_busy"),
-        _ if retryable => (StatusCode::SERVICE_UNAVAILABLE, code.as_str()),
-        _ => {
-            tracing::error!(message_bytes = message.len(), "the engine failed a request");
-            (StatusCode::INTERNAL_SERVER_ERROR, "internal_server_error")
-        }
+    let status = match code.as_str() {
+        "deadline_exceeded" => StatusCode::GATEWAY_TIMEOUT,
+        // A memory-release command during generation is a state conflict.
+        // Chat admission uses the distinct EngineBusy variant above.
+        "engine_busy" => StatusCode::CONFLICT,
+        _ if retryable => StatusCode::SERVICE_UNAVAILABLE,
+        "invalid_constraint" | "invalid_count" | "invalid_deadline" | "invalid_enum_value"
+        | "invalid_request" | "invalid_sampling" | "limit_exceeded" => StatusCode::BAD_REQUEST,
+        _ => StatusCode::INTERNAL_SERVER_ERROR,
     };
+    let wire_code = if code == "deadline_exceeded" { "request_timeout" } else { code.as_str() };
     // Only the response to this request receives engine-authored text.
     let error = ApiError::new(status, wire_code.to_owned(), message)
         .with_detail(Detail::Engine { code, retryable });
@@ -263,10 +284,14 @@ fn engine_request(
 
 /// An error a server this handle is attached to answered, passed through. An
 /// error sent inside a stream arrives with status 200 and is answered 502.
-fn remote(status: u16, code: String, message: String) -> ApiError {
+fn remote(status: u16, kind: Option<String>, code: String, message: String) -> ApiError {
     let status = StatusCode::from_u16(status)
         .ok()
         .filter(|status| status.is_client_error() || status.is_server_error())
         .unwrap_or(StatusCode::BAD_GATEWAY);
-    ApiError::new(status, code, message)
+    let error = ApiError::new(status, code, message);
+    match kind {
+        Some(kind) => error.with_detail(Detail::RemoteKind(kind)),
+        None => error,
+    }
 }

@@ -2,17 +2,17 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 704,
-  "derivedRevision": 704,
+  "sourceRevision": 718,
+  "derivedRevision": 718,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 704
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 718
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-22T01:19:48.912561Z",
+  "updatedAt": "2026-12-22T01:48:52.611576Z",
   "cursor": [
     "phase-2a-chat-completions-parity",
     "execute",
-    "p2a-chat-gateway",
+    "p2a-agent-acceptance",
     "1.1"
   ],
   "root": {
@@ -20,7 +20,7 @@
     "id": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
     "status": "ready",
     "progress": {
-      "done": 25,
+      "done": 26,
       "total": 29
     },
     "children": [
@@ -276,7 +276,7 @@
         "canonicalId": "phase-2a-chat-completions-parity",
         "status": "IN_PROGRESS",
         "progress": {
-          "done": 4,
+          "done": 5,
           "total": 6
         },
         "children": [
@@ -319,9 +319,9 @@
           {
             "type": "change",
             "id": "p2a-chat-gateway",
-            "status": "PENDING",
+            "status": "COMPLETE",
             "progress": {
-              "done": 0,
+              "done": 3,
               "total": 3
             }
           },

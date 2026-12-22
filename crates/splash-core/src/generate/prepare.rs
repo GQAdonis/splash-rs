@@ -31,6 +31,7 @@ pub(super) struct Prepared {
     pub(super) request: GenerationRequest,
     pub(super) options: GenerationOptions,
     pub(super) output: Output,
+    pub(super) image_source_bytes: usize,
 }
 
 impl Model {
@@ -82,6 +83,7 @@ impl Model {
                 }
             },
         ).map_err(chat_request_error)?;
+        let image_source_bytes = image_source_bytes(&conversation)?;
         drop(conversation);
         job.check()?;
         let max_output_tokens = prepared.prompt
@@ -122,8 +124,28 @@ impl Model {
             observer: observer.and_then(RequestObserver::frames),
             ..GenerationOptions::default()
         };
-        Ok(Prepared { request, options, output })
+        Ok(Prepared { request, options, output, image_source_bytes })
     }
+}
+
+// Count URLs in the same order as media preparation, including repeated
+// occurrences. After this worker returns only the processed RGB is available.
+fn image_source_bytes(conversation: &Conversation) -> Result<usize, Error> {
+    let mut total = 0usize;
+    for message in &conversation.messages {
+        let parts = match message {
+            ChatMessage::User(parts) | ChatMessage::Tool { content: parts, .. } => parts,
+            _ => continue,
+        };
+        for part in parts {
+            if let ContentPart::Image(url) = part {
+                total = total.checked_add(url.len()).ok_or(Error::EngineBusy {
+                    retry_after_seconds: crate::error::BUSY_RETRY_SECONDS,
+                })?;
+            }
+        }
+    }
+    Ok(total)
 }
 
 fn expand_documents(conversation: &mut Conversation, job: &Job) -> Result<(), Error> {

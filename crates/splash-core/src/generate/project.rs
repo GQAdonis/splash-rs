@@ -50,6 +50,7 @@ impl Output {
         job: &Arc<Job>,
     ) -> Result<Completion, Error> {
         let mut cached = 0;
+        let mut first_delivery = None;
         loop {
             // Neither poll consumes data until ready. Exiting this loop
             // drops the stream, cancelling any still-live engine request.
@@ -61,6 +62,7 @@ impl Output {
             match event {
                 RequestEvent::Started { matched_prompt_tokens } => cached = matched_prompt_tokens,
                 RequestEvent::Tokens(tokens) => {
+                    first_delivery.get_or_insert(tokens.len());
                     if self.projector.matched_stop() {
                         continue;
                     }
@@ -76,7 +78,7 @@ impl Output {
                 }
                 RequestEvent::Done(done) => {
                     let (deltas, completion) = job.run(WorkerStage::Finalize, move |job| {
-                        self.finish(done, cached, job)
+                        self.finish(done, cached, first_delivery, job)
                     }).await?;
                     send(sender, deltas).await?;
                     return Ok(completion);
@@ -119,8 +121,12 @@ impl Output {
         mut self,
         done: splash_engine::Completion,
         cached: u32,
+        first_delivery: Option<usize>,
         job: &Job,
     ) -> Result<(Vec<OutputDelta>, Completion), Error> {
+        // Native batches are nonempty. RequestStream merges adjacent
+        // batches but never splits one, so only a singleton is conclusive.
+        let first_batch = (first_delivery == Some(1)).then_some(1);
         let end = if self.projector.matched_stop() {
             GenerationEnd::Stopped
         } else {
@@ -128,7 +134,7 @@ impl Output {
                 Finish::Stop => GenerationEnd::Natural,
                 Finish::Length => GenerationEnd::Length,
                 Finish::Cancelled => {
-                    let cancelled = completion(done, cached, 0, FinishReason::Cancelled);
+                    let cancelled = completion(done, cached, first_batch, 0, FinishReason::Cancelled);
                     return Ok((Vec::new(), cancelled));
                 }
             }
@@ -162,7 +168,8 @@ impl Output {
             OutputFinish::ToolCalls => FinishReason::ToolCalls,
         };
         self.held.extend(result.final_deltas);
-        Ok((self.held, completion(done, cached, result.reasoning_tokens, reason)))
+        let completion = completion(done, cached, first_batch, result.reasoning_tokens, reason);
+        Ok((self.held, completion))
     }
 }
 
@@ -176,6 +183,7 @@ async fn send(sender: &EventSender, deltas: Vec<OutputDelta>) -> Result<(), Erro
 fn completion(
     done: splash_engine::Completion,
     cached_tokens: u32,
+    first_token_batch_tokens: Option<u32>,
     reasoning_tokens: u32,
     finish_reason: FinishReason,
 ) -> Completion {
@@ -192,6 +200,7 @@ fn completion(
             prefill_micros: done.prefill_micros,
             decode_micros: done.decode_micros,
             wall_micros: done.wall_micros,
+            first_token_batch_tokens,
             drafted_tokens: drafting.then_some(done.drafted_tokens),
             accepted_draft_tokens: drafting.then_some(done.accepted_draft_tokens),
         },

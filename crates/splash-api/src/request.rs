@@ -1,50 +1,33 @@
 //! The chat completions request body: what is read, what is refused.
 //!
-//! A field set to `null` is one left out. A field of a later phase is refused
-//! with 400 naming it, never ignored. Keys this server does not know, such as
-//! `user`, are ignored.
+//! Preserve the distinction between absent and null streaming options. Keep
+//! nested objects in wire order for tool declarations and replay arguments.
+
+mod messages;
 
 use std::collections::BTreeMap;
 use std::time::Duration;
 
 use serde::Deserialize;
-use serde_json::Value;
-use splash_core::{ChatRequest, Message, Role, SamplingOptions};
+use serde_json::{Map, Value};
+use splash_core::{
+    ChatError, ChatRequest, Conversation, ResponseFormat, SamplingOptions, ThinkingOptions,
+    ToolChoice,
+};
 
+use crate::admission::Slot;
 use crate::error::ApiError;
 
 /// Top-level fields of later phases, and fields that would change what is
 /// generated if they were dropped.
 const REFUSED_FIELDS: &[&str] = &[
-    "tools",
-    "tool_choice",
-    "parallel_tool_calls",
     "functions",
     "function_call",
-    "response_format",
-    "stop",
-    "reasoning_effort",
     "reasoning",
     "thinking",
-    "enable_thinking",
-    "thinking_token_budget",
-    "preserve_thinking",
-    "chat_template_kwargs",
-    "ignore_eos",
     "return_progress",
     "priority",
     "cache_salt",
-];
-
-/// Message fields of later phases.
-const REFUSED_MESSAGE_FIELDS: &[&str] = &[
-    "tool_calls",
-    "tool_call_id",
-    "function_call",
-    "tools",
-    "reasoning_content",
-    "reasoning",
-    "audio",
 ];
 
 /// The body as it arrives. Every known key is kept as raw JSON so that a
@@ -57,8 +40,6 @@ pub(crate) struct ChatBody {
     messages: Option<Value>,
     #[serde(default)]
     stream: Option<Value>,
-    #[serde(default)]
-    stream_options: Option<Value>,
     #[serde(default)]
     max_tokens: Option<Value>,
     #[serde(default)]
@@ -104,25 +85,63 @@ pub(crate) struct ParsedChat {
 }
 
 impl ChatBody {
+    /// Count the whole wire declaration before converting to the public
+    /// format, which need not keep metadata such as a schema name.
+    pub(crate) fn response_format(&self) -> Option<&Value> {
+        self.rest.get("response_format").filter(|value| !value.is_null())
+    }
+
     /// Checks the body and turns it into a library request.
-    pub(crate) fn parse(self) -> Result<ParsedChat, ApiError> {
+    pub(crate) fn parse(mut self, slot: &Slot) -> Result<ParsedChat, ApiError> {
         self.refuse_unserved()?;
         let stream = boolean("stream", self.stream.as_ref())?.unwrap_or(false);
-        let include_usage = include_usage(self.stream_options.as_ref())?;
-        let max_tokens = match integer(
+        let include_usage = include_usage(self.rest.get("stream_options"))?;
+        let max_completion_tokens = integer(
             "max_completion_tokens",
             self.max_completion_tokens.as_ref(),
-        )? {
-            Some(tokens) => Some(tokens),
-            None => integer("max_tokens", self.max_tokens.as_ref())?,
+        )?;
+        let max_tokens = if max_completion_tokens.is_none() {
+            integer("max_tokens", self.max_tokens.as_ref())?
+        } else {
+            None
         };
         let sampling = self.sampling()?;
         let deadline = timeout(self.timeout.as_ref())?;
+        let response_format = self.response_format()
+            .map(ResponseFormat::try_from)
+            .transpose()?
+            .unwrap_or_default();
+        let tool_choice = self.rest.get("tool_choice")
+            .map(ToolChoice::try_from)
+            .transpose()?
+            .unwrap_or_default();
+        let mut thinking = self.thinking()?;
+        let tools = messages::tools(self.rest.remove("tools"))?;
+        let messages = messages::parse(self.messages, slot)?;
+        // A plain text client predating reasoning controls expects visible
+        // generation immediately. Rich chat retains the model's own default.
+        if thinking == ThinkingOptions::default()
+            && tools.is_empty()
+            && response_format == ResponseFormat::Text
+            && messages.iter().all(messages::plain)
+        {
+            thinking.enable_thinking = Some(false);
+        }
         let model = model(self.model)?;
-        let mut request = ChatRequest::new(messages(self.messages)?);
+        let mut request = ChatRequest::from(Conversation {
+            messages,
+            tools,
+            tool_choice,
+            parallel_tool_calls: boolean("parallel_tool_calls", self.rest.get("parallel_tool_calls"))?,
+            response_format,
+            thinking,
+            sampling,
+            max_completion_tokens,
+            max_tokens,
+            stop: stops(self.rest.remove("stop"))?,
+            ignore_eos: boolean("ignore_eos", self.rest.get("ignore_eos"))?.unwrap_or(false),
+        });
         request.model = model;
-        request.max_tokens = max_tokens;
-        request.sampling = sampling;
         request.deadline = deadline;
         Ok(ParsedChat {
             request,
@@ -133,6 +152,11 @@ impl ChatBody {
 
     /// Refuses the fields of later phases and the values upstream refuses.
     fn refuse_unserved(&self) -> Result<(), ApiError> {
+        for name in ["pattern_match_timeout_us", "pattern_cpu_budget_us"] {
+            if self.rest.contains_key(name) {
+                return Err(ApiError::unsupported(name));
+            }
+        }
         let refused = REFUSED_FIELDS
             .iter()
             .find(|name| self.rest.get(**name).is_some_and(|value| !value.is_null()));
@@ -163,6 +187,29 @@ impl ChatBody {
         Ok(())
     }
 
+    fn thinking(&mut self) -> Result<ThinkingOptions, ApiError> {
+        let reasoning_effort = match self.rest.get("reasoning_effort") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(value)) => Some(value.parse()?),
+            _ => return Err(must_be("reasoning_effort", "a supported effort")),
+        };
+        let chat_template_kwargs = match self.rest.remove("chat_template_kwargs") {
+            None | Some(Value::Null) => Map::new(),
+            Some(Value::Object(fields)) => fields,
+            _ => return Err(must_be("chat_template_kwargs", "an object")),
+        };
+        Ok(ThinkingOptions {
+            reasoning_effort,
+            enable_thinking: boolean("enable_thinking", self.rest.get("enable_thinking"))?,
+            preserve_thinking: boolean("preserve_thinking", self.rest.get("preserve_thinking"))?,
+            thinking_token_budget: integer(
+                "thinking_token_budget",
+                self.rest.get("thinking_token_budget"),
+            )?,
+            chat_template_kwargs,
+        })
+    }
+
     fn sampling(&self) -> Result<SamplingOptions, ApiError> {
         // SamplingOptions is non-exhaustive: it is built from its default.
         #[allow(clippy::field_reassign_with_default)]
@@ -187,6 +234,29 @@ impl ChatBody {
 
 fn must_be(field: &str, requirement: &str) -> ApiError {
     ApiError::invalid_field(field, format!("{field} must be {requirement}"))
+}
+
+impl From<ChatError> for ApiError {
+    fn from(error: ChatError) -> Self {
+        match error {
+            ChatError::InvalidField { field, requirement } => must_be(field, requirement),
+            ChatError::InvalidMessages { reason } => Self::invalid_field("messages", reason),
+            _ => Self::internal(),
+        }
+    }
+}
+
+fn stops(value: Option<Value>) -> Result<Vec<String>, ApiError> {
+    let invalid = || must_be("stop", "a string or an array of strings");
+    match value {
+        None | Some(Value::Null) => Ok(Vec::new()),
+        Some(Value::String(stop)) => Ok(vec![stop]),
+        Some(Value::Array(stops)) => stops.into_iter().map(|stop| match stop {
+            Value::String(text) => Ok(text),
+            _ => Err(invalid()),
+        }).collect(),
+        _ => Err(invalid()),
+    }
 }
 
 fn boolean(field: &str, value: Option<&Value>) -> Result<Option<bool>, ApiError> {
@@ -252,7 +322,7 @@ fn timeout(value: Option<&Value>) -> Result<Option<Duration>, ApiError> {
 
 fn include_usage(stream_options: Option<&Value>) -> Result<bool, ApiError> {
     match stream_options {
-        None | Some(Value::Null) => Ok(false),
+        None => Ok(false),
         Some(Value::Object(options)) => {
             let flag = boolean("stream_options.include_usage", options.get("include_usage"))?;
             Ok(flag.unwrap_or(false))
@@ -267,81 +337,5 @@ fn model(value: Option<Value>) -> Result<Option<String>, ApiError> {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(name)) => Ok(Some(name).filter(|name| !name.is_empty())),
         Some(_) => Err(must_be("model", "a string")),
-    }
-}
-
-fn messages(value: Option<Value>) -> Result<Vec<Message>, ApiError> {
-    let Some(Value::Array(items)) = value else {
-        return Err(must_be("messages", "an array"));
-    };
-    items
-        .into_iter()
-        .enumerate()
-        .map(|(index, item)| message(index, item))
-        .collect()
-}
-
-fn message(index: usize, item: Value) -> Result<Message, ApiError> {
-    let Value::Object(mut fields) = item else {
-        return Err(must_be(&format!("messages[{index}]"), "an object"));
-    };
-    let refused = REFUSED_MESSAGE_FIELDS
-        .iter()
-        .find(|name| fields.get(**name).is_some_and(|value| !value.is_null()));
-    if let Some(name) = refused {
-        return Err(ApiError::unsupported(&format!("messages[{index}].{name}")));
-    }
-    // Upstream reads a developer message as a system message.
-    let role = match fields.get("role").and_then(Value::as_str) {
-        Some("system" | "developer") => Role::System,
-        Some("user") => Role::User,
-        Some("assistant") => Role::Assistant,
-        _ => {
-            return Err(must_be(
-                &format!("messages[{index}].role"),
-                "system, developer, user or assistant",
-            ));
-        }
-    };
-    let content = text_content(index, fields.remove("content"))?;
-    Ok(Message::new(role, content))
-}
-
-/// A message's text: a string, or text parts joined as upstream joins them.
-fn text_content(index: usize, content: Option<Value>) -> Result<String, ApiError> {
-    match content {
-        None | Some(Value::Null) => Ok(String::new()),
-        Some(Value::String(text)) => Ok(text),
-        Some(Value::Array(parts)) => parts
-            .into_iter()
-            .enumerate()
-            .map(|(position, part)| part_text(index, position, part))
-            .collect(),
-        Some(_) => Err(must_be(
-            &format!("messages[{index}].content"),
-            "a string or an array of text parts",
-        )),
-    }
-}
-
-fn part_text(index: usize, position: usize, part: Value) -> Result<String, ApiError> {
-    let field = format!("messages[{index}].content[{position}]");
-    let Value::Object(mut fields) = part else {
-        return Err(must_be(&field, "an object"));
-    };
-    let key = match fields.get("type").and_then(Value::as_str) {
-        Some("text" | "input_text" | "output_text") => "text",
-        Some("refusal") => "refusal",
-        _ => {
-            return Err(ApiError::invalid_field(
-                field.as_str(),
-                format!("{field}: only text content parts are supported"),
-            ));
-        }
-    };
-    match fields.remove(key) {
-        None | Some(Value::Null) => Ok(String::new()),
-        Some(Value::String(text)) => Ok(text),
-        Some(_) => Err(must_be(&format!("{field}.{key}"), "a string")),
     }
 }

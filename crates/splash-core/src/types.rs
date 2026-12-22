@@ -294,6 +294,10 @@ pub struct Timings {
     /// From arrival at the engine to the end.
     #[serde(default)]
     pub wall_micros: u64,
+    /// Tokens emitted together at the first native emission, before the
+    /// decode interval. Absent when the transport obscures that boundary.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub first_token_batch_tokens: Option<u32>,
     /// Draft tokens proposed, absent for inactive drafting.
     #[serde(default, rename = "draft_n", skip_serializing_if = "Option::is_none")]
     pub drafted_tokens: Option<u32>,

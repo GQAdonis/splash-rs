@@ -12,7 +12,7 @@ use crate::error::ApiError;
 
 const LOOPBACK: [&str; 3] = ["127.0.0.1", "localhost", "[::1]"];
 
-/// The nonempty subset of loopback names a caller may use, without ports.
+/// The published loopback IP and optional loopback names, without ports.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AllowedHosts(Arc<[String]>);
 
@@ -27,7 +27,7 @@ impl AllowedHosts {
     /// resolves DNS or accepts a public name supplied through configuration.
     #[must_use]
     pub fn from_names(mut names: Vec<String>) -> Option<Self> {
-        if names.is_empty() {
+        if !names.iter().any(|name| name == "127.0.0.1") {
             return None;
         }
         for name in &mut names {

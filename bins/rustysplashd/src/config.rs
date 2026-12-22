@@ -9,12 +9,14 @@
 //! explicitly empty log filter, which is invalid.
 
 use std::ffi::OsString;
-use std::num::{NonZeroU32, NonZeroUsize};
+use std::num::{NonZeroU32, NonZeroU64, NonZeroUsize};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
+use std::time::Duration;
 
 use serde::Deserialize;
-use splash_api::AllowedHosts;
+use splash_api::{AllowedHosts, ApiConfig};
+use splash_core::PatternLimits;
 use tracing_subscriber::EnvFilter;
 
 /// The port a server listens on where nothing sets one.
@@ -26,6 +28,9 @@ const CONFIG_VARIABLE: &str = "RUSTYSPLASH_CONFIG";
 const HOME_VARIABLE: &str = "RUSTYSPLASH_HOME";
 const LOG_VARIABLE: &str = "RUSTYSPLASH_LOG";
 const BODY_LIMIT_VARIABLE: &str = "RUSTYSPLASH_SERVER_BODY_LIMIT_BYTES";
+const REQUEST_TIMEOUT_VARIABLE: &str = "RUSTYSPLASH_SERVER_REQUEST_TIMEOUT_SECONDS";
+const PATTERN_MATCH_TIMEOUT_VARIABLE: &str = "RUSTYSPLASH_PATTERN_MATCH_TIMEOUT_US";
+const PATTERN_CPU_BUDGET_VARIABLE: &str = "RUSTYSPLASH_PATTERN_CPU_BUDGET_US";
 const GRACE_VARIABLE: &str = "RUSTYSPLASH_SERVER_GRACE_SECONDS";
 const SHUTDOWN_VARIABLE: &str = "RUSTYSPLASH_SERVER_SHUTDOWN_TIMEOUT_SECONDS";
 const BIND_VARIABLE: &str = "RUSTYSPLASH_SERVER_BIND";
@@ -76,10 +81,22 @@ pub struct ServeArgs {
         value_delimiter = ','
     )]
     pub allowed_hosts: Vec<String>,
-    /// Positive request body limit in bytes. Default 33554432.
+    /// Positive request body limit in bytes. Default 134217728.
     /// File: server.body_limit_bytes. Environment: RUSTYSPLASH_SERVER_BODY_LIMIT_BYTES.
     #[arg(long = "server-body-limit-bytes", value_name = "BYTES")]
     pub body_limit_bytes: Option<NonZeroUsize>,
+    /// Positive request deadline including upload. Default 600 seconds.
+    /// File: server.request_timeout_seconds. Environment: RUSTYSPLASH_SERVER_REQUEST_TIMEOUT_SECONDS.
+    #[arg(long = "server-request-timeout-seconds", value_name = "SECONDS")]
+    pub request_timeout_seconds: Option<NonZeroU32>,
+    /// Per-search time limit in microseconds, 1 to 50000. Default 50000.
+    /// File: pattern_match_timeout_us. Environment: RUSTYSPLASH_PATTERN_MATCH_TIMEOUT_US.
+    #[arg(long, value_name = "MICROSECONDS")]
+    pub pattern_match_timeout_us: Option<NonZeroU64>,
+    /// CPU budget per schema validation, 1 to 10000000 microseconds. Default 10000000.
+    /// File: pattern_cpu_budget_us. Environment: RUSTYSPLASH_PATTERN_CPU_BUDGET_US.
+    #[arg(long, value_name = "MICROSECONDS")]
+    pub pattern_cpu_budget_us: Option<NonZeroU64>,
     /// Seconds to drain in-flight HTTP requests. Default 5.
     /// File: server.grace_seconds. Environment: RUSTYSPLASH_SERVER_GRACE_SECONDS.
     #[arg(long = "server-grace-seconds", value_name = "SECONDS")]
@@ -145,6 +162,8 @@ pub struct ServeArgs {
 struct FileConfig {
     home: Option<PathBuf>,
     log: Option<String>,
+    pattern_match_timeout_us: Option<NonZeroU64>,
+    pattern_cpu_budget_us: Option<NonZeroU64>,
     server: Option<ServerSection>,
     engine: Option<EngineSection>,
     privacy: Option<PrivacySection>,
@@ -157,6 +176,7 @@ struct ServerSection {
     port: Option<u16>,
     allowed_hosts: Option<Vec<String>>,
     body_limit_bytes: Option<NonZeroUsize>,
+    request_timeout_seconds: Option<NonZeroU32>,
     grace_seconds: Option<u32>,
     shutdown_timeout_seconds: Option<NonZeroU32>,
 }
@@ -227,6 +247,9 @@ pub enum ConfigError {
         "server.allowed_hosts must include 127.0.0.1 for discovery. Only localhost and [::1] may also be listed"
     )]
     AllowedHosts,
+    /// An operator tried to raise a schema pattern limit past its ceiling.
+    #[error("pattern_match_timeout_us must be 1 to 50000 and pattern_cpu_budget_us 1 to 10000000")]
+    PatternLimits,
     /// The resolved log directive is malformed or empty.
     #[error("invalid log filter: use a log level or tracing filter directives")]
     InvalidLog,
@@ -260,6 +283,9 @@ struct Layer {
     port: Option<u16>,
     allowed_hosts: Option<Vec<String>>,
     body_limit_bytes: Option<NonZeroUsize>,
+    request_timeout_seconds: Option<NonZeroU32>,
+    pattern_match_timeout_us: Option<NonZeroU64>,
+    pattern_cpu_budget_us: Option<NonZeroU64>,
     grace_seconds: Option<u32>,
     shutdown_timeout_seconds: Option<NonZeroU32>,
     engine_binary: Option<PathBuf>,
@@ -278,6 +304,9 @@ impl Layer {
         Self {
             log: self.log.or(lower.log),
             body_limit_bytes: self.body_limit_bytes.or(lower.body_limit_bytes),
+            request_timeout_seconds: self.request_timeout_seconds.or(lower.request_timeout_seconds),
+            pattern_match_timeout_us: self.pattern_match_timeout_us.or(lower.pattern_match_timeout_us),
+            pattern_cpu_budget_us: self.pattern_cpu_budget_us.or(lower.pattern_cpu_budget_us),
             grace_seconds: self.grace_seconds.or(lower.grace_seconds),
             shutdown_timeout_seconds: self
                 .shutdown_timeout_seconds
@@ -300,6 +329,9 @@ impl Layer {
         Self {
             log: flags.log,
             body_limit_bytes: flags.body_limit_bytes,
+            request_timeout_seconds: flags.request_timeout_seconds,
+            pattern_match_timeout_us: flags.pattern_match_timeout_us,
+            pattern_cpu_budget_us: flags.pattern_cpu_budget_us,
             grace_seconds: flags.grace_seconds,
             shutdown_timeout_seconds: flags.shutdown_timeout_seconds,
             bind: flags.bind.filter(|value| !value.trim().is_empty()),
@@ -322,6 +354,12 @@ impl Layer {
                 .map(|value| value.into_string().map_err(|_| ConfigError::InvalidLog))
                 .transpose()?,
             body_limit_bytes: env_parsed(BODY_LIMIT_VARIABLE, parse_number::<NonZeroUsize>)?,
+            request_timeout_seconds: env_parsed(REQUEST_TIMEOUT_VARIABLE, parse_number::<NonZeroU32>)?,
+            pattern_match_timeout_us: env_parsed(
+                PATTERN_MATCH_TIMEOUT_VARIABLE,
+                parse_number::<NonZeroU64>,
+            )?,
+            pattern_cpu_budget_us: env_parsed(PATTERN_CPU_BUDGET_VARIABLE, parse_number::<NonZeroU64>)?,
             grace_seconds: env_parsed(GRACE_VARIABLE, parse_number::<u32>)?,
             shutdown_timeout_seconds: env_parsed(SHUTDOWN_VARIABLE, parse_number::<NonZeroU32>)?,
             bind: env_text(BIND_VARIABLE)?,
@@ -354,6 +392,9 @@ impl Layer {
         Ok(Self {
             log: file.log,
             body_limit_bytes: server.body_limit_bytes,
+            request_timeout_seconds: server.request_timeout_seconds,
+            pattern_match_timeout_us: file.pattern_match_timeout_us,
+            pattern_cpu_budget_us: file.pattern_cpu_budget_us,
             grace_seconds: server.grace_seconds,
             shutdown_timeout_seconds: server.shutdown_timeout_seconds,
             bind: server.bind.filter(|value| !value.trim().is_empty()),
@@ -421,6 +462,10 @@ pub struct Config {
     pub log: String,
     /// Largest permitted request body, in bytes.
     pub body_limit_bytes: usize,
+    /// Upper bound for a request from upload through generation.
+    pub request_timeout: Duration,
+    /// Operator ceilings for schema pattern validation.
+    pub pattern_limits: PatternLimits,
     /// HTTP drain time within the shutdown budget.
     pub grace_seconds: u32,
     /// Total shutdown budget including forced teardown.
@@ -458,7 +503,7 @@ impl Config {
     /// key this server does not know, an environment variable whose value
     /// cannot be read, a bind other than `loopback`, invalid allowed hosts,
     /// `log_content` set to true, an invalid log filter, a missing model
-    /// directory and a memory size that cannot be read.
+    /// directory, out-of-range pattern limits and a memory size that cannot be read.
     pub fn load(args: ServeArgs) -> Result<Self, ConfigError> {
         Self::load_with_filter(args).map(|(config, _)| config)
     }
@@ -484,18 +529,27 @@ impl Config {
             return Err(ConfigError::InvalidLog);
         }
         let filter = EnvFilter::try_new(log.trim()).map_err(|_| ConfigError::InvalidLog)?;
+        let defaults = PatternLimits::default();
+        let pattern_limits = PatternLimits::new(
+            resolved.pattern_match_timeout_us.map_or(defaults.match_timeout_us(), NonZeroU64::get),
+            resolved.pattern_cpu_budget_us.map_or(defaults.cpu_budget_us(), NonZeroU64::get),
+        )
+        .map_err(|_| ConfigError::PatternLimits)?;
         let config = Self {
             log,
             body_limit_bytes: resolved
                 .body_limit_bytes
                 .map_or(splash_api::DEFAULT_BODY_LIMIT_BYTES, NonZeroUsize::get),
+            request_timeout: resolved.request_timeout_seconds.map_or(
+                splash_api::DEFAULT_REQUEST_TIMEOUT,
+                |seconds| Duration::from_secs(u64::from(seconds.get())),
+            ),
+            pattern_limits,
             grace_seconds: resolved.grace_seconds.unwrap_or(5),
             shutdown_timeout_seconds: resolved.shutdown_timeout_seconds.map_or(15, NonZeroU32::get),
             port: resolved.port,
             allowed_hosts: match resolved.allowed_hosts {
-                Some(names) => AllowedHosts::from_names(names)
-                    .filter(|hosts| hosts.names().iter().any(|name| name == "127.0.0.1"))
-                    .ok_or(ConfigError::AllowedHosts)?,
+                Some(names) => AllowedHosts::from_names(names).ok_or(ConfigError::AllowedHosts)?,
                 None => AllowedHosts::default(),
             },
             home: discovery.home,
@@ -515,8 +569,17 @@ impl Config {
         self.port.unwrap_or(if sidecar { 0 } else { DEFAULT_PORT })
     }
 
-    /// Avoid exposing user-supplied engine arguments or log filter values.
-    pub(crate) fn effective(&self, sidecar: bool) -> serde_json::Value {
+    pub(crate) fn api_config(&self) -> ApiConfig {
+        ApiConfig {
+            allowed_hosts: self.allowed_hosts.clone(),
+            body_limit_bytes: self.body_limit_bytes,
+            request_timeout: self.request_timeout,
+        }
+    }
+
+    /// Operator view with derived HTTP limits and redacted arguments and filters.
+    #[must_use]
+    pub fn effective(&self, sidecar: bool) -> serde_json::Value {
         let log = match self.log.as_str() {
             "off" | "error" | "warn" | "info" | "debug" | "trace" => self.log.as_str(),
             _ => "<custom filter redacted>",
@@ -525,11 +588,21 @@ impl Config {
             "sidecar": sidecar,
             "home": self.home.display().to_string(),
             "log": log,
+            "pattern_match_timeout_us": self.pattern_limits.match_timeout_us(),
+            "pattern_cpu_budget_us": self.pattern_limits.cpu_budget_us(),
+            "ingress": {
+                "aggregate_limit_bytes": self.api_config().aggregate_limit_bytes(),
+                "generation_slots": ApiConfig::GENERATION_SLOTS,
+                "connection_slots": ApiConfig::CONNECTION_SLOTS,
+                "io_idle_seconds": ApiConfig::IO_IDLE.as_secs(),
+                "upload_bytes_per_second": ApiConfig::UPLOAD_BYTES_PER_SECOND,
+            },
             "server": {
                 "bind": LOOPBACK,
                 "port": self.listen_port(sidecar),
                 "allowed_hosts": self.allowed_hosts.names(),
                 "body_limit_bytes": self.body_limit_bytes,
+                "request_timeout_seconds": self.request_timeout.as_secs(),
                 "grace_seconds": self.grace_seconds,
                 "shutdown_timeout_seconds": self.shutdown_timeout_seconds,
             },
