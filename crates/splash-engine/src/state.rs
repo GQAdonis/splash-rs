@@ -13,6 +13,8 @@ pub struct ReadyInfo {
     pub max_context_tokens: u32,
     /// The model's vocabulary size.
     pub vocabulary_size: u32,
+    /// Maximum mask rows including the committed state.
+    pub mask_rows: u32,
     /// The tokens that end generation.
     pub stop_tokens: Vec<u32>,
     /// Whether the engine accepts image spans.
@@ -27,6 +29,7 @@ impl ReadyInfo {
             lanes: ready.max_concurrent_requests,
             max_context_tokens: ready.max_context_tokens,
             vocabulary_size: ready.vocabulary_size,
+            mask_rows: ready.mask_rows,
             stop_tokens: ready.stop_tokens.clone(),
             vision: ready.vision,
             pid,

@@ -1,12 +1,36 @@
 //! A generation request and what its stream yields.
 
 use std::fmt;
+use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use splash_protocol::{DoneEvent, FinishReason, IssueCode, Priority, Sampling, TextRequest};
+use splash_protocol::{
+    ConstraintMode, DoneEvent, FLAG_STRICT_THINKING, FLAG_THINKING_RETURNS, FinishReason,
+    IssueCode, Priority, RequestFrame, Sampling, TextRequest, ThinkingBudget,
+};
 use tokio::time::Instant;
 
 use crate::error::EngineError;
+use crate::masks::MaskProvider;
+use crate::observation::FrameObserver;
+
+/// Optional request-local generation controls for [`crate::ProcessEngine::submit_with`].
+/// The default submits plain text. Each request owns its own mutable matcher.
+#[derive(Default)]
+pub struct GenerationOptions {
+    /// Supplying a provider selects token-mask generation.
+    pub masks: Option<Box<dyn MaskProvider>>,
+    /// Model-specific reasoning delimiters and limit.
+    pub thinking_budget: Option<ThinkingBudget>,
+    /// Suppress stop tokens during budgeted, unconstrained reasoning.
+    pub strict_thinking: bool,
+    /// Allow the model to reopen reasoning with the budget's start tokens.
+    pub thinking_returns: bool,
+    /// Suppress stop tokens for the entire unconstrained generation.
+    pub ignore_end_of_sequence: bool,
+    /// Trusted in-process observation of this request only.
+    pub observer: Option<Arc<dyn FrameObserver>>,
+}
 
 /// One text generation request.
 ///
@@ -63,6 +87,7 @@ impl GenerationRequest {
         request_id: u64,
         received_at: Instant,
         now: Instant,
+        options: &mut GenerationOptions,
     ) -> Result<Vec<u8>, EngineError> {
         let waited = now.saturating_duration_since(received_at);
         let remaining = self
@@ -88,10 +113,21 @@ impl GenerationRequest {
             seed: self.seed,
             generation_prompt_tokens: self.generation_prompt_tokens,
             head_tokens: self.head_tokens,
-            ignore_end_of_sequence: false,
+            ignore_end_of_sequence: options.ignore_end_of_sequence,
             return_progress: false,
             cache_salt: self.cache_salt,
         };
+        let mut request = RequestFrame::from(request);
+        if options.masks.is_some() {
+            request.constraint = ConstraintMode::TokenMask;
+        }
+        request.thinking_budget = options.thinking_budget.take();
+        if options.strict_thinking {
+            request.flags |= FLAG_STRICT_THINKING;
+        }
+        if options.thinking_returns {
+            request.flags |= FLAG_THINKING_RETURNS;
+        }
         request.encode().map_err(|error| {
             let code = error.issue_code().map_or("invalid_request", IssueCode::name);
             EngineError::request(code, error.to_string(), false)
@@ -148,6 +184,16 @@ pub struct Completion {
     pub prompt_tokens: u32,
     /// Output tokens.
     pub completion_tokens: u32,
+    /// A native bound ended generation before the requested maximum.
+    pub bounded: bool,
+    /// Prompt tokens reused from another request's blocks.
+    pub deduplicated_tokens: u32,
+    /// Tokens proposed by the draft.
+    pub drafted_tokens: u32,
+    /// Draft tokens retained by verification.
+    pub accepted_draft_tokens: u32,
+    /// Decode steps verifying a draft.
+    pub draft_cycles: u32,
     /// Microseconds from start to first token.
     pub prefill_micros: u64,
     /// Microseconds from first token to end.
@@ -162,6 +208,11 @@ impl From<&DoneEvent> for Completion {
             finish: done.reason.into(),
             prompt_tokens: done.prompt_tokens,
             completion_tokens: done.completion_tokens,
+            bounded: done.bounded,
+            deduplicated_tokens: done.deduplicated_tokens,
+            drafted_tokens: done.drafted_tokens,
+            accepted_draft_tokens: done.accepted_draft_tokens,
+            draft_cycles: done.draft_cycles,
             prefill_micros: done.prefill_micros,
             decode_micros: done.decode_micros,
             wall_micros: done.wall_micros,

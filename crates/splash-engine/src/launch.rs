@@ -119,9 +119,9 @@ where
             }));
         };
         match signal {
-            ProcessSignal::Event(Event::Warming(warming)) => on_warming(warming),
-            ProcessSignal::Event(Event::Ready(ready)) => return Ok(ready),
-            ProcessSignal::Event(Event::StartFailed(failed)) => {
+            ProcessSignal::Event(Event::Warming(warming), ..) => on_warming(warming),
+            ProcessSignal::Event(Event::Ready(ready), ..) => return Ok(ready),
+            ProcessSignal::Event(Event::StartFailed(failed), ..) => {
                 return Err(LaunchFailure {
                     error: EngineError::StartFailed {
                         kind: failed.kind,
@@ -131,7 +131,7 @@ where
                     spawn_failed: false,
                 });
             }
-            ProcessSignal::Event(event) => {
+            ProcessSignal::Event(event, ..) => {
                 return Err(LaunchFailure::after_spawn(EngineError::Protocol {
                     message: format!("a {} frame arrived before Ready", event.frame_type()),
                 }));
@@ -139,7 +139,7 @@ where
             other => {
                 let error = match other.into_event() {
                     Err(error) => error,
-                    Ok(event) => EngineError::Protocol {
+                    Ok((event, ..)) => EngineError::Protocol {
                         message: format!("a {} frame arrived before Ready", event.frame_type()),
                     },
                 };

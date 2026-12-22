@@ -12,15 +12,16 @@ use crate::prompt_tokenizer::to_u32;
 use crate::request::{ChatRequest, Message, Role};
 use crate::sampling::{self, ResolvedSampling};
 use crate::template::Turn;
-use crate::{ChatMessage, Conversation, ReasoningEffort, ToolPolicy, render};
+use crate::{ChatMessage, ConstraintPlan, Conversation, ReasoningEffort, ToolPolicy, render};
 
 /// Tokens, sampling and request-specific rules needed through terminal output.
-#[derive(Clone, PartialEq)]
 pub struct PreparedConversation {
     /// Engine prompt and sampling.
     pub prompt: PreparedPrompt,
     /// Declaration and selection policy for constraints and projection.
     pub policy: ToolPolicy,
+    /// Request-local grammar and independent final-answer validator.
+    pub constraints: ConstraintPlan,
     /// Resolved effort after applying the Qwen4 aliases and explicit switch.
     pub reasoning_effort: ReasoningEffort,
     /// Whether the generation prefix has opened a reasoning span.
@@ -127,10 +128,10 @@ pub(crate) fn conversation(
     };
     validate_stops(&request.stop)?;
     let validated = request.validate()?;
-    if request.ignore_eos && validated.policy.constrained() {
+    if request.ignore_eos && (validated.policy.constrained() || request.response_format.structured()) {
         return Err(ChatError::InvalidField {
             field: "ignore_eos",
-            requirement: "false for constrained tool generation",
+            requirement: "false for constrained tool generation or structured output",
         });
     }
     let open = model.thinking_generation().ok_or(ChatError::TemplateContract {
@@ -138,6 +139,7 @@ pub(crate) fn conversation(
     })?;
     let (rendered, reasoning_effort) = render::conversation(model, &validated, &request.thinking)?;
     let thinking = reasoning_effort != ReasoningEffort::None;
+    let constraints = ConstraintPlan::compile(&validated.policy, &request.response_format, thinking)?;
     let generation = if thinking { open } else { model.generation() };
     let has_head = !validated.policy.declarations().is_empty()
         || matches!(validated.messages.first(), Some(ChatMessage::System { .. }));
@@ -150,6 +152,7 @@ pub(crate) fn conversation(
     let prepared = PreparedConversation {
         prompt,
         policy: validated.policy,
+        constraints,
         reasoning_effort,
         thinking,
         thinking_token_budget,

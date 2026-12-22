@@ -1,20 +1,22 @@
-//! The client frames Phase 1 sends: Request, Cancel, Stop, StatusRequest and
-//! ReleaseRequest.
+//! Frames sent to the native engine.
 
 use crate::enums::FrameType;
 use crate::error::ProtocolError;
 use crate::header::Frame;
 use crate::limits::{CORRELATION_BYTES, REQUEST_END_BYTES};
+use crate::mask::MaskResponse;
 use crate::request::RequestFrame;
 use crate::wire::{Reader, frame_buffer, put_u64};
 
 /// A client frame this codec encodes and decodes.
 ///
-/// MaskResponse, GpuShare and ImagePixels are not represented.
+/// GpuShare and ImagePixels are not represented.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ClientFrame {
     /// Start a generation or score request.
     Request(Box<RequestFrame>),
+    /// Answer one outstanding mask request.
+    MaskResponse(MaskResponse),
     /// End a request as cancelled.
     Cancel {
         /// The request to cancel; non-zero.
@@ -43,6 +45,7 @@ impl ClientFrame {
     pub fn frame_type(&self) -> FrameType {
         match self {
             Self::Request(_) => FrameType::Request,
+            Self::MaskResponse(_) => FrameType::MaskResponse,
             Self::Cancel { .. } => FrameType::Cancel,
             Self::Stop { .. } => FrameType::Stop,
             Self::StatusRequest { .. } => FrameType::StatusRequest,
@@ -54,11 +57,12 @@ impl ClientFrame {
     ///
     /// # Errors
     ///
-    /// Returns the first request rule broken, or an invalid-request-id error
-    /// for a Cancel or Stop that names request zero.
+    /// Returns the first request or mask response rule broken, or an
+    /// invalid-request-id error for a Cancel or Stop that names request zero.
     pub fn encode(&self) -> Result<Vec<u8>, ProtocolError> {
         match self {
             Self::Request(request) => request.encode(),
+            Self::MaskResponse(response) => response.encode(),
             Self::Cancel { request_id } => encode_cancel(*request_id),
             Self::Stop { request_id } => encode_stop(*request_id),
             Self::StatusRequest { correlation_id } => Ok(encode_status_request(*correlation_id)),
@@ -73,7 +77,7 @@ impl ClientFrame {
     ///
     /// # Errors
     ///
-    /// Returns an unsupported-frame-type error for MaskResponse, GpuShare and
+    /// Returns an unsupported-frame-type error for GpuShare and
     /// ImagePixels, an unexpected-frame-type error for an engine event, and a
     /// layout or request-id error for a malformed payload.
     pub fn decode(frame: &Frame) -> Result<Self, ProtocolError> {
@@ -93,9 +97,10 @@ impl ClientFrame {
             FrameType::ReleaseRequest => Ok(Self::ReleaseRequest {
                 correlation_id: decode_id(frame)?,
             }),
-            frame_type @ (FrameType::MaskResponse
-            | FrameType::GpuShare
-            | FrameType::ImagePixels) => Err(ProtocolError::UnsupportedFrameType { frame_type }),
+            FrameType::MaskResponse => MaskResponse::decode(&frame.payload).map(Self::MaskResponse),
+            frame_type @ (FrameType::GpuShare | FrameType::ImagePixels) => {
+                Err(ProtocolError::UnsupportedFrameType { frame_type })
+            }
             frame_type => Err(ProtocolError::UnexpectedFrameType { frame_type }),
         }
     }

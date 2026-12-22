@@ -18,7 +18,7 @@ rust-version = "1.100.1"
 license = "Apache-2.0"
 publish = false
 
-# Versions equal the pins proposed in docs/decisions/0002-phase-1-dependencies.md.
+# Phase 1 pins are documented in docs/decisions/0002-phase-1-dependencies.md.
 # versions.toml is the authority; a difference between the two is a defect here.
 [workspace.dependencies]
 splash-protocol = { path = "crates/splash-protocol" }
@@ -43,6 +43,8 @@ rand = "0.10.5"
 nix = { version = "0.32.0", default-features = false }
 tokenizers = { version = "1.0.0", default-features = false, features = ["bpe", "convert", "regex"] }
 minijinja = { version = "3.1.0", features = ["json"] }
+llguidance = { version = "=1.8.0", default-features = false, features = ["lark", "referencing"] }
+jsonschema = { version = "=0.67.0", default-features = false }
 reqwest = { version = "0.13.5", default-features = false }
 serde-saphyr = { version = "3.1.0", default-features = false, features = ["deserialize"] }
 cucumber = { git = "https://github.com/GQAdonis/cucumber", rev = "08b5448accc94b3cc63e7bd1a9a56c80e88f5389" }

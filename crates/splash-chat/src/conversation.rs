@@ -5,8 +5,8 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 
 use crate::{
-    CallArguments, ChatError, HistoryCall, SamplingOptions, ThinkingOptions, Tool, ToolChoice,
-    ToolPolicy,
+    CallArguments, ChatError, HistoryCall, ResponseFormat, SamplingOptions, ThinkingOptions, Tool,
+    ToolChoice, ToolPolicy,
 };
 
 /// A user or tool message keeps text and inline media in their original order.
@@ -118,6 +118,8 @@ pub struct Conversation {
     pub tool_choice: ToolChoice,
     /// Defaults to true except for a named choice.
     pub parallel_tool_calls: Option<bool>,
+    /// Required format of a non-tool answer.
+    pub response_format: ResponseFormat,
     /// Reasoning and template controls.
     pub thinking: ThinkingOptions,
     /// Sampling overrides.

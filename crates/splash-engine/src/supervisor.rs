@@ -3,7 +3,9 @@
 
 use std::time::Duration;
 
+use splash_protocol::ReadyEvent;
 use tokio::sync::{mpsc, watch};
+use tokio::task::JoinSet;
 use tokio::time::{Instant, sleep_until};
 
 use crate::budgets::{CRASH_LOOP_FAILURES, PROBATION};
@@ -11,6 +13,7 @@ use crate::clock::RecoveryClock;
 use crate::config::EngineConfig;
 use crate::error::EngineError;
 use crate::launch::{Launched, launch};
+use crate::masks::{Answer, Geometry};
 use crate::process::EngineProcess;
 use crate::restart::{Failure, RestartPolicy};
 use crate::serving::{Call, Fatal, Ids, Serving};
@@ -63,6 +66,8 @@ pub(crate) struct Supervisor {
     /// Handed to each request stream.
     controls: mpsc::UnboundedSender<Control>,
     ids: Ids,
+    /// Keep stale jobs charged against the limit across process restarts.
+    masks: JoinSet<Answer>,
     policy: RestartPolicy,
     clock: RecoveryClock,
     /// The context the first engine served; every relaunch is planned for it.
@@ -85,6 +90,7 @@ impl Supervisor {
             inbox,
             controls,
             ids: Ids::new(),
+            masks: JoinSet::new(),
             policy: RestartPolicy::default(),
             clock,
             first_context,
@@ -92,10 +98,14 @@ impl Supervisor {
     }
 
     /// Runs until shutdown, the handle's drop, or a failure no relaunch follows.
-    pub(crate) async fn run(mut self, mut process: EngineProcess) {
+    pub(crate) async fn run(mut self, mut process: EngineProcess, mut capabilities: ReadyEvent) {
         loop {
             let ready_at = Instant::now();
-            let mut serving = Serving::new(self.config.pending_limit);
+            let geometry = Geometry {
+                vocabulary: capabilities.vocabulary_size,
+                rows: capabilities.mask_rows,
+            };
+            let mut serving = Serving::new(self.config.pending_limit, geometry);
             let reason = match self.serve(&mut process, &mut serving).await {
                 ServeEnd::Failed(reason) => reason,
                 ServeEnd::Shutdown => {
@@ -139,6 +149,7 @@ impl Supervisor {
                     self.clock.ready(start_duration);
                     let info = ReadyInfo::new(&ready, relaunched.pid());
                     publish(&self.state, EngineState::Ready(info));
+                    capabilities = ready;
                     process = relaunched;
                 }
                 RecoverEnd::GaveUp(reason) => {
@@ -182,6 +193,7 @@ impl Supervisor {
             let exit = process.shutdown(&self.inbox.stop).await;
             tracing::info!(pid, exit = %exit, "engine stopped");
         }
+        self.masks.shutdown().await;
     }
 
     /// Serves on `process` until it fails or a stop is asked for.
@@ -195,7 +207,8 @@ impl Supervisor {
             let wake = serving.next_wake();
             // Every branch is cancellation-safe: `recv` loses no message, a
             // dropped `reserve` only gives up its place in the writer's queue,
-            // the timer is rebuilt, and the stop signal stays set.
+            // join_next retains every unselected result, the timer is rebuilt,
+            // and the stop signal stays set.
             tokio::select! {
                 () = &mut stopping => return ServeEnd::Shutdown,
                 signal = process.signals.recv() => {
@@ -203,7 +216,7 @@ impl Supervisor {
                         Some(signal) => signal
                             .into_event()
                             .map_err(|error| error.to_string())
-                            .and_then(|event| serving.on_event(event, &self.ids)),
+                            .and_then(|event| serving.on_event(event, &self.ids, &mut self.masks)),
                         None => Err("the engine's reader stopped".to_owned()),
                     };
                     if let Err(reason) = handled {
@@ -221,6 +234,9 @@ impl Supervisor {
                     None => return ServeEnd::Shutdown,
                 },
                 Some(control) = self.inbox.controls.recv() => serving.end(control),
+                Some(result) = self.masks.join_next(), if !self.masks.is_empty() => {
+                    serving.mask_ready(result);
+                }
                 permit = process.frames.reserve(), if serving.has_outbound() => match permit {
                     Ok(permit) => {
                         if let Some(frame) = serving.pop_outbound() {

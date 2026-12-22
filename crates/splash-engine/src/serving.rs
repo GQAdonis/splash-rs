@@ -4,23 +4,27 @@
 
 use std::collections::{HashMap, VecDeque};
 use std::num::NonZeroUsize;
+use std::sync::Arc;
 
 use splash_protocol::{
-    DoneEvent, ErrorEvent, Event, FailureClass, StatusJsonEvent, encode_cancel,
+    DoneEvent, ErrorEvent, Event, FailureClass, Frame, MaskRequestEvent, StatusJsonEvent, encode_cancel,
     encode_release_request, encode_status_request, encode_stop,
 };
 use tokio::sync::{mpsc, oneshot};
+use tokio::task::{JoinError, JoinSet};
 use tokio::time::Instant;
 
 use crate::budgets::{END_ACKNOWLEDGEMENT, LIVENESS_INTERVAL, STATUS_ANSWER};
 use crate::error::EngineError;
-use crate::request::{Completion, GenerationRequest, RequestEvent};
+use crate::masks::{self, Answer, Geometry, Masks};
+use crate::observation::Outbound;
+use crate::request::{Completion, GenerationOptions, GenerationRequest, RequestEvent};
 use crate::routes::Route;
 use crate::state::EngineStatus;
 use crate::stream::{self, Control, RequestStream};
 
 /// External calls cannot fill more than this many outbound slots. Internal
-/// traffic may additionally queue one probe and one end per active route.
+/// traffic can also queue a probe, one mask reply and one end per active route.
 const OUTBOX_LIMIT: usize = 256;
 
 /// Why the engine must be replaced; a description without content.
@@ -30,7 +34,7 @@ pub(crate) type Fatal = String;
 pub(crate) enum Call {
     /// Start a request.
     Submit {
-        request: GenerationRequest,
+        request: Box<(GenerationRequest, GenerationOptions)>,
         /// When the caller submitted it; the deadline counts from here.
         received_at: Instant,
         reply: oneshot::Sender<Result<RequestStream, EngineError>>,
@@ -109,7 +113,8 @@ pub(crate) struct Serving {
     pending_limit: NonZeroUsize,
     routes: HashMap<u64, Route>,
     waiters: HashMap<u64, StatusWaiter>,
-    outbox: VecDeque<Vec<u8>>,
+    outbox: VecDeque<Outbound>,
+    geometry: Geometry,
     /// When the next liveness probe is sent; unset while none is owed or one
     /// is unanswered.
     next_probe_at: Option<Instant>,
@@ -117,9 +122,10 @@ pub(crate) struct Serving {
 }
 
 impl Serving {
-    pub(crate) fn new(pending_limit: NonZeroUsize) -> Self {
+    pub(crate) fn new(pending_limit: NonZeroUsize, geometry: Geometry) -> Self {
         Self {
             pending_limit,
+            geometry,
             routes: HashMap::new(),
             waiters: HashMap::new(),
             outbox: VecDeque::new(),
@@ -153,7 +159,7 @@ impl Serving {
                 received_at,
                 reply,
             } => {
-                let result = self.submit(request, received_at, now, ids, controls);
+                let result = self.submit(*request, received_at, now, ids, controls);
                 // If the caller stopped waiting, the stream is dropped here and
                 // its drop cancels the request.
                 drop(reply.send(result));
@@ -165,7 +171,7 @@ impl Serving {
 
     fn submit(
         &mut self,
-        request: GenerationRequest,
+        (request, mut options): (GenerationRequest, GenerationOptions),
         received_at: Instant,
         now: Instant,
         ids: &mut Ids,
@@ -179,13 +185,15 @@ impl Serving {
         let request_id = ids.request();
         let prompt_tokens = request.prompt_tokens.len();
         let max_output_tokens = request.max_output_tokens;
-        let frame = request.into_frame(request_id, received_at, now)?;
-        let (producer, stream) = stream::channel(request_id, controls.clone());
+        let frame = request.into_frame(request_id, received_at, now, &mut options)?;
+        let masks = options.masks.map(Masks::new);
+        let cancel_work = masks.as_ref().map(|masks| Arc::clone(&masks.cancelled));
+        let (producer, stream) = stream::channel(request_id, controls.clone(), cancel_work);
+        self.outbox.push_back(Outbound::new(frame, options.observer.clone()));
         self.routes.insert(
             request_id,
-            Route::new(producer, prompt_tokens, max_output_tokens),
+            Route::new(producer, prompt_tokens, max_output_tokens, masks, options.observer),
         );
-        self.outbox.push_back(frame);
         if self.next_probe_at.is_none() && !self.probe_unanswered {
             self.next_probe_at = Some(now + LIVENESS_INTERVAL);
         }
@@ -206,7 +214,7 @@ impl Serving {
             Waiting::Release(_) => encode_release_request(correlation_id),
             Waiting::Status(_) | Waiting::Probe => encode_status_request(correlation_id),
         };
-        self.outbox.push_back(frame);
+        self.outbox.push_back(Outbound::new(frame, None));
         self.waiters.insert(
             correlation_id,
             StatusWaiter {
@@ -231,7 +239,7 @@ impl Serving {
             return;
         };
         if route.request_end(Instant::now()) {
-            self.outbox.push_back(frame);
+            self.outbox.push_back(Outbound::new(frame, route.observer.clone()));
             tracing::debug!(request_id, "request end sent");
         }
     }
@@ -242,12 +250,23 @@ impl Serving {
     }
 
     /// The next frame for the writer.
-    pub(crate) fn pop_outbound(&mut self) -> Option<Vec<u8>> {
+    pub(crate) fn pop_outbound(&mut self) -> Option<Outbound> {
         self.outbox.pop_front()
     }
 
     /// Routes one engine event. An error means the engine must be replaced.
-    pub(crate) fn on_event(&mut self, event: Event, ids: &Ids) -> Result<(), Fatal> {
+    pub(crate) fn on_event(
+        &mut self,
+        (event, frame, at): (Event, Frame, Instant),
+        ids: &Ids,
+        workers: &mut JoinSet<Answer>,
+    ) -> Result<(), Fatal> {
+        if !matches!(event, Event::Error(_))
+            && let Some(id) = event.request_id()
+            && let Some(observer) = self.routes.get(&id).and_then(|route| route.observer.as_ref())
+        {
+            observer.observe(frame.frame_type, &frame.payload, at.into_std());
+        }
         match event {
             Event::Start(start) => self
                 .route(start.request_id)?
@@ -264,9 +283,7 @@ impl Serving {
             Event::Ready(_) => Err("a second Ready frame arrived".to_owned()),
             Event::StartFailed(_) => Err("a StartFailed frame arrived after Ready".to_owned()),
             Event::PromptProgress(_) => Err("prompt progress arrived unasked".to_owned()),
-            Event::MaskRequest(_) => {
-                Err("a mask was requested for an unconstrained request".to_owned())
-            }
+            Event::MaskRequest(request) => self.request_mask(request, at, workers),
             Event::PixelsRequest(_) => {
                 Err("pixels were requested for a request without images".to_owned())
             }
@@ -277,6 +294,71 @@ impl Serving {
         self.routes
             .get_mut(&request_id)
             .ok_or_else(|| unknown_request(request_id))
+    }
+
+    fn request_mask(
+        &mut self,
+        request: MaskRequestEvent,
+        received: Instant,
+        workers: &mut JoinSet<Answer>,
+    ) -> Result<(), Fatal> {
+        let id = request.request_id;
+        let geometry = self.geometry;
+        let limit = self.pending_limit.get();
+        let route = self.route(id)?;
+        if route.end_deadline().is_some() {
+            return Ok(());
+        }
+        let masks = route.masks.as_mut().ok_or_else(|| {
+            "a mask was requested for an unconstrained request".to_owned()
+        })?;
+        if let Err(error) = masks.start(request, received, geometry, workers, limit) {
+            self.provider_failed(id, error);
+        }
+        Ok(())
+    }
+
+    /// No work crosses routes or engine generations. IDs are never recycled,
+    /// and a cancelled or ended route can no longer accept a completed job.
+    pub(crate) fn mask_ready(&mut self, result: Result<Answer, JoinError>) {
+        let answer = match result {
+            Ok(answer) => answer,
+            Err(error) => {
+                if let Some((&id, _)) = self.routes.iter().find(|(_, route)| {
+                    route.masks.as_ref().is_some_and(|masks| masks.owns(&error))
+                }) {
+                    self.provider_failed(id, masks::unavailable());
+                }
+                return;
+            }
+        };
+        let id = answer.request_id;
+        let Some(route) = self.routes.get_mut(&id) else {
+            return;
+        };
+        let Some(masks) = &mut route.masks else {
+            return;
+        };
+        match masks.accept(answer) {
+            Ok(Some(reply)) => {
+                self.outbox.push_back(Outbound {
+                    bytes: reply.bytes,
+                    observer: route.observer.clone(),
+                    delivery: Some(reply.delivery),
+                });
+            }
+            Ok(None) => {}
+            Err(error) => self.provider_failed(id, error),
+        }
+    }
+
+    fn provider_failed(&mut self, id: u64, error: EngineError) {
+        if let Some(route) = self.routes.get_mut(&id)
+            && route.end_deadline().is_none()
+        {
+            route.provider_error = Some(error);
+            self.end(Control::Cancel(id));
+        }
     }
 
     fn on_done(&mut self, done: &DoneEvent) -> Result<(), Fatal> {
@@ -361,7 +443,8 @@ impl Serving {
     pub(crate) fn next_wake(&self) -> Option<Instant> {
         let answers = self.waiters.values().map(|waiter| waiter.deadline);
         let ends = self.routes.values().filter_map(Route::end_deadline);
-        answers.chain(ends).chain(self.next_probe_at).min()
+        let masks = self.routes.values().filter_map(|route| route.masks.as_ref()?.deadline());
+        answers.chain(ends).chain(masks).chain(self.next_probe_at).min()
     }
 
     /// Runs what is due at `now`: an unanswered status request or an
@@ -379,6 +462,12 @@ impl Serving {
                 "a cancel or stop went unacknowledged for {} s",
                 END_ACKNOWLEDGEMENT.as_secs()
             ));
+        }
+        let expired: Vec<_> = self.routes.iter().filter_map(|(&id, route)| {
+            (route.masks.as_ref()?.deadline()? <= now).then_some(id)
+        }).collect();
+        for id in expired {
+            self.provider_failed(id, masks::unavailable());
         }
         if self.next_probe_at.is_some_and(|due| due <= now) {
             self.next_probe_at = None;

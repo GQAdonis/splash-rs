@@ -20,8 +20,9 @@
 //! request has a buffer the supervisor appends to and the consumer drains;
 //! consecutive token batches are merged in it. The buffer is bounded by the
 //! request's own `max_output_tokens`, which the supervisor enforces on the
-//! engine's output, so a consumer that never reads costs at most four bytes per
-//! token it was allowed to ask for.
+//! engine's output. A constrained request separately buffers new commits
+//! until its next mask request. A bounded set of blocking jobs computes masks
+//! without waiting on the token consumer or blocking the engine's reader.
 //!
 //! # Content
 //!
@@ -41,6 +42,8 @@ mod config;
 mod engine;
 mod error;
 mod launch;
+mod masks;
+mod observation;
 mod process;
 mod request;
 mod restart;
@@ -54,8 +57,10 @@ mod supervisor;
 pub use config::EngineConfig;
 pub use engine::{Engine, ProcessEngine};
 pub use error::EngineError;
-pub use request::{Completion, Finish, GenerationRequest, RequestEvent};
+pub use masks::{MaskError, MaskInput, MaskProvider, MaskRows};
+pub use observation::FrameObserver;
+pub use request::{Completion, Finish, GenerationOptions, GenerationRequest, RequestEvent};
 pub use shutdown::Shutdown;
-pub use splash_protocol::{Priority, Sampling, StartFailureKind, StatusView};
+pub use splash_protocol::{FrameType, Priority, Sampling, StartFailureKind, StatusView, ThinkingBudget};
 pub use state::{EngineState, EngineStatus, ReadyInfo};
 pub use stream::RequestStream;

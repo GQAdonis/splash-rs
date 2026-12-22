@@ -97,6 +97,12 @@ pub enum ChatError {
         /// A static description, never a model-generated value.
         reason: &'static str,
     },
+    /// A natural answer failed JSON validation or exhausted its pattern budget.
+    #[error("output validation failed")]
+    OutputValidationFailed,
+    /// A running grammar could not account for the generated tokens or masks.
+    #[error("output constraint failed")]
+    ConstraintFailed,
     /// The tokenizer holds token ids the engine's vocabulary does not.
     #[error(
         "tokenizer vocabulary ({tokenizer} tokens) does not fit the engine's ({engine} tokens)"

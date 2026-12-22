@@ -1,1 +1,1 @@
-{"totalRuns":58,"failedRuns":0,"lastRun":{"ts":"2026-12-22T00:10:29Z","kind":"change","edge":"after","name":"p2a-chat-semantics","hookId":"karpathy-progress-change-boundary","layer":"builtin","mode":"augment","status":0},"lastFailure":null}
+{"totalRuns":79,"failedRuns":0,"lastRun":{"ts":"2026-12-22T00:35:54Z","kind":"change","edge":"after","name":"p2a-constrained-generation","hookId":"karpathy-progress-change-boundary","layer":"builtin","mode":"augment","status":0},"lastFailure":null}

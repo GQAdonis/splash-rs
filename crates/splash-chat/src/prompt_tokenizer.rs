@@ -55,6 +55,8 @@ struct AddedTokenEntry {
     id: u32,
     content: String,
     #[serde(default)]
+    special: bool,
+    #[serde(default)]
     single_word: bool,
     #[serde(default)]
     lstrip: bool,
@@ -68,6 +70,7 @@ struct AddedTokenEntry {
 struct AddedToken {
     content: String,
     id: u32,
+    special: bool,
 }
 
 /// Encodes rendered prompts so that only the chat template's own text reads
@@ -120,6 +123,8 @@ impl PromptTokenizer {
             .added_tokens
             .into_iter()
             .map(|token| AddedToken {
+                special: token.special
+                    || (token.content.starts_with('<') && token.content.ends_with('>')),
                 content: token.content,
                 id: token.id,
             })
@@ -151,6 +156,12 @@ impl PromptTokenizer {
     /// The tokenizer as `tokenizer.json` describes it.
     pub(crate) fn tokenizer(&self) -> &Tokenizer {
         &self.full
+    }
+
+    /// LLGuidance treats angle-bracketed additions as special even when
+    /// their tokenizer metadata marks them as ordinary additions.
+    pub(crate) fn special_ids(&self) -> impl Iterator<Item = u32> + '_ {
+        self.added.iter().filter(|token| token.special).map(|token| token.id)
     }
 
     /// The tokenizer's highest token id plus one.

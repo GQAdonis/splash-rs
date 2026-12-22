@@ -10,7 +10,7 @@ use crate::clock::RecoveryClock;
 use crate::config::EngineConfig;
 use crate::error::EngineError;
 use crate::launch::launch;
-use crate::request::GenerationRequest;
+use crate::request::{GenerationOptions, GenerationRequest};
 use crate::serving::Call;
 use crate::shutdown::{Shutdown, Stop};
 use crate::state::{EngineState, EngineStatus, ReadyInfo};
@@ -228,7 +228,25 @@ impl ProcessEngine {
         };
         let supervisor = Supervisor::new(config, state, inbox, controls, first_context, clock);
         let _ = started.send(Ok(()));
-        supervisor.run(launched.process).await;
+        supervisor.run(launched.process, launched.ready).await;
+    }
+
+    /// Submits with request-local constraints, thinking controls or frame observation.
+    ///
+    /// # Errors
+    ///
+    /// Same as [`Engine::submit`], including refusal of invalid option combinations.
+    pub fn submit_with(
+        &self,
+        request: GenerationRequest,
+        options: GenerationOptions,
+    ) -> BoxFuture<'_, Result<RequestStream, EngineError>> {
+        let received_at = Instant::now();
+        Box::pin(self.call(move |reply| Call::Submit {
+            request: Box::new((request, options)),
+            received_at,
+            reply,
+        }))
     }
 
     /// What a caller is told once the supervisor no longer answers.
@@ -263,12 +281,7 @@ impl Engine for ProcessEngine {
         &self,
         request: GenerationRequest,
     ) -> BoxFuture<'_, Result<RequestStream, EngineError>> {
-        let received_at = Instant::now();
-        Box::pin(self.call(move |reply| Call::Submit {
-            request,
-            received_at,
-            reply,
-        }))
+        self.submit_with(request, GenerationOptions::default())
     }
 
     fn status(&self) -> BoxFuture<'_, Result<EngineStatus, EngineError>> {

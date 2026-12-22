@@ -7,6 +7,7 @@
 use std::collections::VecDeque;
 use std::fmt;
 use std::pin::Pin;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::task::{Context, Poll, Waker};
 
@@ -50,6 +51,7 @@ impl Slot {
 pub(crate) fn channel(
     request_id: u64,
     controls: mpsc::UnboundedSender<Control>,
+    cancel_work: Option<Arc<AtomicBool>>,
 ) -> (Producer, RequestStream) {
     let slot = Arc::new(Slot::default());
     let producer = Producer {
@@ -60,6 +62,7 @@ pub(crate) fn channel(
         request_id,
         slot,
         controls,
+        cancel_work,
         terminal_seen: false,
         end_requested: false,
     };
@@ -122,6 +125,7 @@ impl Drop for Producer {
 /// Dropping the stream before its terminal event cancels the request.
 pub struct RequestStream {
     request_id: u64,
+    cancel_work: Option<Arc<AtomicBool>>,
     slot: Arc<Slot>,
     controls: mpsc::UnboundedSender<Control>,
     terminal_seen: bool,
@@ -153,6 +157,11 @@ impl RequestStream {
             return;
         }
         self.end_requested = true;
+        // A queued reply can reach the writer before the supervisor handles
+        // this control. Invalidate it synchronously with the caller's intent.
+        if let Some(cancel_work) = &self.cancel_work {
+            cancel_work.store(true, Ordering::Release);
+        }
         // A closed channel means the supervisor is gone, and the request with it.
         let _ = self.controls.send(control);
     }

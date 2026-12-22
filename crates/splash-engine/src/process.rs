@@ -6,16 +6,17 @@ use std::time::Duration;
 
 use nix::sys::signal::{Signal as UnixSignal, kill};
 use nix::unistd::Pid;
-use splash_protocol::{Event, FrameDecoder, ProtocolError};
+use splash_protocol::{Event, Frame, FrameDecoder, ProtocolError};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
 use tokio::sync::mpsc;
 use tokio::task::JoinSet;
-use tokio::time::{Instant, sleep, timeout};
+use tokio::time::{Instant, sleep, timeout, timeout_at};
 
 use crate::budgets::{STOP, WRITE_PROGRESS};
 use crate::config::EngineConfig;
 use crate::error::EngineError;
+use crate::observation::Outbound;
 use crate::shutdown::Stop;
 
 /// Tells the engine to act on SIGTERM and SIGINT only when its parent sent
@@ -32,7 +33,7 @@ const SIGNAL_QUEUE: usize = 256;
 #[derive(Debug)]
 pub(crate) enum ProcessSignal {
     /// A decoded engine event.
-    Event(Event),
+    Event(Event, Frame, Instant),
     /// stdout reached its end; `truncated` is set when it ended inside a frame.
     OutputEnded { truncated: Option<ProtocolError> },
     /// stdout carried a frame the codec refuses.
@@ -47,13 +48,13 @@ pub(crate) enum ProcessSignal {
 
 impl ProcessSignal {
     /// The event, or why the engine's pipes can no longer be used.
-    pub(crate) fn into_event(self) -> Result<Event, EngineError> {
+    pub(crate) fn into_event(self) -> Result<(Event, Frame, Instant), EngineError> {
         let io = |message: String| EngineError::Io { message };
         let protocol = |error: ProtocolError| EngineError::Protocol {
             message: error.to_string(),
         };
         match self {
-            Self::Event(event) => Ok(event),
+            Self::Event(event, frame, at) => Ok((event, frame, at)),
             Self::OutputEnded { truncated: None } => {
                 Err(io("the engine closed its output".to_owned()))
             }
@@ -65,10 +66,7 @@ impl ProcessSignal {
                 Err(io(format!("reading the engine's output failed: {kind}")))
             }
             Self::WriteFailed(kind) => Err(io(format!("writing to the engine failed: {kind}"))),
-            Self::WriteStalled => Err(io(format!(
-                "a frame write to the engine did not finish within {} s",
-                WRITE_PROGRESS.as_secs()
-            ))),
+            Self::WriteStalled => Err(io("a frame write exceeded its deadline".to_owned())),
         }
     }
 }
@@ -101,7 +99,7 @@ pub(crate) struct EngineProcess {
     pipes: JoinSet<()>,
     pid: u32,
     /// Whole encoded frames for the writer task. Dropping it closes stdin.
-    pub(crate) frames: mpsc::Sender<Vec<u8>>,
+    pub(crate) frames: mpsc::Sender<Outbound>,
     /// Events and pipe failures from the reader and writer tasks.
     pub(crate) signals: mpsc::Receiver<ProcessSignal>,
     /// When the child was spawned.
@@ -324,9 +322,17 @@ async fn read_events(mut stdout: ChildStdout, signals: mpsc::Sender<ProcessSigna
         };
         decoder.feed(&chunk[..read]);
         loop {
-            match decoder.next_event() {
-                Ok(Some(event)) => {
-                    if signals.send(ProcessSignal::Event(event)).await.is_err() {
+            match decoder.next_frame() {
+                Ok(Some(frame)) => {
+                    let at = Instant::now();
+                    let event = match Event::decode(&frame) {
+                        Ok(event) => event,
+                        Err(error) => {
+                            let _ = signals.send(ProcessSignal::OutputInvalid(error)).await;
+                            return;
+                        }
+                    };
+                    if signals.send(ProcessSignal::Event(event, frame, at)).await.is_err() {
                         return;
                     }
                 }
@@ -344,15 +350,23 @@ async fn read_events(mut stdout: ChildStdout, signals: mpsc::Sender<ProcessSigna
 /// It ends, closing stdin, when the queue's sender is dropped.
 async fn write_frames(
     mut stdin: ChildStdin,
-    mut frames: mpsc::Receiver<Vec<u8>>,
+    mut frames: mpsc::Receiver<Outbound>,
     signals: mpsc::Sender<ProcessSignal>,
 ) {
     while let Some(frame) = frames.recv().await {
+        let deadline = match &frame.delivery {
+            Some(delivery) if delivery.stale() => continue,
+            Some(delivery) => delivery.deadline,
+            None => Instant::now() + WRITE_PROGRESS,
+        };
         // A timeout may drop `write_all` after part of the frame was written.
         // That is safe only because the task then stops for good: nothing
         // more is written to this pipe and the supervisor replaces the engine.
-        let failure = match timeout(WRITE_PROGRESS, stdin.write_all(&frame)).await {
-            Ok(Ok(())) => continue,
+        let failure = match timeout_at(deadline, stdin.write_all(&frame.bytes)).await {
+            Ok(Ok(())) => {
+                frame.written();
+                continue;
+            }
             Ok(Err(error)) => ProcessSignal::WriteFailed(error.kind()),
             Err(_) => ProcessSignal::WriteStalled,
         };

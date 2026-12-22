@@ -60,3 +60,13 @@ Start at 2026-12-21T23:53:27Z. Charge driver and worker calls, resumed work and 
 ### Change 1 · 2026-12-22T00:10:36Z
 
 KBD revision 662 recorded all three tasks and implementation complete. A redundant completion transition was refused and the canonical counter confirmed 1/6. Subsequent transitions consult the counter first. Chat used 59 reported worker calls across three tasks. Reserve 30 for driver calls including bookkeeping through this handoff, cumulative 89 of 1,500 charged and 18 of 2,880 minutes rounded up. No B4 or repair attempts. Remaining limits permit the next change. No unconfirmed external calls reported. Unclosed natural tool calls are rejected and the function name fallback is ASCII case-insensitive. Rendering, UTF-8 splits, replay, sampler settings, feature resolution and compilation remain unverified.
+
+- Constraints 1.1 — timing evidence from scratch cannot prove a production interruption. api_gateway_engineer and rust_architect added the approved grammar and offline validator, with a bounded cooperative DFA matcher, live clock brackets and observer events. The checks target the adopted subset. Unsupported patterns and excessive DFA growth are rejected. Full object tool combinations and nonempty strict patternProperties remain outside the supported subset. The host must supply bounded validation, cancellation, independent observation and release. Charged 9 architect, 36 matcher and about 37 chat calls (82).
+- Constraints 1.2 — prior overlong forced runs could close the engine pipe. Enforce row caps and bind replies to live masks in the HTTP-free engine adapter. First proposed worker label already existed. No worker launched under that label. The engine_integration_engineer assignment used frames2a.
+
+- Constraints 1.2 handoff — frames2a added five-second correlation, forced-pair validation, cancellation and private borrowed frame events. The host must keep observer data ephemeral. About 32 calls.
+- Constraints 1.3 — a forward-only branch copy protects the committed matcher from rejected speculation. Chat supplied ConstraintFactory and ConstraintTail with capped runs, uncapped counts and final committed token reconciliation. About 36 calls. Skip tail finalization after matched stop or cancellation.
+
+### Change 2 · 2026-12-22T00:35:55Z
+
+All three tasks and implementation recorded, 2/6. Charged 150 reported worker calls plus a 30-call driver allowance for this change. Cumulative 269 of 1,500 and 43 of 2,880 minutes rounded up. No B4 or repairs. Within limits for media. No unconfirmed external calls reported. Cancellation between synchronous operations is cooperative. Actual mask latency, pattern timing, clocks, release and compilation remain unverified.

@@ -11,6 +11,8 @@ use std::time::Duration;
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(120);
 /// The longest one iteration of the engine's loop takes.
 const LOOP_STALL: Duration = Duration::from_secs(30);
+/// Time the native engine allows for a complete mask reply.
+pub(crate) const MASK_WAIT: Duration = Duration::from_secs(5);
 /// From a stop signal to the engine's exit.
 pub(crate) const STOP: Duration = Duration::from_secs(15);
 /// An engine that fails sooner than this after Ready is short-lived.

@@ -261,7 +261,7 @@ impl Channels {
             request_id: random_u64(),
             reasoning_end: (!prepared.thinking).then_some(0),
             separator: false,
-            structured: mode == OutputMode::Structured,
+            structured: prepared.constraints.structured() || mode == OutputMode::Structured,
             json_started: false,
             opening: None,
             call: None,

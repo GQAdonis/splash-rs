@@ -21,6 +21,7 @@ mod event;
 mod event_decode;
 mod header;
 pub mod limits;
+mod mask;
 mod request;
 mod request_rules;
 mod status;
@@ -41,6 +42,7 @@ pub use event::{
     ReadyEvent, StartEvent, StartFailedEvent, StatusJsonEvent, TokensEvent, WarmingEvent,
 };
 pub use header::{Frame, FrameHeader, PayloadBounds, payload_bounds};
+pub use mask::MaskResponse;
 pub use request::{
     FLAG_IGNORE_END_OF_SEQUENCE, FLAG_RETURN_PROGRESS, FLAG_STRICT_THINKING,
     FLAG_THINKING_RETURNS, ImageSpan, REQUEST_FLAG_MASK, RequestFrame, Sampling, ThinkingBudget,
