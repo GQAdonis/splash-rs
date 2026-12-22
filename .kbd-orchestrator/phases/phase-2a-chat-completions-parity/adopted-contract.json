@@ -6,7 +6,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "phaseId": "phase-2a-chat-completions-parity",
     "planRevision": 1,
-    "contractDigest": "474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe"
+    "contractDigest": "663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b"
   },
   "digestNormalization": {
     "algorithm": "sha256",
@@ -70,10 +70,10 @@
     "NOT_EXERCISED"
   ],
   "status": {
-    "implementationComplete": false
+    "implementationComplete": true
   },
   "closure": {
-    "implementationComplete": false,
+    "implementationComplete": true,
     "behaviorAccepted": false,
     "releaseEligible": false,
     "releaseAuthorized": false

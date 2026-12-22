@@ -1012,3 +1012,7 @@ The six approved pins are now authoritative. The budget and routing changes awai
 - Exact next work: /kbd-assess phase-2a-chat-completions-parity
 - Verification:
   - none recorded
+
+## 2026-12-22 · Phase 2a binding 3
+
+The signed implementation amendment verified and applied to plan 1. KBD revision 762 keeps Execute active with independent observation and owner approval holds. [Checkpoint](../.kbd-orchestrator/phases/phase-2a-chat-completions-parity/execution.md#binding-3-and-the-b4-hold) records all eight unchanged scenarios, 6/6 changes, 24/24 tasks and the 1,425-call cumulative estimate. Approval, monitoring, budget recommendations and acceptance are separate. No B4 action.

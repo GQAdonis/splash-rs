@@ -2,16 +2,16 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 756,
-  "derivedRevision": 756,
+  "sourceRevision": 759,
+  "derivedRevision": 759,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 756
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 759
   },
   "conflictCount": 0,
   "phase": "phase-2a-chat-completions-parity",
   "phaseId": "phase-2a-chat-completions-parity",
   "parentPhase": null,
-  "last_updated": "2026-12-22T03:18:21.655019Z",
+  "last_updated": "2026-12-22T04:12:39.246098Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 6,
   "changes_completed": 6,

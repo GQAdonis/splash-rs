@@ -1,6 +1,6 @@
 # PLAN: phase-2a-chat-completions-parity
 
-RustySplash · splash-rs · 2026-12-21 · OpenSpec available (2.3.0) · 6 changes · 24 pending tasks
+RustySplash · splash-rs · 2026-12-21 · OpenSpec available (2.3.0) · 6/6 changes implemented · 24/24 tasks recorded · B4 on hold
 
 **Travis authorized implementation. Stop before B4 for separate approval.** The goal is a real local UAR answer that can be traced to two calls and actual usage. Vale Orchard must yield Juniper Ward and 17 °C via the returned `wx-371q`. A separate Cliff Orchard job must yield Cedar Ward and 8 °C via `wx-582k`. A plausible answer with no weather execution fails. Keep expected facts out of the client input and run evidence.
 
@@ -10,9 +10,9 @@ RustySplash · splash-rs · 2026-12-21 · OpenSpec available (2.3.0) · 6 change
 |---|---|
 | Project / run | `a5731dbb-f9fb-41d2-9d99-7576c302c59d` / `phase-0-discovery-20261218T185557Z` |
 | Phase path | `phase-2a-chat-completions-parity` (root phase) |
-| Contract | [adopted-contract.json](adopted-contract.json) · [frozen snapshot](adopted/474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe.json) |
-| SHA-256 | `474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe` |
-| Approval and adoption | Original decision 641 and binding 1 (642–643). [Signed amendment](amendments/phase-2a-budget-routing.json) applied at 646–647, binding revision 2, contract-adoption-phase-2a-chat-completions-parity-474b8271, plan revision 1. [Bound contract](contract-amendment-candidate.json) |
+| Contract | [adopted-contract.json](adopted-contract.json) · [frozen snapshot](adopted/663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b.json) |
+| SHA-256 | `663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b` |
+| Approval and adoption | Original decision 641 and binding 1 (642–643). [Budget and routing](amendments/phase-2a-budget-routing.json) applied at 646–647 as [binding 2](contract-amendment-candidate.json). The [signed status amendment](amendments/phase-2a-implementation-complete.json) applied at 759–760 as [binding 3](contract-implementation-candidate.json), contract-adoption-phase-2a-chat-completions-parity-663e71da, plan revision 1. The plan handoff records the original dispatch. See [current holds](execution.md#binding-3-and-the-b4-hold). |
 | Method | [VLBV](method-context.md) · pack 1.25.1 · OpenSpec delta `b29eb70a1279a1f189a24cabb2eb9a9cb9f4176c1fa216088c3de09bf0f4f419` |
 
 Recompute the digest using the contract normalization, omitting only identity.contractDigest and identity.planRevision, and compare the snapshot and all eight KBD scenario digests before dispatch. Read signed status and decisions, method context, binding, [spec handoff](handoffs/spec.handoff.json), [specification](specification.md), this plan and the applicable OpenSpec design and verification file in that order. The approval and binding supersede draft labels and earlier proposed counts. Preserve the historical review bytes. A material change needs a signed owner amendment with past evidence and consumed budget intact.

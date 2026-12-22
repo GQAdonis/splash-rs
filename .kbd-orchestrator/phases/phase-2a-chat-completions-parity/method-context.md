@@ -1,6 +1,6 @@
 # Derived method context
 
-Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 758; status: RESOLVED_REFERENCES.
+Method: VLBV (project-pin); phase: phase-2a-chat-completions-parity; revision: 762; status: RESOLVED_REFERENCES.
 
 This is a recovery index, not execution permission. Resolve current canonical decisions and contract before dependent action.
 
@@ -8,21 +8,21 @@ This is a recovery index, not execution permission. Resolve current canonical de
 {
   "schemaVersion": 1,
   "kind": "kbd.derived-method-context",
-  "generatedAt": "2026-12-22T03:19:54.454Z",
+  "generatedAt": "2026-12-22T04:14:03.657Z",
   "authority": "derived-read-only-index; canonical signed decisions, phase binding, contract and governing host policy remain authority",
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
   "runId": "phase-0-discovery-20261218T185557Z",
   "phaseId": "phase-2a-chat-completions-parity",
-  "sourceRevision": 758,
+  "sourceRevision": 762,
   "phaseDirectory": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity",
   "contract": {
     "path": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/adopted-contract.json",
     "observation": "observed",
-    "sha256": "9155486019c70bc100220445fa61a1b2d4a48773ffb674a9ffc3a94a0ebdc324",
-    "contractDigest": "474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe",
+    "sha256": "8c05ffe1bc4c927d1c3b660e4f93a747dd89d27256baabb980ced244dda455cb",
+    "contractDigest": "663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b",
     "binding": {
-      "contractPath": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-amendment-candidate.json",
-      "contractDigest": "474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe",
+      "contractPath": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-implementation-candidate.json",
+      "contractDigest": "663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b",
       "scenarioDigests": {
         "AGENT-1": "94ec77a9c290f3d28bf73e3d11d23b8b52bdcc1b255ff382061239556fc78dd8",
         "HOST-1": "2441d959bad0aae1d6e9351fe61f96174e40292776deeec973a58e1f963fab38",
@@ -34,12 +34,12 @@ This is a recovery index, not execution permission. Resolve current canonical de
         "WIRE-1": "1d41970e5f16740f4a234b3077ab7fc76cdca2ae8d70e08880bfaa73a00d3984"
       },
       "planRevision": 1,
-      "adoptionDecisionId": "contract-adoption-phase-2a-chat-completions-parity-474b8271",
-      "bindingRevision": 2,
+      "adoptionDecisionId": "contract-adoption-phase-2a-chat-completions-parity-663e71da",
+      "bindingRevision": 3,
       "authority": {
-        "manifestRaw": "{\"action\":\"amend-contract\",\"approver\":\"travis@tribehealthsolutions.com\",\"contractPath\":\".kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-amendment-candidate.json\",\"kind\":\"kbd.scope-authority\",\"namespace\":\"prometheus-kbd-scope-amendment\",\"newContractDigest\":\"474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe\",\"nonce\":\"a84761870df6fee3ddc6d2f9d43f1be4\",\"phaseId\":\"phase-2a-chat-completions-parity\",\"previousContractDigest\":\"42264109bea25ec769334329068e28e7b7b652efc92c2333a93ca2bb48c340c5\",\"projectId\":\"a5731dbb-f9fb-41d2-9d99-7576c302c59d\",\"reason\":\"The serial plan estimates 18-40 hours before acceptance. Replace the 900-minute and 600-call ceilings with cumulative totals of 2880 minutes (48 hours) and 1500 tool calls. Reassess after each change without resetting consumption. Replace gpt-6 with Codex gpt-6.3-astra at high reasoning effort for all 24 tasks and separate fresh-context review. Preserve all scenarios, controls, commands, failure and repair limits. No implementation, B4 or B5 authorization.\",\"runId\":\"phase-0-discovery-20261218T185557Z\",\"scenarioChanges\":{\"added\":[],\"modified\":[],\"removed\":[]},\"schemaVersion\":\"1\",\"timestamp\":\"2026-12-21T23:48:31Z\"}",
-        "manifestSha256": "496b04d59edc626e06aab21d730f1e6178640b5cc6a8d79fe13ec46a25b88801",
-        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgsgqOvzJMpDfEY0CKRyfxixLl97\nUxT+bg/r6Jl4BBHFcAAAAecHJvbWV0aGV1cy1rYmQtc2NvcGUtYW1lbmRtZW50AAAAAAAA\nAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQNRHduinfodd2EO6A9BSWys6vZ9K2B\nnQLeNtVxsp4/2vM+lEdkyKThUAyfJhHfOtORSYICIlxIuP+3ubSy47vAQ=\n-----END SSH SIGNATURE-----\n",
+        "manifestRaw": "{\"action\":\"amend-contract\",\"approver\":\"travis@tribehealthsolutions.com\",\"contractPath\":\".kbd-orchestrator/phases/phase-2a-chat-completions-parity/contract-implementation-candidate.json\",\"kind\":\"kbd.scope-authority\",\"namespace\":\"prometheus-kbd-scope-amendment\",\"newContractDigest\":\"663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b\",\"nonce\":\"f1a9da68138dd78e43dd28c28d3bac08\",\"phaseId\":\"phase-2a-chat-completions-parity\",\"previousContractDigest\":\"474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe\",\"projectId\":\"a5731dbb-f9fb-41d2-9d99-7576c302c59d\",\"reason\":\"Record implementation of all 24 Phase 2a source tasks. Scenarios, controls, budgets, packet and routing are unchanged. Host prerequisites remain outstanding. B4 requires separate approval. Behavior acceptance, release eligibility and release authorization remain false.\",\"runId\":\"phase-0-discovery-20261218T185557Z\",\"scenarioChanges\":{\"added\":[],\"modified\":[],\"removed\":[]},\"schemaVersion\":\"1\",\"timestamp\":\"2026-12-22T03:18:57Z\"}",
+        "manifestSha256": "0e809931b00956684a10637a1ba3d29f25e9f865d752b95e7b5d7f712db032f6",
+        "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgsgqOvzJMpDfEY0CKRyfxixLl97\nUxT+bg/r6Jl4BBHFcAAAAecHJvbWV0aGV1cy1rYmQtc2NvcGUtYW1lbmRtZW50AAAAAAAA\nAAZzaGE1MTIAAABTAAAAC3NzaC1lZDI1NTE5AAAAQLJuR0iDjmNKnQe7bqTN9RFwhlz10u\nA2Ag5bRJrC4HgXeIaYa427L5X5PEz5A3rii6NY9ZtT76VQS2ATD5RyVgQ=\n-----END SSH SIGNATURE-----\n",
         "approver": "travis@tribehealthsolutions.com",
         "namespace": "prometheus-kbd-scope-amendment",
         "allowedSignersSha256": "4c32adefb70e281e6c78f3ecb562088ef82209c54a9a01b1ed630ba3ed78a573"
@@ -50,7 +50,7 @@ This is a recovery index, not execution permission. Resolve current canonical de
       "runId": "phase-0-discovery-20261218T185557Z",
       "phaseId": "phase-2a-chat-completions-parity",
       "planRevision": 1,
-      "contractDigest": "474b8271a5223365cd0b8624fe1e129f1c5f59812dd6971ab42ccc2dba4f82fe"
+      "contractDigest": "663e71da8247084081e24427a96473f3845d82d4b00e3065730a69aee442bc5b"
     }
   },
   "selectedMethod": "VLBV",
@@ -168,15 +168,6 @@ This is a recovery index, not execution permission. Resolve current canonical de
     },
     "blockers": [
       {
-        "id": "p2a-b4-approval",
-        "summary": "All 24 source tasks recorded. Stop before B4 as Travis requested. Await the signed implementationComplete amendment and separate B4 approval. No acceptance attempted.",
-        "resolved": false,
-        "resolution": null,
-        "fingerprint": "phase-2a-chat-completions-parity:b4-authority",
-        "class": "approval-wait",
-        "evidenceRef": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/amendments/phase-2a-implementation-complete.json"
-      },
-      {
         "id": "p2a-b4-host-observation",
         "summary": "Independent host observation capability remains unconfirmed for SCHEMA-1, MEDIA-1 and HOST-1. The repository supplies the receipt consumers, not a privileged OS monitor. Resolve host prerequisites and measurement coverage before B4 without launching a partial packet.",
         "resolved": false,
@@ -184,6 +175,15 @@ This is a recovery index, not execution permission. Resolve current canonical de
         "fingerprint": "phase-2a-chat-completions-parity:independent-host-observations",
         "class": "measurement",
         "evidenceRef": "docs/verification/phase-2a.md"
+      },
+      {
+        "id": "p2a-b4-owner-approval",
+        "summary": "Binding 3 records implementation complete. Travis has explicitly stopped before B4. Require separate owner approval for a single B4 run after independent monitoring and remaining budget are reconciled. No candidate freeze or acceptance command has run.",
+        "resolved": false,
+        "resolution": null,
+        "fingerprint": "phase-2a-chat-completions-parity:b4-owner-authorization",
+        "class": "approval-wait",
+        "evidenceRef": ".kbd-orchestrator/phases/phase-2a-chat-completions-parity/execution.md"
       }
     ],
     "instruction": "Unknown side effects require reconciliation before retry, not a fresh attempt assumption."
