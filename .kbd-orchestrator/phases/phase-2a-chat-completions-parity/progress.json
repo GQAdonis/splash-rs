@@ -2,27 +2,27 @@
   "schemaVersion": "2",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 651,
-  "derivedRevision": 651,
+  "sourceRevision": 662,
+  "derivedRevision": 662,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 651
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 662
   },
   "conflictCount": 0,
   "phase": "phase-2a-chat-completions-parity",
   "phaseId": "phase-2a-chat-completions-parity",
   "parentPhase": null,
-  "last_updated": "2026-12-21T23:53:34.701228Z",
+  "last_updated": "2026-12-22T00:10:24.837826Z",
   "last_updated_by": "kbd-runtime",
   "changes_total": 6,
-  "changes_completed": 0,
+  "changes_completed": 1,
   "implementation_total": 6,
-  "implementation_completed": 0,
+  "implementation_completed": 1,
   "completion": {
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 0,
+      "completed": 1,
       "total": 6,
-      "status": "PENDING"
+      "status": "IN_PROGRESS"
     },
     "evidence": {
       "status": "NOT_TRACKED",
@@ -49,7 +49,7 @@
     "runId": "phase-0-discovery-20261218T185557Z",
     "primaryCounter": "implementation",
     "implementation": {
-      "completed": 21,
+      "completed": 22,
       "total": 29,
       "status": "IN_PROGRESS"
     },
@@ -73,12 +73,12 @@
     {
       "id": "p2a-chat-semantics",
       "title": "Render conversations and preserve tool identity",
-      "status": "IN_PROGRESS",
-      "implementation_status": "IN_PROGRESS",
+      "status": "DONE",
+      "implementation_status": "COMPLETE",
       "tasks_total": 3,
-      "tasks_done": 0,
-      "last_task_completed": null,
-      "next_task_pending": "Represent tool declarations, assistant calls, tool results, template controls and reasoning history without a dependency on HTTP (TOOL-1, THINK-1)",
+      "tasks_done": 3,
+      "last_task_completed": "Project visible text, reasoning and typed calls incrementally and completely, preserving index, ID, termination and replay (TOOL-1, THINK-1)",
+      "next_task_pending": null,
       "blockers": []
     },
     {

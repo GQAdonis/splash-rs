@@ -77,6 +77,21 @@ impl StreamDecoder {
             .to_owned()
     }
 
+    /// A native control token starts a new decode run. Flush the old run
+    /// with the tokenizer's replacement for an unfinished character, as
+    /// opposed to trimming such a character at the logical end of output.
+    pub(crate) fn end_run(&mut self) -> Result<String, ChatError> {
+        let pending = self
+            .decode()?
+            .strip_prefix(self.prefix.as_str())
+            .ok_or(ChatError::DecodeDiverged)?
+            .to_owned();
+        self.ids.clear();
+        self.prefix.clear();
+        self.prefix_index = 0;
+        Ok(pending)
+    }
+
     fn decode(&self) -> Result<String, ChatError> {
         self.tokenizer
             .decode(&self.ids, &self.options)

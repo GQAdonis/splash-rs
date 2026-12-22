@@ -2,10 +2,10 @@
   "schemaVersion": "5",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 651,
-  "derivedRevision": 651,
+  "sourceRevision": 662,
+  "derivedRevision": 662,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 651
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 662
   },
   "conflictCount": 0,
   "projectId": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
@@ -21,19 +21,19 @@
   "phase": "phase-2a-chat-completions-parity",
   "parentPhase": null,
   "childPointer": null,
-  "change": "p2a-chat-semantics",
+  "change": "p2a-constrained-generation",
   "currentTask": "1.1",
   "status": "ready",
   "lifecycle": "ready",
   "stageId": "execute",
   "stageStatus": "IN_PROGRESS",
   "completionMetric": "implementation",
-  "implementationCompleted": 21,
+  "implementationCompleted": 22,
   "implementationTotal": 29,
   "planRevision": 1,
-  "revision": 651,
+  "revision": 662,
   "exactNextCommand": "/kbd-assess phase-2a-chat-completions-parity",
-  "nextChange": "p2a-chat-semantics",
+  "nextChange": "p2a-constrained-generation",
   "nextTask": "1.1",
-  "updatedAt": "2026-12-21T23:53:34.701228Z"
+  "updatedAt": "2026-12-22T00:10:24.837826Z"
 }

@@ -8,7 +8,8 @@ use serde::Deserialize;
 use crate::decode::StreamDecoder;
 use crate::error::ChatError;
 use crate::family::{self, NEUTRAL_SAMPLING, SamplingDefaults};
-use crate::prepare::{self, PreparedPrompt};
+use crate::conversation::Conversation;
+use crate::prepare::{self, PreparedConversation, PreparedPrompt};
 use crate::prompt_tokenizer::PromptTokenizer;
 use crate::request::{ChatRequest, Role};
 use crate::template::{ChatTemplate, Turn};
@@ -16,6 +17,10 @@ use crate::template::{ChatTemplate, Turn};
 const MODEL_FILE: &str = "model.json";
 const TOKENIZER_FILE: &str = "tokenizer/tokenizer.json";
 const TEMPLATE_FILE: &str = "tokenizer/chat_template.jinja";
+const TOKENIZER_CONFIG: &str = "tokenizer/tokenizer_config.json";
+
+/// Token identities in Splash's Qwen4Exp.hpp and server/chat_format.py.
+const QWEN_STOPS: [u32; 2] = [248044, 248046];
 
 /// The part of `model.json` the chat layer reads.
 #[derive(Deserialize)]
@@ -40,12 +45,14 @@ pub struct ModelFiles {
     template: ChatTemplate,
     tokenizer: PromptTokenizer,
     generation: GenerationPrompt,
+    thinking_generation: Option<GenerationPrompt>,
 }
 
 impl ModelFiles {
     /// Loads `tokenizer/tokenizer.json`, `tokenizer/chat_template.jinja` and
     /// `model.json` from `model_dir`, and probes the template for the text its
-    /// generation prompt appends.
+    /// generation prompt appends. Qwen4 also checks the EOS token named in
+    /// `tokenizer/tokenizer_config.json` and the thinking prefix.
     ///
     /// A family the table in this crate does not name loads with the neutral
     /// sampling defaults ([`NEUTRAL_SAMPLING`]) and no turn openings, so its
@@ -66,7 +73,13 @@ impl ModelFiles {
             .iter()
             .map(|opening| tokenizer.tokens(opening))
             .collect::<Result<Vec<_>, _>>()?;
-        let generation = probe_generation_prompt(&template, &tokenizer)?;
+        let generation = probe_generation_prompt(&template, &tokenizer, false)?;
+        let thinking_generation = if profile.is_some() {
+            check_qwen_tokenizer(&tokenizer, model_dir)?;
+            Some(probe_generation_prompt(&template, &tokenizer, true)?)
+        } else {
+            None
+        };
         Ok(Self {
             family: record.family,
             sampling: profile.map_or(NEUTRAL_SAMPLING, |profile| profile.sampling),
@@ -74,6 +87,7 @@ impl ModelFiles {
             template,
             tokenizer,
             generation,
+            thinking_generation,
         })
     }
 
@@ -95,8 +109,7 @@ impl ModelFiles {
         self.sampling
     }
 
-    /// The text every prepared prompt ends with: what the template's
-    /// generation prompt appends when thinking is off.
+    /// The text the template's generation prompt appends when thinking is off.
     #[must_use]
     pub fn generation_prompt(&self) -> &str {
         &self.generation.text
@@ -105,6 +118,30 @@ impl ModelFiles {
     /// The tokens and sampling of the engine request for `request`.
     pub fn prepare(&self, request: &ChatRequest) -> Result<PreparedPrompt, ChatError> {
         prepare::prepare(self, request)
+    }
+
+    /// Prepare a conversation with tools and reasoning on a blocking worker.
+    ///
+    /// # Errors
+    /// Rejects invalid options, history or a model outside the served profile.
+    pub fn prepare_conversation(
+        &self,
+        request: &Conversation,
+    ) -> Result<PreparedConversation, ChatError> {
+        prepare::conversation(self, request, None::<fn(&str, &PreparedConversation)>)
+    }
+
+    /// Inspect the exact rendering and dispatch data in memory during preparation.
+    /// The callback receives sensitive input and must never log or persist it.
+    ///
+    /// # Errors
+    /// Returns the same errors as [`Self::prepare_conversation`].
+    pub fn inspect_conversation(
+        &self,
+        request: &Conversation,
+        inspect: impl FnOnce(&str, &PreparedConversation),
+    ) -> Result<PreparedConversation, ChatError> {
+        prepare::conversation(self, request, Some(inspect))
     }
 
     /// A decoder for one request's output tokens.
@@ -138,6 +175,14 @@ impl ModelFiles {
                 total: stop_tokens.len(),
             });
         }
+        if self.thinking_generation.is_some()
+            && (stop_tokens.len() != QWEN_STOPS.len()
+                || !QWEN_STOPS.iter().all(|stop| stop_tokens.contains(stop)))
+        {
+            return Err(ChatError::TokenizerContract {
+                reason: "the model stop texts do not match the engine's stop tokens",
+            });
+        }
         Ok(())
     }
 
@@ -151,6 +196,10 @@ impl ModelFiles {
 
     pub(crate) fn generation(&self) -> &GenerationPrompt {
         &self.generation
+    }
+
+    pub(crate) fn thinking_generation(&self) -> Option<&GenerationPrompt> {
+        self.thinking_generation.as_ref()
     }
 
     pub(crate) fn turn_openings(&self) -> &[Vec<u32>] {
@@ -174,6 +223,40 @@ fn read(model_dir: &Path, file: &str) -> Result<String, ChatError> {
     std::fs::read_to_string(&path).map_err(|source| ChatError::ModelFile { path, source })
 }
 
+fn check_qwen_tokenizer(tokenizer: &PromptTokenizer, model_dir: &Path) -> Result<(), ChatError> {
+    let config: serde_json::Value = serde_json::from_str(&read(model_dir, TOKENIZER_CONFIG)?)
+        .map_err(|error| ChatError::ModelJson {
+            file: TOKENIZER_CONFIG,
+            reason: error.to_string(),
+        })?;
+    let eos = config
+        .get("eos_token")
+        .and_then(serde_json::Value::as_str)
+        .and_then(|text| tokenizer.tokenizer().token_to_id(text));
+    if !eos.is_some_and(|id| QWEN_STOPS.contains(&id)) {
+        return Err(ChatError::TokenizerContract {
+            reason: "the tokenizer EOS must be a model stop token",
+        });
+    }
+    for (text, expected) in [
+        ("<|endoftext|>", 248044),
+        ("<|im_end|>", 248046),
+        ("<tool_call>", 248058),
+        ("</tool_call>", 248059),
+        ("<think>", 248068),
+        ("</think>", 248069),
+    ] {
+        if tokenizer.tokenizer().token_to_id(text) != Some(expected)
+            || tokenizer.tokens(text)? != [expected]
+        {
+            return Err(ChatError::TokenizerContract {
+                reason: "a Qwen4 control tag does not encode as its native token",
+            });
+        }
+    }
+    Ok(())
+}
+
 /// What `add_generation_prompt` appends, as upstream's start-up probe finds
 /// it (`chat_templates._generation_prompt`): each probe conversation must
 /// render without the generation prompt as a prefix of its render with it,
@@ -181,11 +264,12 @@ fn read(model_dir: &Path, file: &str) -> Result<String, ChatError> {
 fn probe_generation_prompt(
     template: &ChatTemplate,
     tokenizer: &PromptTokenizer,
+    enable_thinking: bool,
 ) -> Result<GenerationPrompt, ChatError> {
     let mut found: Option<String> = None;
     for probe in [question(), follow_up()] {
-        let prompt = template.render(&probe, true)?;
-        let history = template.render(&probe, false)?;
+        let prompt = template.render(&probe, true, enable_thinking)?;
+        let history = template.render(&probe, false, enable_thinking)?;
         let appended = prompt
             .strip_prefix(history.as_str())
             .ok_or(ChatError::TemplateContract {

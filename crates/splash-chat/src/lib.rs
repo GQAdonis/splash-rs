@@ -1,6 +1,7 @@
 //! Chat template rendering, tokenization and streaming decode.
 //!
-//! The minimal chat layer of Phase 1: it loads a tokenizer and a chat
+//! A [`Conversation`] keeps declarations, replay bindings and reasoning
+//! separate from text. The chat layer loads a tokenizer and a chat
 //! template from an installed model directory ([`ModelFiles::load`]), turns a
 //! text conversation into the token ids and sampling an engine request
 //! carries ([`ModelFiles::prepare`]), and turns the token ids the engine
@@ -10,21 +11,36 @@
 //! Nothing here logs, and no error holds message text, completion text or a
 //! token id.
 
+mod argument;
+mod call_parser;
+mod conversation;
 mod decode;
 mod error;
 mod family;
 mod json_span;
 mod model_files;
+mod output;
 mod prepare;
+mod projection;
 mod prompt_tokenizer;
+mod render;
 mod request;
 mod sampling;
+mod stop;
 mod template;
+mod template_json;
+mod thinking;
+mod tools;
 
+pub use conversation::{ChatMessage, ContentPart, Conversation, ValidatedConversation};
 pub use decode::StreamDecoder;
 pub use error::ChatError;
 pub use family::{NEUTRAL_SAMPLING, QWEN_SAMPLING, SamplingDefaults};
 pub use model_files::ModelFiles;
-pub use prepare::PreparedPrompt;
+pub use output::{Output, OutputCollector, OutputDelta, OutputFinish, ToolCall};
+pub use prepare::{PreparedConversation, PreparedPrompt};
+pub use projection::{GenerationEnd, OutputMode, OutputProjector, ProjectionEnd};
 pub use request::{ChatRequest, Message, Role, SamplingOptions};
 pub use sampling::ResolvedSampling;
+pub use thinking::{ReasoningEffort, ThinkingOptions};
+pub use tools::{CallArguments, HistoryCall, Tool, ToolChoice, ToolPolicy};

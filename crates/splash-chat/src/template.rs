@@ -51,6 +51,8 @@ impl ChatTemplate {
             .map_err(|error| syntax_error(&error))?;
         environment.set_syntax(syntax);
         environment.set_auto_escape_callback(|_| AutoEscape::None);
+        environment.set_debug(false);
+        environment.add_filter("tojson", crate::template_json::to_json);
         environment.add_function("raise_exception", raise_exception);
         environment.set_unknown_method_callback(python_method);
         environment
@@ -59,18 +61,13 @@ impl ChatTemplate {
         Ok(Self { environment })
     }
 
-    /// The prompt text the template renders for `turns`, with thinking off
-    /// (the Phase 1 decision): `enable_thinking` is false and no reasoning
-    /// effort is passed, as upstream renders a request that does not think.
+    /// Text-only input used by the generation prefix probes and text hosts.
     pub(crate) fn render(
         &self,
         turns: &[Turn],
         add_generation_prompt: bool,
+        enable_thinking: bool,
     ) -> Result<String, ChatError> {
-        let template = self
-            .environment
-            .get_template(TEMPLATE_NAME)
-            .map_err(|error| render_error(&error))?;
         let messages: Value = turns
             .iter()
             .map(|turn| {
@@ -83,8 +80,16 @@ impl ChatTemplate {
         let context = Value::from_pairs([
             ("messages", messages),
             ("add_generation_prompt", Value::from(add_generation_prompt)),
-            ("enable_thinking", Value::from(false)),
+            ("enable_thinking", Value::from(enable_thinking)),
         ]);
+        self.render_context(context)
+    }
+
+    pub(crate) fn render_context(&self, context: Value) -> Result<String, ChatError> {
+        let template = self
+            .environment
+            .get_template(TEMPLATE_NAME)
+            .map_err(|error| render_error(&error))?;
         template
             .render(context)
             .map_err(|error| render_error(&error))

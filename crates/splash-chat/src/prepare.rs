@@ -2,7 +2,7 @@
 //! engine request.
 //!
 //! Follows upstream's `Frontend` (`server/frontend.py`) and
-//! `chat_messages.normalize_messages` for the fields Phase 1 serves.
+//! `chat_messages.normalize_messages`.
 
 use std::fmt;
 
@@ -12,6 +12,40 @@ use crate::prompt_tokenizer::to_u32;
 use crate::request::{ChatRequest, Message, Role};
 use crate::sampling::{self, ResolvedSampling};
 use crate::template::Turn;
+use crate::{ChatMessage, Conversation, ReasoningEffort, ToolPolicy, render};
+
+/// Tokens, sampling and request-specific rules needed through terminal output.
+#[derive(Clone, PartialEq)]
+pub struct PreparedConversation {
+    /// Engine prompt and sampling.
+    pub prompt: PreparedPrompt,
+    /// Declaration and selection policy for constraints and projection.
+    pub policy: ToolPolicy,
+    /// Resolved effort after applying the Qwen4 aliases and explicit switch.
+    pub reasoning_effort: ReasoningEffort,
+    /// Whether the generation prefix has opened a reasoning span.
+    pub thinking: bool,
+    /// Maximum reasoning tokens, absent for an uncapped or disabled span.
+    pub thinking_token_budget: Option<u32>,
+    /// Stop sequences to apply to streamed output.
+    pub stop: Vec<String>,
+    /// Whether the engine should ignore its stop tokens.
+    pub ignore_eos: bool,
+}
+
+impl fmt::Debug for PreparedConversation {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("PreparedConversation")
+            .field("prompt", &self.prompt)
+            .field("policy", &self.policy)
+            .field("reasoning_effort", &self.reasoning_effort)
+            .field("thinking", &self.thinking)
+            .field("thinking_token_budget", &self.thinking_token_budget)
+            .field("stop_count", &self.stop.len())
+            .field("ignore_eos", &self.ignore_eos)
+            .finish()
+    }
+}
 
 /// What an engine request needs from a chat request.
 #[derive(Clone, PartialEq)]
@@ -73,16 +107,93 @@ pub(crate) fn prepare(
     request: &ChatRequest,
 ) -> Result<PreparedPrompt, ChatError> {
     let sampling = sampling::resolve(&request.sampling, model.sampling_defaults())?;
-    let max_output_tokens = max_output_tokens(request.max_tokens)?;
+    let max_output_tokens = max_output_tokens(request.max_tokens, "max_tokens")?;
     let turns = turns(model, &request.messages)?;
-    let rendered = model.template().render(&turns, true)?;
+    let rendered = model.template().render(&turns, true, false)?;
     let generation = model.generation();
+    let opens_with_system = turns.first().is_some_and(|turn| turn.role == Role::System.as_str());
+    tokenize(model, &rendered, generation, opens_with_system, sampling, max_output_tokens)
+}
+
+pub(crate) fn conversation(
+    model: &ModelFiles,
+    request: &Conversation,
+    inspect: Option<impl FnOnce(&str, &PreparedConversation)>,
+) -> Result<PreparedConversation, ChatError> {
+    let sampling = sampling::resolve(&request.sampling, model.sampling_defaults())?;
+    let max_output_tokens = match request.max_completion_tokens {
+        Some(limit) => max_output_tokens(Some(limit), "max_completion_tokens")?,
+        None => max_output_tokens(request.max_tokens, "max_tokens")?,
+    };
+    validate_stops(&request.stop)?;
+    let validated = request.validate()?;
+    if request.ignore_eos && validated.policy.constrained() {
+        return Err(ChatError::InvalidField {
+            field: "ignore_eos",
+            requirement: "false for constrained tool generation",
+        });
+    }
+    let open = model.thinking_generation().ok_or(ChatError::TemplateContract {
+        reason: "the model lacks a supported reasoning and tool format",
+    })?;
+    let (rendered, reasoning_effort) = render::conversation(model, &validated, &request.thinking)?;
+    let thinking = reasoning_effort != ReasoningEffort::None;
+    let generation = if thinking { open } else { model.generation() };
+    let has_head = !validated.policy.declarations().is_empty()
+        || matches!(validated.messages.first(), Some(ChatMessage::System { .. }));
+    let prompt = tokenize(model, &rendered, generation, has_head, sampling, max_output_tokens)?;
+    let thinking_token_budget = request
+        .thinking
+        .thinking_token_budget
+        .filter(|&cap| thinking && cap >= 0)
+        .map(|cap| u32::try_from(cap).unwrap_or(u32::MAX));
+    let prepared = PreparedConversation {
+        prompt,
+        policy: validated.policy,
+        reasoning_effort,
+        thinking,
+        thinking_token_budget,
+        stop: request.stop.clone(),
+        ignore_eos: request.ignore_eos,
+    };
+    if let Some(inspect) = inspect {
+        inspect(&model.prompt_tokenizer().unquoted(&rendered), &prepared);
+    }
+    Ok(prepared)
+}
+
+fn validate_stops(stops: &[String]) -> Result<(), ChatError> {
+    // Splash server/output.py counts Unicode characters, not UTF-8 bytes.
+    const MAX_STOP_CHARACTERS: usize = 16 * 1024;
+    if stops.len() > 4 || stops.iter().any(String::is_empty) {
+        return Err(ChatError::InvalidField {
+            field: "stop",
+            requirement: "up to four non-empty strings",
+        });
+    }
+    if stops.iter().any(|stop| stop.chars().count() > MAX_STOP_CHARACTERS) {
+        return Err(ChatError::InvalidField {
+            field: "stop",
+            requirement: "at most 16384 characters per sequence",
+        });
+    }
+    Ok(())
+}
+
+fn tokenize(
+    model: &ModelFiles,
+    rendered: &str,
+    generation: &crate::model_files::GenerationPrompt,
+    has_head: bool,
+    sampling: ResolvedSampling,
+    max_output_tokens: Option<u32>,
+) -> Result<PreparedPrompt, ChatError> {
     if !rendered.ends_with(generation.text.as_str()) {
         return Err(ChatError::TemplateContract {
             reason: "the prompt must end with the assistant generation prefix",
         });
     }
-    let tokens = model.prompt_tokenizer().tokens(&rendered)?;
+    let tokens = model.prompt_tokenizer().tokens(rendered)?;
     let generation_prompt_tokens = if generation.tokens.len() < tokens.len()
         && tokens.ends_with(&generation.tokens)
     {
@@ -90,8 +201,7 @@ pub(crate) fn prepare(
     } else {
         0
     };
-    let opens_with_system = turns.first().is_some_and(|turn| turn.role == Role::System.as_str());
-    let head_tokens = if opens_with_system {
+    let head_tokens = if has_head {
         head_tokens(&tokens, model.turn_openings())
     } else {
         0
@@ -106,12 +216,12 @@ pub(crate) fn prepare(
 }
 
 /// The request's output budget: a positive integer, held to the frame's u32.
-fn max_output_tokens(requested: Option<i64>) -> Result<Option<u32>, ChatError> {
+fn max_output_tokens(requested: Option<i64>, field: &'static str) -> Result<Option<u32>, ChatError> {
     match requested {
         None => Ok(None),
         Some(value) if value > 0 => Ok(Some(u32::try_from(value).unwrap_or(u32::MAX))),
         Some(_) => Err(ChatError::InvalidField {
-            field: "max_tokens",
+            field,
             requirement: "a positive integer",
         }),
     }

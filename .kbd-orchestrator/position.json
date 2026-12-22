@@ -2,17 +2,17 @@
   "schemaVersion": "1",
   "generatedBy": "kbd-runtime",
   "projectionContractVersion": 2,
-  "sourceRevision": 651,
-  "derivedRevision": 651,
+  "sourceRevision": 662,
+  "derivedRevision": 662,
   "frontier": {
-    "2690564a-faa6-4715-aa25-879c23e15ab7": 651
+    "2690564a-faa6-4715-aa25-879c23e15ab7": 662
   },
   "conflictCount": 0,
-  "updatedAt": "2026-12-21T23:53:34.701228Z",
+  "updatedAt": "2026-12-22T00:10:24.837826Z",
   "cursor": [
     "phase-2a-chat-completions-parity",
     "execute",
-    "p2a-chat-semantics",
+    "p2a-constrained-generation",
     "1.1"
   ],
   "root": {
@@ -20,7 +20,7 @@
     "id": "a5731dbb-f9fb-41d2-9d99-7576c302c59d",
     "status": "ready",
     "progress": {
-      "done": 21,
+      "done": 22,
       "total": 29
     },
     "children": [
@@ -276,16 +276,16 @@
         "canonicalId": "phase-2a-chat-completions-parity",
         "status": "IN_PROGRESS",
         "progress": {
-          "done": 0,
+          "done": 1,
           "total": 6
         },
         "children": [
           {
             "type": "change",
             "id": "p2a-chat-semantics",
-            "status": "IN_PROGRESS",
+            "status": "COMPLETE",
             "progress": {
-              "done": 0,
+              "done": 3,
               "total": 3
             }
           },

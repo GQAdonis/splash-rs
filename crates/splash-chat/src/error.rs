@@ -91,6 +91,12 @@ pub enum ChatError {
     /// A later decode changed text an earlier step had already returned.
     #[error("incremental tokenizer output diverged")]
     DecodeDiverged,
+    /// A purported call or fragment sequence did not form a usable response.
+    #[error("invalid model output: {reason}")]
+    InvalidOutput {
+        /// A static description, never a model-generated value.
+        reason: &'static str,
+    },
     /// The tokenizer holds token ids the engine's vocabulary does not.
     #[error(
         "tokenizer vocabulary ({tokenizer} tokens) does not fit the engine's ({engine} tokens)"
